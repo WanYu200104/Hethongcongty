@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { apiFetch, ConfirmDialog, formatMoney, Modal, Spinner, toast } from "@/components/ui";
+import { useEffect, useState, type ReactNode } from "react";
+import { apiFetch, ConfirmDialog, EmptyState, formatMoney, Menu, Modal, Spinner, toast } from "@/components/ui";
+import {
+  DataTable,
+  PageHeader,
+  THead,
+  TH,
+  TR,
+  TD,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +79,28 @@ const SECTIONS: { title: string; note?: string; fields: Field[] }[] = [
     ],
   },
 ];
+
+function SettingSection({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="grid gap-4 border-b border-[var(--border-subtle)] py-8 first:pt-2 md:grid-cols-[35%_65%] md:gap-6">
+      <div>
+        <h2 className="text-sm font-medium text-[var(--ink-primary)]">{title}</h2>
+        {note && (
+          <p className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">{note}</p>
+        )}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsMap>(DEFAULTS);
@@ -199,57 +229,52 @@ export default function SettingsPage() {
     }
   };
 
-  if (loading) return <Spinner label="Đang tải cài đặt..." />;
+  if (loading) return <Spinner />;
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Cài đặt chung</h1>
-        <button type="button" className="btn-primary" onClick={saveSettings} disabled={saving}>
-          {saving ? "Đang lưu..." : "Lưu cài đặt"}
-        </button>
-      </div>
+    <div className="max-w-[880px]">
+      <PageHeader
+        title="Cài đặt chung"
+        actions={
+          <button type="button" className="btn-primary" onClick={saveSettings} disabled={saving}>
+            {saving ? "Đang lưu..." : "Lưu thay đổi"}
+          </button>
+        }
+      />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {SECTIONS.map((sec) => (
-          <section key={sec.title} className="card p-5">
-            <h2 className="mb-1 text-base font-semibold">{sec.title}</h2>
-            {sec.note && <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">{sec.note}</p>}
-            <div className="space-y-3">
-              {sec.fields.map((f) => (
-                <div key={f.key}>
-                  <label className="label" htmlFor={`set-${f.key}`}>
-                    {f.label}
-                  </label>
-                  <input
-                    id={`set-${f.key}`}
-                    className="input"
-                    inputMode="decimal"
-                    value={settings[f.key] ?? ""}
-                    onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
-                  />
-                  {f.hint && <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{f.hint}</p>}
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      {SECTIONS.map((sec) => (
+        <SettingSection key={sec.title} title={sec.title} note={sec.note}>
+          <div className="space-y-4">
+            {sec.fields.map((f) => (
+              <div key={f.key}>
+                <label className="label" htmlFor={`set-${f.key}`}>
+                  {f.label}
+                </label>
+                <input
+                  id={`set-${f.key}`}
+                  className="input"
+                  inputMode="decimal"
+                  value={settings[f.key] ?? ""}
+                  onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
+                />
+                {f.hint && <p className="mt-1 text-xs text-[var(--ink-muted)]">{f.hint}</p>}
+              </div>
+            ))}
+          </div>
+        </SettingSection>
+      ))}
 
-      <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+      <p className="py-4 text-xs leading-[1.45] text-[var(--ink-muted)]">
         Lương giáo viên theo buổi được đặt riêng trong hồ sơ từng nhân sự (mục Nhân
         sự bộ phận). Học phí/buổi của từng lớp được đặt trong trang lớp học; đổi
         học phí mặc định ở đây không làm đổi các lớp đã tạo.
       </p>
 
       {/* Ngày nghỉ chung */}
-      <section className="card mt-6 p-5">
-        <h2 className="mb-1 text-base font-semibold">Ngày nghỉ chung</h2>
-        <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
-          Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính
-          học phí, không tính tiền phòng và không cho điểm danh. Để trống “Mã lớp”
-          là nghỉ toàn trung tâm.
-        </p>
+      <SettingSection
+        title="Ngày nghỉ chung"
+        note="Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính học phí, không tính tiền phòng và không cho điểm danh. Để trống “Mã lớp” là nghỉ toàn trung tâm."
+      >
         <form onSubmit={addHoliday} className="mb-4 flex flex-wrap items-end gap-2">
           <div>
             <label className="label" htmlFor="hol-date">Ngày *</label>
@@ -263,86 +288,91 @@ export default function SettingsPage() {
             <label className="label" htmlFor="hol-class">Mã lớp (nếu chỉ nghỉ 1 lớp)</label>
             <input id="hol-class" type="number" className="input w-40" value={holClassId} onChange={(e) => setHolClassId(e.target.value)} placeholder="Để trống = toàn trung tâm" />
           </div>
-          <button type="submit" className="btn-primary">Thêm ngày nghỉ</button>
+          <button type="submit" className="btn-ghost">Thêm ngày nghỉ</button>
         </form>
         {holidays.length === 0 ? (
-          <p className="text-sm text-stone-500">Chưa có ngày nghỉ nào.</p>
+          <EmptyState title="Chưa có ngày nghỉ nào." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px]">
-              <thead>
-                <tr>
-                  <th className="th">Ngày</th>
-                  <th className="th">Tên ngày nghỉ</th>
-                  <th className="th">Phạm vi</th>
-                  <th className="th" />
-                </tr>
-              </thead>
-              <tbody>
-                {holidays.map((h) => (
-                  <tr key={h.id}>
-                    <td className="td">{h.date}</td>
-                    <td className="td">{h.name}</td>
-                    <td className="td">{h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}</td>
-                    <td className="td text-right">
-                      <button type="button" className="text-sm text-red-700 hover:underline dark:text-red-400" onClick={() => setHolToDelete(h)}>
-                        Xóa
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable>
+            <THead>
+              <TR>
+                <TH>Ngày</TH>
+                <TH>Tên ngày nghỉ</TH>
+                <TH>Phạm vi</TH>
+                <TH align="right">Thao tác</TH>
+              </TR>
+            </THead>
+            <tbody>
+              {holidays.map((h) => (
+                <TR key={h.id}>
+                  <TD className="tabular-nums">{h.date}</TD>
+                  <TD>{h.name}</TD>
+                  <TD>{h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}</TD>
+                  <TD align="right">
+                    <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                      <Menu
+                        ariaLabel="Thao tác ngày nghỉ"
+                        items={[{ label: "Xóa", danger: true, onClick: () => setHolToDelete(h) }]}
+                      >
+                        •••
+                      </Menu>
+                    </div>
+                  </TD>
+                </TR>
+              ))}
+            </tbody>
+          </DataTable>
         )}
-      </section>
+      </SettingSection>
 
       {/* Phòng học */}
-      <section className="card mt-6 p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-semibold">Danh sách phòng và giá</h2>
+      <SettingSection title="Danh sách phòng và giá">
+        <div className="mb-3 flex justify-end">
           <button
             type="button"
-            className="btn-primary"
+            className="btn-ghost"
             onClick={() => setRoomModal({ mode: "create", room: { id: 0, name: "", gridLabel: "", defaultPrice: 0 } })}
           >
             Thêm phòng
           </button>
         </div>
         {rooms.length === 0 ? (
-          <p className="text-sm text-stone-500">Chưa có phòng nào.</p>
+          <EmptyState title="Chưa có phòng nào." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px]">
-              <thead>
-                <tr>
-                  <th className="th">Tên phòng</th>
-                  <th className="th">Nhãn trên lưới</th>
-                  <th className="th text-right">Giá mặc định / buổi</th>
-                  <th className="th" />
-                </tr>
-              </thead>
-              <tbody>
-                {rooms.map((r) => (
-                  <tr key={r.id}>
-                    <td className="td font-medium">{r.name}</td>
-                    <td className="td">{r.gridLabel}</td>
-                    <td className="td text-right">{formatMoney(r.defaultPrice)}</td>
-                    <td className="td text-right">
-                      <button type="button" className="mr-3 text-sm text-brand-700 hover:underline dark:text-brand-300" onClick={() => setRoomModal({ mode: "edit", room: { ...r } })}>
-                        Sửa
-                      </button>
-                      <button type="button" className="text-sm text-red-700 hover:underline dark:text-red-400" onClick={() => setRoomToDelete(r)}>
-                        Xóa
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable>
+            <THead>
+              <TR>
+                <TH>Tên phòng</TH>
+                <TH>Nhãn trên lưới</TH>
+                <TH align="right">Giá mặc định / buổi</TH>
+                <TH align="right">Thao tác</TH>
+              </TR>
+            </THead>
+            <tbody>
+              {rooms.map((r) => (
+                <TR key={r.id}>
+                  <TD className="font-medium">{r.name}</TD>
+                  <TD>{r.gridLabel}</TD>
+                  <TD align="right">{formatMoney(r.defaultPrice)}</TD>
+                  <TD align="right">
+                    <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                      <Menu
+                        ariaLabel="Thao tác phòng"
+                        items={[
+                          { label: "Sửa", onClick: () => setRoomModal({ mode: "edit", room: { ...r } }) },
+                          { label: "Xóa", danger: true, onClick: () => setRoomToDelete(r) },
+                        ]}
+                      >
+                        •••
+                      </Menu>
+                    </div>
+                  </TD>
+                </TR>
+              ))}
+            </tbody>
+          </DataTable>
         )}
-      </section>
+      </SettingSection>
 
       <Modal
         open={roomModal !== null}

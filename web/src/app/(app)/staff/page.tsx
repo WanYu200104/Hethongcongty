@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { apiFetch, EmptyState, Modal, Spinner, toast } from "@/components/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiFetch, EmptyState, formatMoney, Modal, Select, toast } from "@/components/ui";
+import {
+  DataTable,
+  FilterBar,
+  PageHeader,
+  StatusDot,
+  TableSkeleton,
+  TD,
+  TH,
+  THead,
+  TR,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +53,15 @@ const EMPTY_FORM: Staff = {
   note: "",
 };
 
+function statusTone(status?: string | null): "positive" | "warning" | "danger" | "neutral" {
+  if (status === "Đang làm việc") return "positive";
+  if (status === "Đã nghỉ") return "danger";
+  if (status === "Tạm nghỉ") return "warning";
+  return "neutral";
+}
+
 export default function StaffListPage() {
+  const router = useRouter();
   const [staff, setStaff] = useState<Staff[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -51,6 +70,7 @@ export default function StaffListPage() {
   const [form, setForm] = useState<Staff>(EMPTY_FORM);
   const [subjectsText, setSubjectsText] = useState("");
   const [saving, setSaving] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
     setLoading(true);
@@ -65,6 +85,17 @@ export default function StaffListPage() {
 
   useEffect(() => {
     load();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const roles = useMemo(
@@ -102,69 +133,89 @@ export default function StaffListPage() {
   };
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Nhân sự bộ phận</h1>
-        <button type="button" className="btn-primary" onClick={() => setShowCreate(true)}>
-          Thêm nhân sự
-        </button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Nhân sự"
+        actions={
+          <button type="button" className="btn-primary" onClick={() => setShowCreate(true)}>
+            Thêm nhân sự
+          </button>
+        }
+      />
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <FilterBar>
         <input
+          ref={searchRef}
           className="input max-w-xs"
-          placeholder="Tìm theo tên, môn dạy, SĐT..."
+          placeholder="Tìm theo tên, môn dạy, SĐT…  ( / )"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <select
-          className="input max-w-56"
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-        >
-          <option value="">Tất cả vai trò</option>
-          {roles.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className="w-56">
+          <Select
+            value={roleFilter}
+            options={[{ value: "", label: "Tất cả vai trò" }, ...roles.map((r) => ({ value: r, label: r }))]}
+            onChange={(v) => setRoleFilter(String(v))}
+            ariaLabel="Lọc theo vai trò"
+          />
+        </div>
+      </FilterBar>
 
       {loading ? (
-        <Spinner label="Đang tải danh sách nhân sự..." />
+        <TableSkeleton columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]} />
       ) : filtered.length === 0 ? (
         <EmptyState
           title="Chưa có nhân sự nào"
           hint={q || roleFilter ? "Thử đổi từ khóa tìm kiếm." : "Bấm “Thêm nhân sự” để tạo hồ sơ đầu tiên."}
         />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[640px]">
-            <thead>
-              <tr>
-                <th className="th">Họ tên</th>
-                <th className="th">Vai trò</th>
-                <th className="th">Môn dạy</th>
-                <th className="th">Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((s) => (
-                <tr key={s.id} className="hover:bg-brand-50 dark:hover:bg-brand-800/50">
-                  <td className="td">
-                    <Link href={`/staff/${s.id}`} className="font-medium text-brand-700 hover:underline dark:text-brand-300">
-                      {s.name}
-                    </Link>
-                  </td>
-                  <td className="td">{s.role || "—"}</td>
-                  <td className="td">{(s.subjects || []).join(", ") || "—"}</td>
-                  <td className="td">{s.status || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable>
+          <THead>
+            <TR>
+              <TH>Họ tên</TH>
+              <TH>Vai trò &amp; môn dạy</TH>
+              <TH align="right">Lương &amp; phí quản lý</TH>
+              <TH>Trạng thái</TH>
+            </TR>
+          </THead>
+          <tbody>
+            {filtered.map((s) => (
+              <TR key={s.id} onClick={() => router.push(`/staff/${s.id}`)}>
+                <TD>
+                  <div className="font-medium">{s.name}</div>
+                  <div className="text-xs text-[var(--ink-muted)]">
+                    {[s.email, s.phone].filter(Boolean).join(" · ") || "—"}
+                  </div>
+                </TD>
+                <TD>
+                  <div>{s.role || "—"}</div>
+                  <div className="text-xs text-[var(--ink-muted)]">
+                    {(s.subjects || []).join(", ") || "—"}
+                  </div>
+                </TD>
+                <TD align="right">
+                  <div className="tabular-nums">
+                    {s.salaryPerSession != null ? `${formatMoney(s.salaryPerSession)}/buổi` : "—"}
+                  </div>
+                  <div className="text-xs tabular-nums text-[var(--ink-muted)]">
+                    {s.mgmtFeePercent != null ? `Phí quản lý ${s.mgmtFeePercent}%` : ""}
+                  </div>
+                </TD>
+                <TD>
+                  <span className="inline-flex items-center gap-2">
+                    <StatusDot tone={statusTone(s.status)} />
+                    {s.status || "—"}
+                  </span>
+                </TD>
+              </TR>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
+      {!loading && filtered.length > 0 && (
+        <p className="text-xs tabular-nums text-[var(--ink-muted)]">
+          Tổng: {filtered.length} nhân sự
+        </p>
       )}
 
       <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Thêm nhân sự" wide>

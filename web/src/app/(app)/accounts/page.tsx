@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { apiFetch, ConfirmDialog, Modal, Spinner, toast } from "@/components/ui";
+import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, Select, toast } from "@/components/ui";
+import {
+  DataTable,
+  PageHeader,
+  StatusDot,
+  TableSkeleton,
+  THead,
+  TH,
+  TR,
+  TD,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -182,109 +192,118 @@ export default function AccountsPage() {
     }
   };
 
-  if (loading) return <Spinner label="Đang tải danh sách tài khoản..." />;
-
   // Chỉ tài khoản admin (không gắn nhân sự) mới tự đổi được mật khẩu của mình.
   const canChangeOwnPassword = me !== null && me.staffId === null;
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Quản lý tài khoản</h1>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => setModal({ mode: "create", account: null, form: EMPTY_FORM })}
-        >
-          Tạo tài khoản
-        </button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Quản lý tài khoản"
+        actions={
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setModal({ mode: "create", account: null, form: EMPTY_FORM })}
+          >
+            Tạo tài khoản
+          </button>
+        }
+      />
 
-      <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+      <p className="text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
         Mỗi tài khoản gắn với một nhân sự (hoặc không gắn — tài khoản quản trị) và
         chỉ thấy các mục đã được tick quyền. Tài khoản gắn nhân sự không tự đổi
         được mật khẩu: chỉ quản trị viên đặt lại mật khẩu cho họ tại đây.
       </p>
 
-      <div className="card overflow-x-auto">
-        <table className="w-full min-w-[720px]">
-          <thead>
-            <tr>
-              <th className="th">Tên đăng nhập</th>
-              <th className="th">Nhân sự gắn kèm</th>
-              <th className="th">Quyền theo tab</th>
-              <th className="th" />
-            </tr>
-          </thead>
+      {loading ? (
+        <TableSkeleton
+          columns={[{ width: "w-1/5" }, { width: "w-1/5" }, { width: "w-2/5" }, { width: "w-1/5" }]}
+        />
+      ) : accounts.length === 0 ? (
+        <EmptyState title="Chưa có tài khoản nào." />
+      ) : (
+        <DataTable>
+          <THead>
+            <TR>
+              <TH>Tài khoản</TH>
+              <TH>Nhân sự</TH>
+              <TH>Quyền</TH>
+              <TH>Trạng thái</TH>
+              <TH align="right">Thao tác</TH>
+            </TR>
+          </THead>
           <tbody>
             {accounts.map((a) => (
-              <tr key={a.id} className="hover:bg-brand-50 dark:hover:bg-brand-800/50">
-                <td className="td font-medium">{a.username}</td>
-                <td className="td">
+              <TR key={a.id}>
+                <TD className="font-medium">{a.username}</TD>
+                <TD>
                   {a.staffId == null
                     ? "— (quản trị)"
                     : a.staffName || staffNameById.get(a.staffId) || `Nhân sự #${a.staffId}`}
-                </td>
-                <td className="td">
+                </TD>
+                <TD>
                   <div className="flex flex-wrap gap-1">
-                    {a.permissions.length === 0 && <span className="text-stone-400">Không có quyền</span>}
+                    {a.permissions.length === 0 && (
+                      <span className="text-[var(--ink-muted)]">Không có quyền</span>
+                    )}
                     {a.permissions.map((p) => (
-                      <span key={p} className="rounded-full bg-brand-100 px-2 py-0.5 text-xs dark:bg-brand-800">
+                      <span
+                        key={p}
+                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]"
+                      >
                         {PERMISSIONS.find((x) => x.key === p)?.label || p}
                       </span>
                     ))}
                   </div>
-                </td>
-                <td className="td whitespace-nowrap text-right">
-                  <button
-                    type="button"
-                    className="mr-3 text-sm text-brand-700 hover:underline dark:text-brand-300"
-                    onClick={() =>
-                      setModal({
-                        mode: "edit",
-                        account: a,
-                        form: {
-                          username: a.username,
-                          password: "",
-                          staffId: a.staffId != null ? String(a.staffId) : "",
-                          permissions: [...a.permissions],
+                </TD>
+                <TD>
+                  <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]">
+                    <StatusDot tone="positive" /> Hoạt động
+                  </span>
+                </TD>
+                <TD align="right">
+                  <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                    <Menu
+                      ariaLabel="Thao tác tài khoản"
+                      items={[
+                        {
+                          label: "Sửa",
+                          onClick: () =>
+                            setModal({
+                              mode: "edit",
+                              account: a,
+                              form: {
+                                username: a.username,
+                                password: "",
+                                staffId: a.staffId != null ? String(a.staffId) : "",
+                                permissions: [...a.permissions],
+                              },
+                            }),
                         },
-                      })
-                    }
-                  >
-                    Sửa
-                  </button>
-                  <button
-                    type="button"
-                    className="mr-3 text-sm text-brand-700 hover:underline dark:text-brand-300"
-                    onClick={() => setResetTarget(a)}
-                  >
-                    Đặt lại mật khẩu
-                  </button>
-                  <button
-                    type="button"
-                    className="text-sm text-red-700 hover:underline dark:text-red-400"
-                    onClick={() => setToDelete(a)}
-                  >
-                    Xóa
-                  </button>
-                </td>
-              </tr>
+                        { label: "Đặt lại mật khẩu", onClick: () => setResetTarget(a) },
+                        { label: "Xóa", danger: true, onClick: () => setToDelete(a) },
+                      ]}
+                    >
+                      •••
+                    </Menu>
+                  </div>
+                </TD>
+              </TR>
             ))}
           </tbody>
-        </table>
-        {accounts.length === 0 && (
-          <p className="p-4 text-sm text-stone-500">Chưa có tài khoản nào.</p>
-        )}
-      </div>
+        </DataTable>
+      )}
 
       {/* Đổi mật khẩu của chính mình — chỉ admin (không gắn nhân sự) */}
       {canChangeOwnPassword && (
-        <section className="card mt-6 max-w-xl p-5">
-          <h2 className="mb-1 text-base font-semibold">Đổi mật khẩu của tôi</h2>
-          <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
-            Chỉ tài khoản quản trị mới tự đổi được mật khẩu của mình tại đây.
-          </p>
+        <section className="grid max-w-[880px] gap-4 border-t border-[var(--border-subtle)] pt-8 md:grid-cols-[35%_65%] md:gap-6">
+          <div>
+            <h2 className="text-sm font-medium text-[var(--ink-primary)]">Đổi mật khẩu của tôi</h2>
+            <p className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">
+              Chỉ tài khoản quản trị mới tự đổi được mật khẩu của mình tại đây.
+            </p>
+          </div>
           <form onSubmit={changeMyPassword} className="space-y-3">
             <div>
               <label className="label" htmlFor="cur-pw">Mật khẩu hiện tại *</label>
@@ -335,20 +354,17 @@ export default function AccountsPage() {
             )}
             <div>
               <label className="label" htmlFor="acc-staff">Nhân sự gắn kèm</label>
-              <select
-                id="acc-staff"
-                className="input"
+              <Select
                 value={modal.form.staffId}
-                onChange={(e) => setModal({ ...modal, form: { ...modal.form, staffId: e.target.value } })}
-              >
-                <option value="">— Không gắn (tài khoản quản trị) —</option>
-                {staffList.map((s) => (
-                  <option key={s.id} value={String(s.id)}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                placeholder="— Không gắn (tài khoản quản trị) —"
+                ariaLabel="Nhân sự gắn kèm"
+                options={[
+                  { value: "", label: "Không gắn (tài khoản quản trị)" },
+                  ...staffList.map((s) => ({ value: String(s.id), label: s.name })),
+                ]}
+                onChange={(v) => setModal({ ...modal, form: { ...modal.form, staffId: String(v) } })}
+              />
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
                 Tài khoản gắn nhân sự sẽ bị giới hạn phạm vi (chỉ lớp của người đó)
                 ở những mục không có quyền quản lý lớp.
               </p>
@@ -357,11 +373,15 @@ export default function AccountsPage() {
               <legend className="label">Quyền theo tab</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {PERMISSIONS.map((p) => (
-                  <label key={p.key} className="flex cursor-pointer items-center gap-2 rounded-lg border border-brand-200 px-3 py-2 text-sm dark:border-brand-700">
+                  <label
+                    key={p.key}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                  >
                     <input
                       type="checkbox"
                       checked={modal.form.permissions.includes(p.key)}
                       onChange={() => togglePerm(p.key)}
+                      className="accent-[var(--accent)]"
                     />
                     {p.label}
                   </label>
@@ -381,7 +401,7 @@ export default function AccountsPage() {
       <Modal open={resetTarget !== null} onClose={() => { setResetTarget(null); setResetPassword(""); }} title="Đặt lại mật khẩu">
         {resetTarget && (
           <form onSubmit={resetPw} className="space-y-3">
-            <p className="text-sm text-stone-600 dark:text-stone-300">
+            <p className="text-sm text-[var(--ink-secondary)]">
               Đặt lại mật khẩu cho tài khoản <strong>{resetTarget.username}</strong>.
               Mật khẩu mới tối thiểu 8 ký tự.
             </p>

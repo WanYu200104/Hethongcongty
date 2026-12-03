@@ -2,6 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { Select } from "@/components/ui";
+import {
+  DataTable,
+  LedgerMetricStrip,
+  PageHeader,
+  SlidingTabs,
+  TableSkeleton,
+  TD,
+  TH,
+  THead,
+  TR,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +31,17 @@ function fmt(n: number | null | undefined): string {
 function curMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function monthStrToValue(m: string): MonthValue {
+  const [y, mo] = m.split("-").map(Number);
+  return { year: y || new Date().getFullYear(), month: mo || 1 };
+}
+function valueToMonthStr(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
+}
+function curMonthValue(): MonthValue {
+  const d = new Date();
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
 }
 function todayStr(): string {
   const d = new Date();
@@ -68,6 +93,8 @@ function enrLedger(e: Enrollment) {
     surplus: l?.surplus ?? e.surplus ?? 0,
   };
 }
+
+const STATUS_OPTIONS = ["Đang học", "Bảo lưu", "Đã nghỉ"];
 
 export default function StudentDetailPage({ params }: { params: { id: string } }) {
   const studentId = params.id;
@@ -422,23 +449,38 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
     } catch (e2) { setErr(e2 instanceof Error ? e2.message : "Không thêm được hàng loạt"); }
   }
 
-  if (loading && !data) return <p className="text-sm text-stone-500">Đang tải…</p>;
-  if (!data) return <p className="text-sm text-red-600">{err || "Không tìm thấy học sinh."}</p>;
+  if (loading && !data) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Hồ sơ học sinh" />
+        <TableSkeleton columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]} rows={8} />
+      </div>
+    );
+  }
+  if (!data) return <p className="text-sm text-[var(--danger)]">{err || "Không tìm thấy học sinh."}</p>;
+
+  const enrollmentOptions = (data.enrollments || []).map((e) => ({ value: e.id, label: `${e.className} (${e.status})` }));
+  const editingTransferSourceId = data.transfers.find((t) => t.id === editTransferId)?.sourceEnrollmentId ?? -1;
+  const trSourceOptions = (data.enrollments || [])
+    .filter((e) => !lockedEnrollments.has(e.id) || e.id === editingTransferSourceId || e.id === trSource)
+    .map((e) => ({
+      value: e.id,
+      label: `${e.className} (${e.status})${lockedEnrollments.has(e.id) && e.id !== editingTransferSourceId ? " — đã chuyển, khóa" : ""}`,
+    }));
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/students" className="btn-ghost px-3 py-1 text-sm">← Học sinh</Link>
-        <h1 className="text-xl font-bold">{data.name}</h1>
-        <span className="text-sm text-stone-500">{data.code} · {data.status}</span>
-      </div>
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {msg && <p className="text-sm text-green-700 dark:text-green-400">{msg}</p>}
+      <Link href="/students" className="inline-block text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+        ← Học sinh
+      </Link>
+      <PageHeader title={data.name} info={<span className="text-[13.5px] tabular-nums text-[var(--ink-secondary)]">{data.code} · {data.status}</span>} />
+      {err && <p className="border-l-2 border-[var(--danger)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--danger)]">{err}</p>}
+      {msg && <p className="border-l-2 border-[var(--dot-positive)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {/* Thông tin cá nhân */}
-      <section className="card p-4">
+      <section className="border-t border-[var(--border-subtle)] pt-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-semibold">Thông tin cá nhân học sinh</h2>
+          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Thông tin cá nhân</h2>
           <button className="btn-ghost px-3 py-1 text-sm" onClick={() => setEditing((v) => !v)}>{editing ? "Đóng" : "Sửa"}</button>
         </div>
         {editing ? (
@@ -450,48 +492,55 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
             <div><label className="label">Họ tên phụ huynh</label><input className="input" value={f.parentName} onChange={(e) => setF({ ...f, parentName: e.target.value })} /></div>
             <div><label className="label">SĐT phụ huynh</label><input className="input" value={f.parentPhone} onChange={(e) => setF({ ...f, parentPhone: e.target.value })} /></div>
             <div><label className="label">Địa chỉ</label><input className="input" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
-            <div><label className="label">Tình trạng</label>
-              <select className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-                <option>Đang học</option><option>Bảo lưu</option><option>Đã nghỉ</option>
-              </select>
+            <div>
+              <label className="label">Tình trạng</label>
+              <Select
+                value={f.status}
+                options={STATUS_OPTIONS.map((s) => ({ value: s, label: s }))}
+                onChange={(v) => setF({ ...f, status: String(v) })}
+                ariaLabel="Tình trạng học sinh"
+              />
             </div>
             <div className="sm:col-span-2 lg:col-span-3"><button className="btn-primary">Lưu thông tin</button></div>
           </form>
         ) : (
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            <div><dt className="label">Họ tên</dt><dd className="font-medium">{data.name}</dd></div>
-            <div><dt className="label">Mã HS</dt><dd>{data.code}</dd></div>
+          <dl className="grid gap-x-6 gap-y-2 text-[13.5px] leading-[1.45] sm:grid-cols-2 lg:grid-cols-3">
+            <div><dt className="label">Họ tên</dt><dd className="font-medium text-[var(--ink-primary)]">{data.name}</dd></div>
+            <div><dt className="label">Mã HS</dt><dd className="tabular-nums">{data.code}</dd></div>
             <div><dt className="label">Trường</dt><dd>{data.school || "—"}</dd></div>
-            <div><dt className="label">SĐT học sinh</dt><dd>{data.phone || "—"}</dd></div>
+            <div><dt className="label">SĐT học sinh</dt><dd className="tabular-nums">{data.phone || "—"}</dd></div>
             <div><dt className="label">Họ tên phụ huynh</dt><dd>{data.parentName || "—"}</dd></div>
-            <div><dt className="label">SĐT phụ huynh</dt><dd>{data.parentPhone || "—"}</dd></div>
+            <div><dt className="label">SĐT phụ huynh</dt><dd className="tabular-nums">{data.parentPhone || "—"}</dd></div>
             <div><dt className="label">Địa chỉ</dt><dd>{data.address || "—"}</dd></div>
             <div><dt className="label">Tình trạng</dt><dd>{data.status}</dd></div>
           </dl>
         )}
 
         {/* Ghi danh theo lớp */}
-        <h3 className="mt-4 font-semibold">Ghi danh theo lớp</h3>
+        <h3 className="mt-5 text-[15px] font-semibold text-[var(--ink-primary)]">Ghi danh theo lớp</h3>
         <div className="mt-2 space-y-2">
           {(data.enrollments || []).map((e) => {
             const locked = lockedEnrollments.has(e.id);
             const edit = statusEdits[e.id] ?? { status: e.status, endDate: e.endDate || "" };
             return (
-              <div key={e.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-200 p-3 text-sm dark:border-brand-800">
-                <Link className="font-medium text-brand-700 underline dark:text-brand-300" href={`/classes/${e.classId}`}>{e.className}</Link>
-                <span>Ngày bắt đầu: {e.startDate || "—"}</span>
-                <span>Ngày nghỉ/bảo lưu: {e.endDate || "—"}</span>
-                {locked && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">Đã chuyển học phí — khóa chuyển tiếp / bảo lưu / hoàn phí</span>}
+              <div key={e.id} className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] py-3 text-[13.5px] leading-[1.45]">
+                <Link className="font-medium text-[var(--ink-primary)] underline" href={`/classes/${e.classId}`}>{e.className}</Link>
+                <span className="tabular-nums text-[var(--ink-secondary)]">Ngày bắt đầu: {e.startDate || "—"}</span>
+                <span className="tabular-nums text-[var(--ink-secondary)]">Ngày nghỉ/bảo lưu: {e.endDate || "—"}</span>
+                {locked && <span className="text-xs text-[var(--ink-muted)]">Đã chuyển học phí — khóa chuyển tiếp / bảo lưu / hoàn phí</span>}
                 <div className="ml-auto flex flex-wrap items-center gap-2">
-                  <select
-                    className="input w-36"
-                    value={edit.status}
-                    disabled={locked}
-                    onChange={(ev) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, status: ev.target.value } })}
-                    title={locked ? "Ghi danh đã chuyển/nhận học phí nên bị khóa" : ""}
-                  >
-                    <option>Đang học</option><option>Bảo lưu</option><option>Đã nghỉ</option><option>Chuyển lớp</option>
-                  </select>
+                  {locked ? (
+                    <span className="w-36 text-[var(--ink-secondary)]">{edit.status}</span>
+                  ) : (
+                    <div className="w-36">
+                      <Select
+                        value={edit.status}
+                        options={["Đang học", "Bảo lưu", "Đã nghỉ", "Chuyển lớp"].map((s) => ({ value: s, label: s }))}
+                        onChange={(v) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, status: String(v) } })}
+                        ariaLabel={`Trạng thái ghi danh ${e.className}`}
+                      />
+                    </div>
+                  )}
                   <input
                     className="input w-40" type="date" value={edit.endDate}
                     disabled={locked}
@@ -503,22 +552,31 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
               </div>
             );
           })}
-          {(data.enrollments || []).length === 0 && <p className="text-sm text-stone-500">Chưa ghi danh lớp nào.</p>}
-          <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setEnrollOpen((v) => !v)}>+ Ghi danh lớp mới</button>
+          {(data.enrollments || []).length === 0 && <p className="text-sm text-[var(--ink-muted)]">Chưa ghi danh lớp nào.</p>}
+          <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setEnrollOpen((v) => !v)}>Ghi danh lớp mới</button>
         </div>
         {enrollOpen && (
-          <form onSubmit={submitEnroll} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-brand-50 p-3 dark:bg-brand-800/40">
+          <form onSubmit={submitEnroll} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-[var(--bg-subtle)] p-3">
             <div><label className="label">Lớp</label>
-              <select className="input w-52" value={enrClass} onChange={(e) => setEnrClass(Number(e.target.value))}>
-                <option value={0}>— Chọn lớp —</option>
-                {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <div className="w-52">
+                <Select
+                  value={enrClass}
+                  options={[{ value: 0, label: "— Chọn lớp —" }, ...classes.map((c) => ({ value: c.id, label: c.name }))]}
+                  onChange={(v) => setEnrClass(Number(v))}
+                  ariaLabel="Lớp ghi danh mới"
+                />
+              </div>
             </div>
             <div><label className="label">Ngày bắt đầu học *</label><input className="input w-44" type="date" value={enrStart} onChange={(e) => setEnrStart(e.target.value)} /></div>
             <div><label className="label">Trạng thái</label>
-              <select className="input w-36" value={enrStatus} onChange={(e) => setEnrStatus(e.target.value)}>
-                <option>Đang học</option><option>Bảo lưu</option>
-              </select>
+              <div className="w-36">
+                <Select
+                  value={enrStatus}
+                  options={["Đang học", "Bảo lưu"].map((s) => ({ value: s, label: s }))}
+                  onChange={(v) => setEnrStatus(String(v))}
+                  ariaLabel="Trạng thái ghi danh mới"
+                />
+              </div>
             </div>
             <button className="btn-primary">Thêm ghi danh</button>
           </form>
@@ -526,71 +584,102 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
       </section>
 
       {/* Tabs học phí / điểm danh */}
-      <div className="flex gap-2">
-        <button className={tab === "tuition" ? "btn-primary px-3 py-1.5 text-sm" : "btn-ghost px-3 py-1.5 text-sm"} onClick={() => setTab("tuition")}>Học phí</button>
-        <button className={tab === "attendance" ? "btn-primary px-3 py-1.5 text-sm" : "btn-ghost px-3 py-1.5 text-sm"} onClick={() => setTab("attendance")}>Buổi học & điểm danh</button>
-      </div>
+      <SlidingTabs
+        tabs={[
+          { id: "tuition", label: "Học phí" },
+          { id: "attendance", label: "Buổi học & điểm danh" },
+        ]}
+        activeId={tab}
+        onChange={(id) => setTab(id as "tuition" | "attendance")}
+      />
 
       {tab === "tuition" && (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="card p-4"><p className="label">Tổng cần đóng</p><p className="text-lg font-bold">{fmt(totals.due)}</p></div>
-            <div className="card p-4"><p className="label">Đã đóng</p><p className="text-lg font-bold">{fmt(totals.paid)}</p></div>
-            <div className="card p-4"><p className="label">Còn nợ</p><p className={`text-lg font-bold ${totals.debt > 0 ? "text-red-600" : ""}`}>{fmt(totals.debt)}</p></div>
-            <div className="card p-4"><p className="label">Đóng dư (chuyển tháng sau)</p><p className="text-lg font-bold">{fmt(totals.surplus)}</p></div>
-          </div>
+          <LedgerMetricStrip
+            items={[
+              { label: "Tổng cần đóng", value: fmt(totals.due) },
+              { label: "Đã đóng", value: fmt(totals.paid) },
+              { label: "Còn nợ", value: fmt(totals.debt) },
+              { label: "Đóng dư (chuyển tháng sau)", value: fmt(totals.surplus) },
+            ]}
+          />
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button className="btn-ghost" onClick={() => setDiscOpen((v) => !v)}>Giảm giá</button>
+              <button className="btn-ghost" onClick={() => setRefundOpen((v) => !v)}>Hoàn phí</button>
+              <button className="btn-ghost" onClick={() => { setTransferOpen((v) => !v); setEditTransferId(null); }}>Chuyển học phí</button>
+              <button className="btn-ghost" onClick={() => setBulkOpen((v) => !v)}>Thêm học phí hàng loạt</button>
+            </div>
             <button className="btn-primary" onClick={() => { setPayOpen((v) => !v); setEditPayId(null); }}>Thu tiền</button>
-            <button className="btn-ghost" onClick={() => setDiscOpen((v) => !v)}>Giảm giá</button>
-            <button className="btn-ghost" onClick={() => setRefundOpen((v) => !v)}>Hoàn phí</button>
-            <button className="btn-ghost" onClick={() => { setTransferOpen((v) => !v); setEditTransferId(null); }}>Chuyển học phí</button>
-            <button className="btn-ghost" onClick={() => setBulkOpen((v) => !v)}>Thêm học phí hàng loạt</button>
           </div>
 
           {/* Thu tiền */}
           {payOpen && (
-            <form onSubmit={submitPayment} className="card space-y-3 p-4">
-              <h3 className="font-semibold">{editPayId ? "Sửa khoản đóng" : "Thu tiền"}</h3>
+            <form onSubmit={submitPayment} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">{editPayId ? "Sửa khoản đóng" : "Thu tiền"}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
-                  <select className="input" value={payEnr} onChange={(e) => setPayEnr(Number(e.target.value))}>
-                    {(data.enrollments || []).map((e) => <option key={e.id} value={e.id}>{e.className} ({e.status})</option>)}
-                  </select>
+                  <Select
+                    value={payEnr}
+                    options={enrollmentOptions}
+                    onChange={(v) => setPayEnr(Number(v))}
+                    ariaLabel="Ghi danh thu tiền"
+                  />
                 </div>
                 <div><label className="label">Số tiền (đ) *</label><input className="input" type="number" min={1} step={1000} value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></div>
                 <div><label className="label">Ngày đóng</label><input className="input" type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} /></div>
                 <div><label className="label">Hình thức</label>
-                  <select className="input" value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
-                    {METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-                  </select>
+                  <Select
+                    value={payMethod}
+                    options={METHODS.map((m) => ({ value: m, label: m }))}
+                    onChange={(v) => setPayMethod(String(v))}
+                    ariaLabel="Hình thức đóng tiền"
+                  />
                 </div>
                 <div className="sm:col-span-2 lg:col-span-4"><label className="label">Ghi chú</label><input className="input" value={payNote} onChange={(e) => setPayNote(e.target.value)} /></div>
               </div>
-              <p className="text-xs text-stone-500">Chỉ có 3 hình thức: Tiền mặt, Chuyển khoản, Thầy/Cô. Tiền phân bổ FIFO vào tháng nợ cũ nhất trước, dư chuyển tháng sau.</p>
+              <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">Chỉ có 3 hình thức: Tiền mặt, Chuyển khoản, Thầy/Cô. Tiền phân bổ FIFO vào tháng nợ cũ nhất trước, dư chuyển tháng sau.</p>
               <button className="btn-primary">{editPayId ? "Lưu sửa" : "Ghi nhận"}</button>
             </form>
           )}
 
           {/* Giảm giá */}
           {discOpen && (
-            <form onSubmit={submitDiscount} className="card space-y-3 p-4">
-              <h3 className="font-semibold">Giảm giá</h3>
+            <form onSubmit={submitDiscount} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Giảm giá</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
-                  <select className="input" value={discEnr} onChange={(e) => setDiscEnr(Number(e.target.value))}>
-                    {(data.enrollments || []).map((e) => <option key={e.id} value={e.id}>{e.className}</option>)}
-                  </select>
+                  <Select
+                    value={discEnr}
+                    options={enrollmentOptions}
+                    onChange={(v) => setDiscEnr(Number(v))}
+                    ariaLabel="Ghi danh giảm giá"
+                  />
                 </div>
                 <div><label className="label">Loại giảm</label>
-                  <select className="input" value={discKind} onChange={(e) => setDiscKind(e.target.value as "percent" | "amount")}>
-                    <option value="percent">Phần trăm (%)</option><option value="amount">Số tiền cố định (đ)</option>
-                  </select>
+                  <Select
+                    value={discKind}
+                    options={[{ value: "percent", label: "Phần trăm (%)" }, { value: "amount", label: "Số tiền cố định (đ)" }]}
+                    onChange={(v) => setDiscKind(v as "percent" | "amount")}
+                    ariaLabel="Loại giảm giá"
+                  />
                 </div>
                 <div><label className="label">Giá trị *</label><input className="input" type="number" min={1} value={discValue} onChange={(e) => setDiscValue(e.target.value)} /></div>
                 <div><label className="label">Lý do</label><input className="input" value={discReason} onChange={(e) => setDiscReason(e.target.value)} placeholder="vd: HS đặc biệt giảm 50% cả năm" /></div>
-                <div><label className="label">Từ tháng</label><input className="input" type="month" value={discStart} onChange={(e) => setDiscStart(e.target.value)} /></div>
-                <div><label className="label">Đến tháng (để trống = không giới hạn)</label><input className="input" type="month" value={discEnd} onChange={(e) => setDiscEnd(e.target.value)} /></div>
+                <div>
+                  <label className="label">Từ tháng</label>
+                  <VietnameseMonthPicker value={monthStrToValue(discStart)} onChange={(v) => setDiscStart(valueToMonthStr(v))} />
+                </div>
+                <div>
+                  <label className="label">Đến tháng (để trống = không giới hạn)</label>
+                  <div className="flex items-center gap-2">
+                    <VietnameseMonthPicker value={discEnd ? monthStrToValue(discEnd) : curMonthValue()} onChange={(v) => setDiscEnd(valueToMonthStr(v))} />
+                    {discEnd && (
+                      <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setDiscEnd("")}>Không giới hạn</button>
+                    )}
+                  </div>
+                </div>
               </div>
               <button className="btn-primary">Lưu giảm giá</button>
             </form>
@@ -598,18 +687,24 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Hoàn phí */}
           {refundOpen && (
-            <form onSubmit={submitRefund} className="card space-y-3 p-4">
-              <h3 className="font-semibold">Hoàn phí</h3>
+            <form onSubmit={submitRefund} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
-                  <select className="input" value={refEnr} onChange={(e) => { setRefEnr(Number(e.target.value)); setSuggest(null); }}>
-                    {(data.enrollments || []).map((e) => {
+                  <Select
+                    value={refEnr}
+                    options={(data.enrollments || []).map((e) => {
                       const locked = lockedEnrollments.has(e.id);
-                      return <option key={e.id} value={e.id} disabled={locked}>{e.className}{locked ? " (đã chuyển — khóa hoàn phí)" : ""}</option>;
+                      return { value: e.id, label: `${e.className}${locked ? " (đã chuyển — khóa hoàn phí)" : ""}` };
                     })}
-                  </select>
+                    onChange={(v) => { setRefEnr(Number(v)); setSuggest(null); }}
+                    ariaLabel="Ghi danh hoàn phí"
+                  />
                 </div>
-                <div><label className="label">Tháng hoàn</label><input className="input" type="month" value={refMonth} onChange={(e) => { setRefMonth(e.target.value); setSuggest(null); }} /></div>
+                <div>
+                  <label className="label">Tháng hoàn</label>
+                  <VietnameseMonthPicker value={monthStrToValue(refMonth)} onChange={(v) => { setRefMonth(valueToMonthStr(v)); setSuggest(null); }} />
+                </div>
                 <div><label className="label">Số buổi đã dùng (để trống = tự đếm buổi đã diễn ra)</label><input className="input" type="number" min={0} value={refSessionsUsed} onChange={(e) => setRefSessionsUsed(e.target.value)} placeholder="Tự đếm" /></div>
                 <div><label className="label">Ngày hoàn</label><input className="input" type="date" value={refDate} onChange={(e) => setRefDate(e.target.value)} /></div>
                 <div className="sm:col-span-2 lg:col-span-4"><label className="label">Lý do</label><input className="input" value={refReason} onChange={(e) => setRefReason(e.target.value)} placeholder="Mặc định lấy theo gợi ý" /></div>
@@ -619,47 +714,51 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                 {suggest && <button className="btn-primary">Lưu hoàn phí {fmt(suggest.amount)}</button>}
               </div>
               {suggest && (
-                <div className="rounded-lg bg-brand-50 p-3 text-sm dark:bg-brand-800/40">
-                  <p>Gợi ý: hoàn <strong>{fmt(suggest.amount)}</strong> ({suggest.percent}%) — tháng {refMonth}: đã đóng {fmt(suggest.monthAllocated)} / phải đóng {fmt(suggest.monthDue)}, đã dùng {suggest.sessionsUsed} buổi.</p>
-                  <p className="text-stone-500">{suggest.reason}</p>
-                  <p className="text-xs text-stone-500">Quy tắc: trước buổi đầu hoàn 100% tiền đã đóng của tháng; đã dùng 1–2 buổi hoàn 50% phần còn lại; từ 3 buổi trở lên không hoàn tháng đó (theo Cài đặt).</p>
+                <div className="rounded-lg bg-[var(--bg-subtle)] p-3 text-sm leading-[1.45]">
+                  <p className="tabular-nums">Gợi ý: hoàn <strong>{fmt(suggest.amount)}</strong> ({suggest.percent}%) — tháng {refMonth}: đã đóng {fmt(suggest.monthAllocated)} / phải đóng {fmt(suggest.monthDue)}, đã dùng {suggest.sessionsUsed} buổi.</p>
+                  <p className="text-[var(--ink-secondary)]">{suggest.reason}</p>
+                  <p className="text-xs text-[var(--ink-muted)]">Quy tắc: trước buổi đầu hoàn 100% tiền đã đóng của tháng; đã dùng 1–2 buổi hoàn 50% phần còn lại; từ 3 buổi trở lên không hoàn tháng đó (theo Cài đặt).</p>
                 </div>
               )}
-              {lockedEnrollments.has(refEnr) && <p className="text-sm text-amber-700">Ghi danh này đã chuyển/nhận học phí nên bị khóa hoàn phí.</p>}
+              {lockedEnrollments.has(refEnr) && <p className="text-sm text-[var(--dot-warning)]">Ghi danh này đã chuyển/nhận học phí nên bị khóa hoàn phí.</p>}
             </form>
           )}
 
           {/* Chuyển học phí */}
           {transferOpen && (
-            <form onSubmit={submitTransfer} className="card space-y-3 p-4">
-              <h3 className="font-semibold">{editTransferId ? "Sửa khoản chuyển" : "Chuyển học phí"}</h3>
+            <form onSubmit={submitTransfer} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">{editTransferId ? "Sửa khoản chuyển" : "Chuyển học phí"}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div><label className="label">Ghi danh nguồn</label>
-                  <select className="input" value={trSource} onChange={(e) => { setTrSource(Number(e.target.value)); setTrAmount(""); }}>
-                    {(data.enrollments || []).map((e) => {
-                      const locked = lockedEnrollments.has(e.id) && e.id !== (data.transfers.find((t) => t.id === editTransferId)?.sourceEnrollmentId ?? -1);
-                      return <option key={e.id} value={e.id} disabled={locked}>{e.className} ({e.status}){locked ? " — đã chuyển, khóa" : ""}</option>;
-                    })}
-                  </select>
-                  {sourceLedger && <p className="mt-1 text-xs text-stone-500">Số dư (đóng dư): {fmt(sourceLedger.surplus)} · Tổng đã đóng: {fmt(sourceLedger.totalPaid)} · Còn nợ: {fmt(sourceLedger.totalDebt)}</p>}
+                  <Select
+                    value={trSource}
+                    options={trSourceOptions}
+                    onChange={(v) => { setTrSource(Number(v)); setTrAmount(""); }}
+                    ariaLabel="Ghi danh nguồn"
+                  />
+                  {sourceLedger && <p className="mt-1 text-xs tabular-nums text-[var(--ink-muted)]">Số dư (đóng dư): {fmt(sourceLedger.surplus)} · Tổng đã đóng: {fmt(sourceLedger.totalPaid)} · Còn nợ: {fmt(sourceLedger.totalDebt)}</p>}
                 </div>
                 <div><label className="label">Số tiền chuyển (đ) *</label><input className="input" type="number" min={1} step={1000} value={trAmount} onChange={(e) => setTrAmount(e.target.value)} placeholder={sourceLedger ? String(sourceLedger.surplus || sourceLedger.totalPaid) : ""} />
-                  <p className="mt-1 text-xs text-stone-500">Điền sẵn số dư; sửa được; phải &gt; 0 và ≤ tổng đã đóng của ghi danh nguồn.</p>
+                  <p className="mt-1 text-xs text-[var(--ink-muted)]">Điền sẵn số dư; sửa được; phải &gt; 0 và ≤ tổng đã đóng của ghi danh nguồn.</p>
                 </div>
                 <div><label className="label">Ngày chuyển</label><input className="input" type="date" value={trDate} onChange={(e) => setTrDate(e.target.value)} /></div>
                 <div><label className="label">Chuyển tới</label>
-                  <select className="input" value={trTargetType} onChange={(e) => setTrTargetType(e.target.value as "class" | "student")}>
-                    <option value="class">Lớp khác của cùng học sinh</option>
-                    <option value="student">Chuyển quyền cho học sinh khác</option>
-                  </select>
+                  <Select
+                    value={trTargetType}
+                    options={[{ value: "class", label: "Lớp khác của cùng học sinh" }, { value: "student", label: "Chuyển quyền cho học sinh khác" }]}
+                    onChange={(v) => setTrTargetType(v as "class" | "student")}
+                    ariaLabel="Chuyển tới"
+                  />
                 </div>
                 {trTargetType === "class" ? (
                   <div><label className="label">Lớp nhận</label>
-                    <select className="input" value={trTargetClass} onChange={(e) => setTrTargetClass(Number(e.target.value))}>
-                      <option value={0}>— Chọn lớp —</option>
-                      {classes.filter((c) => !(data.enrollments || []).some((e) => e.classId === c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
-                    <p className="mt-1 text-xs text-stone-500">Lớp nhận đắt hơn → thu thêm chênh lệch; rẻ hơn → không hoàn.</p>
+                    <Select
+                      value={trTargetClass}
+                      options={[{ value: 0, label: "— Chọn lớp —" }, ...classes.filter((c) => !(data.enrollments || []).some((e) => e.classId === c.id)).map((c) => ({ value: c.id, label: c.name }))]}
+                      onChange={(v) => setTrTargetClass(Number(v))}
+                      ariaLabel="Lớp nhận"
+                    />
+                    <p className="mt-1 text-xs text-[var(--ink-muted)]">Lớp nhận đắt hơn → thu thêm chênh lệch; rẻ hơn → không hoàn.</p>
                   </div>
                 ) : (
                   <>
@@ -670,20 +769,26 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                       </div>
                     </div>
                     <div><label className="label">Chọn học sinh + lớp nhận</label>
-                      <select className="input" value={trTargetStudentId} onChange={(e) => { setTrTargetStudentId(Number(e.target.value)); setTrTargetEnrollment(0); }}>
-                        <option value={0}>— Chọn học sinh —</option>
-                        {trTargetStudents.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
-                      </select>
-                      <select className="input mt-2" value={trTargetEnrollment} onChange={(e) => setTrTargetEnrollment(Number(e.target.value))}>
-                        <option value={0}>— Chọn lớp nhận —</option>
-                        {(trTargetStudents.find((s) => s.id === trTargetStudentId)?.enrollments || []).map((e) => <option key={e.id} value={e.id}>{e.className}</option>)}
-                      </select>
+                      <Select
+                        value={trTargetStudentId}
+                        options={[{ value: 0, label: "— Chọn học sinh —" }, ...trTargetStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.code})` }))]}
+                        onChange={(v) => { setTrTargetStudentId(Number(v)); setTrTargetEnrollment(0); }}
+                        ariaLabel="Học sinh nhận"
+                      />
+                      <div className="mt-2">
+                        <Select
+                          value={trTargetEnrollment}
+                          options={[{ value: 0, label: "— Chọn lớp nhận —" }, ...(trTargetStudents.find((s) => s.id === trTargetStudentId)?.enrollments || []).map((e) => ({ value: e.id, label: e.className }))]}
+                          onChange={(v) => setTrTargetEnrollment(Number(v))}
+                          ariaLabel="Lớp nhận của học sinh"
+                        />
+                      </div>
                     </div>
                   </>
                 )}
                 <div className="sm:col-span-2 lg:col-span-3"><label className="label">Ghi chú</label><input className="input" value={trNote} onChange={(e) => setTrNote(e.target.value)} /></div>
               </div>
-              <p className="rounded-lg bg-brand-50 p-3 text-xs text-stone-600 dark:bg-brand-800/40 dark:text-stone-300">
+              <p className="rounded-lg bg-[var(--bg-subtle)] p-3 text-xs leading-[1.45] text-[var(--ink-secondary)]">
                 Hạch toán: chuyển đi làm giảm tổng đã đóng và tăng còn nợ của ghi danh nguồn đúng số tiền; bên nhận tăng tổng đã đóng.
                 Chuyển sang lớp khác: ghi danh cũ → “Chuyển lớp” + ngày kết thúc, tạo ghi danh mới. Chỉ chuyển một lần — ghi danh đã chuyển đi/đã nhận thì khóa chuyển tiếp, bảo lưu và hoàn phí.
               </p>
@@ -693,84 +798,107 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Thêm học phí hàng loạt */}
           {bulkOpen && (
-            <form onSubmit={submitBulk} className="card space-y-3 p-4">
-              <h3 className="font-semibold">Thêm học phí hàng loạt</h3>
-              <p className="text-xs text-stone-500">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô.</p>
-              <textarea className="input min-h-[120px] font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
+            <form onSubmit={submitBulk} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
+              <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô.</p>
+              <textarea className="input h-auto min-h-[120px] py-2 font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
               <button className="btn-primary">Thêm hàng loạt</button>
-              {bulkResult && <p className="text-sm text-green-700 dark:text-green-400">{bulkResult}</p>}
+              {bulkResult && <p className="text-sm text-[var(--ink-secondary)]">{bulkResult}</p>}
             </form>
           )}
 
           {/* Sổ học phí theo ghi danh */}
-          <section className="card p-4">
-            <h3 className="mb-2 font-semibold">Sổ học phí theo lớp</h3>
+          <section className="border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Sổ học phí theo lớp</h3>
             {(data.enrollments || []).map((e) => {
               const l = enrLedger(e);
               return (
                 <div key={e.id} className="mb-4">
-                  <p className="mb-1 text-sm font-medium">{e.className} — {e.status} · Cần đóng {fmt(l.totalDue)} · Đã đóng {fmt(l.totalPaid)} · Còn nợ {fmt(l.totalDebt)} · Dư {fmt(l.surplus)}</p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] border-collapse">
-                      <thead><tr><th className="th">Tháng</th><th className="th text-right">Buổi</th><th className="th text-right">Giá/buổi</th><th className="th text-right">Phải đóng</th><th className="th text-right">Giảm giá</th><th className="th text-right">Đã phân bổ</th><th className="th text-right">Còn nợ</th></tr></thead>
-                      <tbody>
-                        {l.months.map((m) => (
-                          <tr key={m.month}>
-                            <td className="td">{m.month}</td>
-                            <td className="td text-right">{m.sessions}</td>
-                            <td className="td text-right">{fmt(m.pricePerSession)}</td>
-                            <td className="td text-right">{fmt(m.due)}</td>
-                            <td className="td text-right">{fmt(m.discount)}</td>
-                            <td className="td text-right">{fmt(m.allocated)}</td>
-                            <td className="td text-right">{fmt(m.debt)}</td>
-                          </tr>
-                        ))}
-                        {l.months.length === 0 && <tr><td className="td text-center text-stone-500" colSpan={7}>Chưa có tháng nào (ghi danh thiếu ngày bắt đầu thì tính 0 buổi ở mọi nơi).</td></tr>}
-                      </tbody>
-                    </table>
-                  </div>
+                  <p className="mb-1 text-[13.5px] leading-[1.45] tabular-nums"><span className="font-medium">{e.className}</span> — {e.status} · Cần đóng {fmt(l.totalDue)} · Đã đóng {fmt(l.totalPaid)} · Còn nợ {fmt(l.totalDebt)} · Dư {fmt(l.surplus)}</p>
+                  <DataTable>
+                    <THead>
+                      <TR>
+                        <TH>Tháng</TH>
+                        <TH align="right">Buổi</TH>
+                        <TH align="right">Giá/buổi</TH>
+                        <TH align="right">Phải đóng</TH>
+                        <TH align="right">Giảm giá</TH>
+                        <TH align="right">Đã phân bổ</TH>
+                        <TH align="right">Còn nợ</TH>
+                      </TR>
+                    </THead>
+                    <tbody>
+                      {l.months.map((m) => (
+                        <TR key={m.month}>
+                          <TD className="tabular-nums">{m.month}</TD>
+                          <TD align="right">{m.sessions}</TD>
+                          <TD align="right">{fmt(m.pricePerSession)}</TD>
+                          <TD align="right">{fmt(m.due)}</TD>
+                          <TD align="right">{fmt(m.discount)}</TD>
+                          <TD align="right">{fmt(m.allocated)}</TD>
+                          <TD align="right">{fmt(m.debt)}</TD>
+                        </TR>
+                      ))}
+                      {l.months.length === 0 && (
+                        <tr className="border-b border-[var(--border-subtle)]">
+                          <td colSpan={7} className="px-3 py-3 text-center text-[var(--ink-muted)] first:pl-0 last:pr-0">Chưa có tháng nào (ghi danh thiếu ngày bắt đầu thì tính 0 buổi ở mọi nơi).</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </DataTable>
                 </div>
               );
             })}
           </section>
 
           {/* Lịch sử đóng tiền */}
-          <section className="card p-4">
-            <h3 className="mb-2 font-semibold">Lịch sử đóng tiền</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse">
-                <thead><tr><th className="th">Ngày</th><th className="th">Lớp</th><th className="th text-right">Số tiền</th><th className="th">Hình thức</th><th className="th">Ghi chú</th><th className="th"></th></tr></thead>
-                <tbody>
-                  {(data.payments || []).map((p) => (
-                    <tr key={p.id}>
-                      <td className="td">{p.date}</td>
-                      <td className="td">{p.className}</td>
-                      <td className="td text-right">{fmt(p.amount)}</td>
-                      <td className="td">{p.method}</td>
-                      <td className="td">{p.note || "—"}</td>
-                      <td className="td whitespace-nowrap">
-                        <button className="mr-2 text-brand-700 underline dark:text-brand-300" onClick={() => { setEditPayId(p.id); setPayEnr(p.enrollmentId); setPayAmount(String(p.amount)); setPayDate(p.date); setPayMethod(p.method); setPayNote(p.note || ""); setPayOpen(true); }}>Sửa</button>
-                        <button className="text-red-600 underline" onClick={() => deletePayment(p.id)}>Xóa</button>
-                      </td>
-                    </tr>
-                  ))}
-                  {(data.payments || []).length === 0 && <tr><td className="td text-center text-stone-500" colSpan={6}>Chưa có khoản đóng nào.</td></tr>}
-                </tbody>
-              </table>
-            </div>
+          <section className="border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lịch sử đóng tiền</h3>
+            <DataTable>
+              <THead>
+                <TR>
+                  <TH>Ngày</TH>
+                  <TH>Lớp</TH>
+                  <TH align="right">Số tiền</TH>
+                  <TH>Hình thức</TH>
+                  <TH>Ghi chú</TH>
+                  <TH>{""}</TH>
+                </TR>
+              </THead>
+              <tbody>
+                {(data.payments || []).map((p) => (
+                  <TR key={p.id}>
+                    <TD className="tabular-nums">{p.date}</TD>
+                    <TD>{p.className}</TD>
+                    <TD align="right">{fmt(p.amount)}</TD>
+                    <TD>{p.method}</TD>
+                    <TD>{p.note || "—"}</TD>
+                    <TD align="right" className="whitespace-nowrap">
+                      <button className="mr-2 text-[var(--ink-secondary)] underline hover:text-[var(--ink-primary)]" onClick={() => { setEditPayId(p.id); setPayEnr(p.enrollmentId); setPayAmount(String(p.amount)); setPayDate(p.date); setPayMethod(p.method); setPayNote(p.note || ""); setPayOpen(true); }}>Sửa</button>
+                      <button className="text-[var(--danger)] underline" onClick={() => deletePayment(p.id)}>Xóa</button>
+                    </TD>
+                  </TR>
+                ))}
+                {(data.payments || []).length === 0 && (
+                  <tr className="border-b border-[var(--border-subtle)]">
+                    <td colSpan={6} className="px-3 py-3 text-center text-[var(--ink-muted)] first:pl-0 last:pr-0">Chưa có khoản đóng nào.</td>
+                  </tr>
+                )}
+              </tbody>
+            </DataTable>
           </section>
 
           {/* Giảm giá */}
           {discounts.length > 0 && (
-            <section className="card p-4">
-              <h3 className="mb-2 font-semibold">Giảm giá đang áp dụng</h3>
-              <ul className="space-y-1 text-sm">
+            <section className="border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Giảm giá đang áp dụng</h3>
+              <ul className="space-y-1 text-[13.5px] leading-[1.45]">
                 {discounts.map((d) => {
                   const enr = (data.enrollments || []).find((e) => e.id === d.enrollmentId);
                   return (
                     <li key={d.id} className="flex flex-wrap items-center gap-2">
-                      <span>{enr?.className}: {d.kind === "percent" ? `${d.value}%` : fmt(d.value)} — {d.reason || "—"} ({d.startMonth}{d.endMonth ? ` → ${d.endMonth}` : " → …"})</span>
-                      <button className="text-red-600 underline" onClick={async () => { if (!confirm("Xóa giảm giá này?")) return; await api(`/api/discounts/${d.id}`, { method: "DELETE" }); await load(); }}>Xóa</button>
+                      <span className="tabular-nums">{enr?.className}: {d.kind === "percent" ? `${d.value}%` : fmt(d.value)} — {d.reason || "—"} ({d.startMonth}{d.endMonth ? ` → ${d.endMonth}` : " → …"})</span>
+                      <button className="text-[var(--danger)] underline" onClick={async () => { if (!confirm("Xóa giảm giá này?")) return; await api(`/api/discounts/${d.id}`, { method: "DELETE" }); await load(); }}>Xóa</button>
                     </li>
                   );
                 })}
@@ -779,64 +907,68 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           )}
 
           {/* Hoàn phí */}
-          <section className="card p-4">
-            <h3 className="mb-2 font-semibold">Hoàn phí</h3>
+          <section className="border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
             {(data.refunds || []).length === 0 ? (
-              <p className="text-sm text-stone-500">Chưa có khoản hoàn phí nào.</p>
+              <p className="text-sm text-[var(--ink-muted)]">Chưa có khoản hoàn phí nào.</p>
             ) : (
-              <ul className="space-y-1 text-sm">
+              <ul className="space-y-1 text-[13.5px] leading-[1.45]">
                 {(data.refunds || []).map((r) => (
-                  <li key={r.id}>{r.date} · Tháng {r.month} · {fmt(r.amount)} · {r.reason || ""} {r.sessionsUsed != null ? `(đã dùng ${r.sessionsUsed} buổi)` : ""}</li>
+                  <li key={r.id} className="tabular-nums">{r.date} · Tháng {r.month} · {fmt(r.amount)} · {r.reason || ""} {r.sessionsUsed != null ? `(đã dùng ${r.sessionsUsed} buổi)` : ""}</li>
                 ))}
               </ul>
             )}
           </section>
 
           {/* Chuyển học phí */}
-          <section className="card p-4">
-            <h3 className="mb-2 font-semibold">Chuyển học phí</h3>
+          <section className="border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Chuyển học phí</h3>
             {(data.transfers || []).length === 0 ? (
-              <p className="text-sm text-stone-500">Chưa có khoản chuyển nào.</p>
+              <p className="text-sm text-[var(--ink-muted)]">Chưa có khoản chuyển nào.</p>
             ) : (
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-2 text-[13.5px] leading-[1.45]">
                 {(data.transfers || []).map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center gap-2">
-                    <span>{t.date} · {fmt(t.amount)} · {t.sourceClassName || "Nguồn"} → {t.targetStudentName ? `${t.targetStudentName} — ` : ""}{t.targetClassName || "Lớp nhận"}{t.note ? ` · ${t.note}` : ""}</span>
-                    <button className="text-brand-700 underline dark:text-brand-300" onClick={() => {
+                    <span className="tabular-nums">{t.date} · {fmt(t.amount)} · {t.sourceClassName || "Nguồn"} → {t.targetStudentName ? `${t.targetStudentName} — ` : ""}{t.targetClassName || "Lớp nhận"}{t.note ? ` · ${t.note}` : ""}</span>
+                    <button className="text-[var(--ink-secondary)] underline hover:text-[var(--ink-primary)]" onClick={() => {
                       setEditTransferId(t.id); setTrSource(t.sourceEnrollmentId); setTrAmount(String(t.amount));
                       setTrDate(t.date); setTrNote(t.note || ""); setTransferOpen(true);
                     }}>Sửa</button>
-                    <button className="text-red-600 underline" onClick={() => deleteTransfer(t)}>Xóa (hoàn tác 2 bên)</button>
+                    <button className="text-[var(--danger)] underline" onClick={() => deleteTransfer(t)}>Xóa (hoàn tác 2 bên)</button>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-xs text-stone-500">Xóa khoản chuyển sẽ hoàn tác cả 2 bên và khôi phục trạng thái ghi danh nguồn. Nếu bên nhận đã dùng một phần tiền, hệ thống hiện cảnh báo kèm số tiền đã dùng.</p>
+            <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">Xóa khoản chuyển sẽ hoàn tác cả 2 bên và khôi phục trạng thái ghi danh nguồn. Nếu bên nhận đã dùng một phần tiền, hệ thống hiện cảnh báo kèm số tiền đã dùng.</p>
           </section>
         </div>
       )}
 
       {tab === "attendance" && (
-        <section className="card p-4">
-          <h3 className="mb-2 font-semibold">Buổi học & điểm danh</h3>
-          <p className="mb-3 text-xs text-stone-500">Chỉ liệt kê buổi từ ngày bắt đầu học của học sinh. Vắng có phép/không phép vẫn tính tiền buổi đó; chỉ buổi trung tâm hủy/lễ mới không tính tiền.</p>
+        <section className="border-t border-[var(--border-subtle)] pt-4">
+          <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Buổi học &amp; điểm danh</h3>
+          <p className="mb-3 text-xs leading-[1.45] text-[var(--ink-muted)]">Chỉ liệt kê buổi từ ngày bắt đầu học của học sinh. Vắng có phép/không phép vẫn tính tiền buổi đó; chỉ buổi trung tâm hủy/lễ mới không tính tiền.</p>
           {(data.attendance || []).length === 0 ? (
-            <p className="text-sm text-stone-500">Chưa có buổi học nào được ghi nhận.</p>
+            <p className="text-sm text-[var(--ink-muted)]">Chưa có buổi học nào được ghi nhận.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse">
-                <thead><tr><th className="th">Ngày</th><th className="th">Lớp</th><th className="th">Điểm danh</th></tr></thead>
-                <tbody>
-                  {[...(data.attendance || [])].sort((a, b) => b.date.localeCompare(a.date)).map((a, i) => (
-                    <tr key={`${a.date}-${a.className}-${i}`}>
-                      <td className="td">{a.date}</td>
-                      <td className="td">{a.className}</td>
-                      <td className="td">{ATT_LABEL[a.status] || a.status || "Chưa điểm danh"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable>
+              <THead>
+                <TR>
+                  <TH>Ngày</TH>
+                  <TH>Lớp</TH>
+                  <TH>Điểm danh</TH>
+                </TR>
+              </THead>
+              <tbody>
+                {[...(data.attendance || [])].sort((a, b) => b.date.localeCompare(a.date)).map((a, i) => (
+                  <TR key={`${a.date}-${a.className}-${i}`}>
+                    <TD className="tabular-nums">{a.date}</TD>
+                    <TD>{a.className}</TD>
+                    <TD>{ATT_LABEL[a.status] || a.status || "Chưa điểm danh"}</TD>
+                  </TR>
+                ))}
+              </tbody>
+            </DataTable>
           )}
         </section>
       )}

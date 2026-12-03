@@ -38,17 +38,17 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-50 px-4 dark:bg-brand-950">
-      <div className="card w-full max-w-md p-8">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-brand-700 text-2xl font-bold text-white dark:bg-brand-600">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4">
+      <div className="w-full max-w-[360px]">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--accent)] text-[22px] font-semibold text-white">
             Đ
           </div>
-          <h1 className="text-xl font-bold text-brand-900 dark:text-brand-100">
-            Công ty TNHH Đào tạo Đắc Thành
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+            Đắc Thành
           </h1>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Hệ thống quản lý trung tâm đào tạo
+          <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+            Hệ thống đào tạo
           </p>
         </div>
         <form onSubmit={submit} className="space-y-4">
@@ -81,7 +81,7 @@ export default function LoginPage() {
             />
           </div>
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            <p role="alert" className="text-[13.5px] text-[var(--danger)]">
               {error}
             </p>
           )}

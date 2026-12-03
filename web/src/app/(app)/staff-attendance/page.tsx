@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch, EmptyState, formatMoney, Spinner, toast } from "@/components/ui";
+import { apiFetch, EmptyState, formatMoney, toast } from "@/components/ui";
+import {
+  PageHeader,
+  TableSkeleton,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +21,12 @@ export const dynamic = "force-dynamic";
 type MarkStatus = "" | "present" | "excused" | "unexcused" | "online" | "makeup";
 
 const STATUS_META: Record<MarkStatus, { label: string; cell: string }> = {
-  "": { label: "Chưa xác nhận", cell: "bg-stone-100 text-stone-400 dark:bg-brand-800/60" },
-  present: { label: "Đi dạy", cell: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200" },
-  online: { label: "Dạy online", cell: "bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200" },
-  makeup: { label: "Dạy bù", cell: "bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200" },
-  excused: { label: "Nghỉ có phép", cell: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200" },
-  unexcused: { label: "Nghỉ không phép", cell: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" },
+  "": { label: "Chưa xác nhận", cell: "bg-[var(--bg-subtle)] text-[var(--ink-muted)]" },
+  present: { label: "Đi dạy", cell: "bg-[#e6efe7] text-[#1d5c33] dark:bg-[#1e2b1f] dark:text-[#86c79a]" },
+  online: { label: "Dạy online", cell: "bg-[#e8eef4] text-[#2c4a68] dark:bg-[#1d2630] dark:text-[#9db8d2]" },
+  makeup: { label: "Dạy bù", cell: "bg-[#efe9f5] text-[#5b3f7d] dark:bg-[#262033] dark:text-[#c2aee0]" },
+  excused: { label: "Nghỉ có phép", cell: "bg-[#f7eddc] text-[#8a5a12] dark:bg-[#2e2513] dark:text-[#e3c07e]" },
+  unexcused: { label: "Nghỉ không phép", cell: "bg-[#f9e5e3] text-[#8f2a22] dark:bg-[#331a17] dark:text-[#efa89f]" },
 };
 
 const CYCLE: MarkStatus[] = ["", "present", "online", "makeup", "excused", "unexcused"];
@@ -36,9 +42,13 @@ const STATUS_SHORT: Record<MarkStatus, string> = {
 type AttendanceRow = { staffId: number; name: string; marks: Record<string, string> };
 type StaffLite = { id: number; name: string; salaryPerSession?: number | null };
 
-function currentMonth(): string {
+function currentMonthValue(): MonthValue {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+}
+
+function monthKey(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
 }
 
 function daysOfMonth(month: string): string[] {
@@ -50,7 +60,8 @@ function daysOfMonth(month: string): string[] {
 const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 export default function StaffAttendancePage() {
-  const [month, setMonth] = useState(currentMonth());
+  const [monthValue, setMonthValue] = useState<MonthValue>(currentMonthValue());
+  const month = monthKey(monthValue);
   const [rows, setRows] = useState<AttendanceRow[]>([]);
   const [salaries, setSalaries] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
@@ -132,42 +143,23 @@ export default function StaffAttendancePage() {
     return { counts, taught, estimated: salary != null ? taught * salary : null };
   };
 
-  const shiftMonth = (delta: number) => {
-    const [y, m] = month.split("-").map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-  };
-
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Quản lý chấm công</h1>
-        <div className="flex items-center gap-2">
-          <button type="button" className="btn-ghost px-3 py-2" onClick={() => shiftMonth(-1)}>
-            ← Tháng trước
-          </button>
-          <input
-            type="month"
-            className="input w-44"
-            value={month}
-            onChange={(e) => e.target.value && setMonth(e.target.value)}
-          />
-          <button type="button" className="btn-ghost px-3 py-2" onClick={() => shiftMonth(1)}>
-            Tháng sau →
-          </button>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Chấm công nhân sự"
+        actions={<VietnameseMonthPicker value={monthValue} onChange={setMonthValue} />}
+      />
 
-      <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+      <p className="text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
         Một bảng chấm công duy nhất cho giáo viên và trợ giảng. Bấm vào một ô để
         đổi trạng thái theo vòng: chưa xác nhận → đi dạy → dạy online → dạy bù →
         nghỉ có phép → nghỉ không phép.
       </p>
 
-      <div className="mb-4 flex flex-wrap gap-3 text-xs">
+      <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-secondary)]">
         {(Object.keys(STATUS_META) as MarkStatus[]).map((k) => (
           <span key={k || "empty"} className="flex items-center gap-1.5">
-            <span className={`inline-flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold ${STATUS_META[k].cell}`}>
+            <span className={`inline-flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold tabular-nums ${STATUS_META[k].cell}`}>
               {STATUS_SHORT[k]}
             </span>
             {STATUS_META[k].label}
@@ -176,22 +168,24 @@ export default function StaffAttendancePage() {
       </div>
 
       {loading ? (
-        <Spinner label="Đang tải bảng chấm công..." />
+        <TableSkeleton columns={[{ width: "w-1/6" }, { width: "w-1/2" }, { width: "w-1/6" }, { width: "w-1/6" }]} rows={8} />
       ) : rows.length === 0 ? (
         <EmptyState title="Chưa có dữ liệu chấm công tháng này" hint="Thử chọn tháng khác." />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] border-collapse text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
             <thead>
-              <tr>
-                <th className="th sticky left-0 z-10 min-w-44 bg-white dark:bg-brand-900">Họ tên</th>
+              <tr className="border-b border-[var(--border-subtle)]">
+                <th className="sticky left-0 z-10 min-w-44 bg-[var(--bg-canvas)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                  Nhân sự
+                </th>
                 {days.map((d) => {
                   const date = new Date(d + "T00:00:00");
-                  const isSunday = date.getDay() === 0;
+                  const isWeekend = date.getDay() === 0 || date.getDay() === 6;
                   return (
                     <th
                       key={d}
-                      className={`th min-w-9 px-1 py-2 text-center ${isSunday ? "bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300" : ""}`}
+                      className={`min-w-9 px-1 py-2 text-center text-xs font-medium tabular-nums text-[var(--ink-muted)] ${isWeekend ? "bg-[#FAF8F5] dark:bg-[#262015]" : ""}`}
                       title={d}
                     >
                       <span className="block text-[10px] font-normal">{WEEKDAYS[date.getDay()]}</span>
@@ -199,27 +193,27 @@ export default function StaffAttendancePage() {
                     </th>
                   );
                 })}
-                <th className="th min-w-20 text-center">Đã dạy</th>
-                <th className="th min-w-28 text-right">Lương tạm tính</th>
+                <th className="min-w-20 px-3 py-2.5 text-center text-xs font-medium text-[var(--ink-muted)]">Đã dạy</th>
+                <th className="min-w-28 px-3 py-2.5 text-right text-xs font-medium text-[var(--ink-muted)]">Lương tạm tính</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
                 const s = summary(row);
                 return (
-                  <tr key={row.staffId} className="hover:bg-brand-50 dark:hover:bg-brand-800/40">
-                    <td className="td sticky left-0 z-10 bg-white font-medium dark:bg-brand-900">
+                  <tr key={row.staffId} className="group border-b border-[var(--border-subtle)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)]">
+                    <td className="sticky left-0 z-10 bg-[var(--bg-canvas)] px-3 py-3 font-medium group-hover:bg-[var(--bg-subtle)]">
                       {row.name}
                     </td>
                     {days.map((d) => {
                       const status = (row.marks[d] || "") as MarkStatus;
                       const date = new Date(d + "T00:00:00");
-                      const isSunday = date.getDay() === 0;
+                      const isWeekend = date.getDay() === 0 || date.getDay() === 6;
                       const busy = savingCell === `${row.staffId}:${d}`;
                       return (
                         <td
                           key={d}
-                          className={`border-b border-brand-100 p-0.5 text-center dark:border-brand-800/60 ${isSunday ? "bg-red-50/50 dark:bg-red-950/20" : ""}`}
+                          className={`p-0.5 text-center ${isWeekend ? "bg-[#FAF8F5] dark:bg-[#262015]" : ""}`}
                         >
                           <button
                             type="button"
@@ -227,20 +221,20 @@ export default function StaffAttendancePage() {
                             aria-label={`${row.name} ngày ${d}: ${STATUS_META[status].label}`}
                             disabled={busy}
                             onClick={() => cycleCell(row.staffId, d)}
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded text-[11px] font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 ${STATUS_META[status].cell}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded text-[11px] font-semibold tabular-nums transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50 ${STATUS_META[status].cell}`}
                           >
                             {STATUS_SHORT[status]}
                           </button>
                         </td>
                       );
                     })}
-                    <td className="td text-center font-medium">
+                    <td className="px-3 py-3 text-center font-medium tabular-nums">
                       {s.taught}
-                      <span className="block text-[11px] font-normal text-stone-500">
+                      <span className="block text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">
                         P {s.counts.excused} · K {s.counts.unexcused}
                       </span>
                     </td>
-                    <td className="td text-right font-medium">
+                    <td className="px-3 py-3 text-right font-medium tabular-nums">
                       {s.estimated != null ? formatMoney(s.estimated) : "—"}
                     </td>
                   </tr>
@@ -251,7 +245,7 @@ export default function StaffAttendancePage() {
         </div>
       )}
 
-      <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+      <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">
         “Đã dạy” = đi dạy + dạy online + dạy bù. Lương tạm tính = số buổi đã dạy ×
         lương/buổi trong hồ sơ nhân sự (chưa trừ nghỉ, chưa tính lương giáo viên
         phụ/trợ giảng theo từng lớp — đối soát chính thức xem ở mục Đối soát lớp

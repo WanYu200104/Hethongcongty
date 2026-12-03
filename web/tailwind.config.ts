@@ -7,8 +7,7 @@ const config: Config = {
     extend: {
       colors: {
         // Warm brown / beige palette (low saturation), dark = deep brown.
-        // Kept for existing pages; the redesigned shell uses the
-        // "Warm Editorial Enterprise" CSS-variable tokens below.
+        // Kept untouched for backwards compatibility with existing pages.
         brand: {
           50: "#faf7f2",
           100: "#f3ede3",
@@ -22,7 +21,12 @@ const config: Config = {
           900: "#4a3626",
           950: "#2e2118",
         },
-        // 4-step surface ladder (CSS vars in globals.css, light + dark parity)
+        // New token contract (CSS vars in globals.css, light + dark parity)
+        sidebar: "var(--bg-sidebar)",
+        canvas: "var(--bg-canvas)",
+        subtle: "var(--bg-subtle)",
+        navactive: "var(--bg-nav-active)",
+        // 4-step surface ladder (legacy alias, kept for existing pages)
         surface: {
           app: "var(--bg-app)",
           canvas: "var(--bg-canvas)",
@@ -32,11 +36,13 @@ const config: Config = {
         },
         // Ink / text hierarchy
         ink: {
-          DEFAULT: "var(--text-primary)",
-          secondary: "var(--text-secondary)",
-          tertiary: "var(--text-tertiary)",
+          DEFAULT: "var(--ink-primary)",
+          secondary: "var(--ink-secondary)",
+          muted: "var(--ink-muted)",
+          // Legacy aliases
+          tertiary: "var(--ink-muted)",
         },
-        // Brand accent (espresso / bronze-brown)
+        // Brand accent (roasted espresso)
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
@@ -47,7 +53,16 @@ const config: Config = {
         line: {
           subtle: "var(--border-subtle)",
           DEFAULT: "var(--border-default)",
+          strong: "var(--border-strong)",
         },
+        // Status dots
+        dot: {
+          positive: "var(--dot-positive)",
+          warning: "var(--dot-warning)",
+          danger: "var(--dot-danger)",
+          neutral: "var(--dot-neutral)",
+        },
+        danger: "var(--danger)",
       },
       fontFamily: {
         sans: [

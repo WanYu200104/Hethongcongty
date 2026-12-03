@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, ConfirmDialog, formatMoney, Spinner, toast } from "@/components/ui";
+import { apiFetch, ConfirmDialog, EmptyState, formatMoney, toast } from "@/components/ui";
+import { PageHeader, StatusDot, TableSkeleton } from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -25,12 +26,28 @@ type Staff = {
   note?: string | null;
 };
 
-function Row({ label, value }: { label: string; value: string }) {
+function statusTone(status?: string | null): "positive" | "warning" | "danger" | "neutral" {
+  if (status === "Đang làm việc") return "positive";
+  if (status === "Đã nghỉ") return "danger";
+  if (status === "Tạm nghỉ") return "warning";
+  return "neutral";
+}
+
+function Row({ label, value, tabular }: { label: string; value: string; tabular?: boolean }) {
   return (
-    <div className="grid grid-cols-[160px_1fr] gap-2 border-b border-brand-100 py-2 text-sm last:border-0 dark:border-brand-800/60">
-      <span className="text-stone-500 dark:text-stone-400">{label}</span>
-      <span className="font-medium">{value}</span>
+    <div className="grid grid-cols-[160px_1fr] gap-2 border-b border-[var(--border-subtle)] py-2 text-[13.5px] leading-[1.45] last:border-0">
+      <span className="text-[var(--ink-muted)]">{label}</span>
+      <span className={`font-medium text-[var(--ink-primary)] ${tabular ? "tabular-nums" : ""}`}>{value}</span>
     </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-[var(--border-subtle)] pt-4">
+      <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">{title}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -63,14 +80,26 @@ export default function StaffDetailPage() {
     })();
   }, [id]);
 
-  if (loading) return <Spinner label="Đang tải hồ sơ nhân sự..." />;
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Hồ sơ nhân sự" />
+        <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+      </div>
+    );
+  }
   if (!staff || !form) {
     return (
-      <div className="card p-6">
-        <p className="text-sm">Không tìm thấy nhân sự này.</p>
-        <Link href="/staff" className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
-          ← Quay lại danh sách nhân sự
-        </Link>
+      <div className="space-y-4">
+        <PageHeader title="Hồ sơ nhân sự" />
+        <EmptyState
+          title="Không tìm thấy nhân sự này."
+          action={
+            <Link href="/staff" className="text-[13.5px] font-medium text-[var(--ink-secondary)] underline">
+              Quay lại danh sách nhân sự
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -117,52 +146,60 @@ export default function StaffDetailPage() {
   const set = <K extends keyof Staff>(key: K, value: Staff[K]) => setForm({ ...form, [key]: value });
 
   return (
-    <div>
-      <Link href="/staff" className="mb-3 inline-block text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+    <div className="space-y-5">
+      <Link href="/staff" className="inline-block text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
         ← Danh sách nhân sự
       </Link>
 
-      {/* Header hồ sơ: CHỈ tên người, in hoa */}
-      <h1 className="mb-4 text-2xl font-bold uppercase tracking-wide">{staff.name}</h1>
-
-      {!editing ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="card p-5">
-            <h2 className="mb-2 text-base font-semibold">Thông tin cá nhân</h2>
-            <Row label="Vai trò" value={staff.role || "—"} />
-            <Row label="Môn dạy" value={(staff.subjects || []).join(", ") || "—"} />
-            <Row label="CCCD" value={staff.cccd || "—"} />
-            <Row label="Email" value={staff.email || "—"} />
-            <Row label="SĐT" value={staff.phone || "—"} />
-            <Row label="Ngày bắt đầu" value={staff.startDate || "—"} />
-            <Row label="Trạng thái" value={staff.status || "—"} />
-            {staff.note && <Row label="Ghi chú" value={staff.note} />}
-          </div>
-          <div className="space-y-4">
-            <div className="card p-5">
-              <h2 className="mb-2 text-base font-semibold">Thông tin chuyển khoản</h2>
-              <Row label="Số tài khoản" value={staff.bankAccount || "—"} />
-              <Row label="Tên ngân hàng" value={staff.bankName || "—"} />
-              <Row label="Tên chủ tài khoản" value={staff.bankHolder || "—"} />
-            </div>
-            <div className="card p-5">
-              <h2 className="mb-2 text-base font-semibold">Lương và phí quản lý</h2>
-              <Row label="Lương / buổi" value={staff.salaryPerSession != null ? formatMoney(staff.salaryPerSession) : "—"} />
-              <Row label="Phí quản lý (lớp liên kết)" value={staff.mgmtFeePercent != null ? `${staff.mgmtFeePercent}%` : "—"} />
-            </div>
-            <div className="flex gap-2">
-              <button type="button" className="btn-primary" onClick={() => setEditing(true)}>
-                Sửa hồ sơ
-              </button>
+      <PageHeader
+        title={staff.name}
+        info={
+          <span className="inline-flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
+            <StatusDot tone={statusTone(staff.status)} />
+            {staff.status || "—"}
+          </span>
+        }
+        actions={
+          !editing ? (
+            <>
               <button type="button" className="btn-ghost" onClick={() => setShowDelete(true)}>
                 Xóa nhân sự
               </button>
-            </div>
+              <button type="button" className="btn-primary" onClick={() => setEditing(true)}>
+                Sửa hồ sơ
+              </button>
+            </>
+          ) : undefined
+        }
+      />
+
+      {!editing ? (
+        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
+          <Section title="Thông tin cá nhân">
+            <Row label="Vai trò" value={staff.role || "—"} />
+            <Row label="Môn dạy" value={(staff.subjects || []).join(", ") || "—"} />
+            <Row label="CCCD" value={staff.cccd || "—"} tabular />
+            <Row label="Email" value={staff.email || "—"} />
+            <Row label="SĐT" value={staff.phone || "—"} tabular />
+            <Row label="Ngày bắt đầu" value={staff.startDate || "—"} tabular />
+            <Row label="Trạng thái" value={staff.status || "—"} />
+            {staff.note && <Row label="Ghi chú" value={staff.note} />}
+          </Section>
+          <div className="space-y-5">
+            <Section title="Thông tin chuyển khoản">
+              <Row label="Số tài khoản" value={staff.bankAccount || "—"} tabular />
+              <Row label="Tên ngân hàng" value={staff.bankName || "—"} />
+              <Row label="Tên chủ tài khoản" value={staff.bankHolder || "—"} />
+            </Section>
+            <Section title="Lương và phí quản lý">
+              <Row label="Lương / buổi" value={staff.salaryPerSession != null ? formatMoney(staff.salaryPerSession) : "—"} tabular />
+              <Row label="Phí quản lý (lớp liên kết)" value={staff.mgmtFeePercent != null ? `${staff.mgmtFeePercent}%` : "—"} tabular />
+            </Section>
           </div>
         </div>
       ) : (
-        <form onSubmit={save} className="card p-5">
-          <h2 className="mb-4 text-base font-semibold">Sửa hồ sơ</h2>
+        <form onSubmit={save} className="border-t border-[var(--border-subtle)] pt-4">
+          <h2 className="mb-4 text-[15px] font-semibold text-[var(--ink-primary)]">Sửa hồ sơ</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label" htmlFor="e-name">Họ tên *</label>
@@ -211,7 +248,7 @@ export default function StaffDetailPage() {
               <input id="e-fee" type="number" min={0} max={100} step="0.5" className="input" value={form.mgmtFeePercent ?? ""} onChange={(e) => set("mgmtFeePercent", e.target.value ? Number(e.target.value) : null)} />
             </div>
           </div>
-          <h3 className="mb-3 mt-6 text-sm font-semibold">Thông tin chuyển khoản</h3>
+          <h3 className="mb-3 mt-6 text-sm font-semibold text-[var(--ink-primary)]">Thông tin chuyển khoản</h3>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label className="label" htmlFor="e-bank-acc">Số tài khoản</label>
@@ -228,7 +265,7 @@ export default function StaffDetailPage() {
           </div>
           <div className="mt-4">
             <label className="label" htmlFor="e-note">Ghi chú</label>
-            <textarea id="e-note" className="input" rows={3} value={form.note || ""} onChange={(e) => set("note", e.target.value)} />
+            <textarea id="e-note" className="input h-auto min-h-[72px] py-2" rows={3} value={form.note || ""} onChange={(e) => set("note", e.target.value)} />
           </div>
           <div className="mt-5 flex justify-end gap-2">
             <button type="button" className="btn-ghost" onClick={() => { setEditing(false); setForm(staff); setSubjectsText((staff.subjects || []).join(", ")); }}>

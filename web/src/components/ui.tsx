@@ -46,13 +46,7 @@ export function ToastHost() {
       {items.map((t) => (
         <div
           key={t.id}
-          className={`rounded-lg border px-4 py-3 text-sm shadow-lg ${
-            t.type === "error"
-              ? "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
-              : t.type === "info"
-                ? "border-brand-300 bg-brand-50 text-brand-800 dark:border-brand-700 dark:bg-brand-900 dark:text-brand-100"
-                : "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-          }`}
+          className="rounded-lg bg-[var(--ink-primary)] px-4 py-3 text-sm text-white shadow-lg dark:bg-white dark:text-[#181410]"
         >
           {t.message}
         </div>
@@ -61,17 +55,17 @@ export function ToastHost() {
   );
 }
 
-/* ---------- Spinner ---------- */
+/* ---------- Spinner: ring only, no text (label prop kept for compat, ignored) ---------- */
 export function Spinner({ label }: { label?: string }) {
+  void label;
   return (
-    <div className="flex items-center gap-2 py-8 text-sm text-stone-500 dark:text-stone-400">
-      <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-brand-300 border-t-brand-700" />
-      {label || "Đang tải..."}
+    <div className="flex items-center justify-center py-8">
+      <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border-default)] border-t-[var(--accent)]" />
     </div>
   );
 }
 
-/* ---------- EmptyState ---------- */
+/* ---------- EmptyState: calm single-line message, no border card, no icon ---------- */
 export function EmptyState({
   title,
   hint,
@@ -82,9 +76,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-brand-300 px-4 py-10 text-center dark:border-brand-700">
-      <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{title}</p>
-      {hint && <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{hint}</p>}
+    <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+      <p className="text-[13.5px] text-[var(--ink-muted)]">{title}</p>
+      {hint && <p className="mt-1 text-[13.5px] text-[var(--ink-muted)]">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

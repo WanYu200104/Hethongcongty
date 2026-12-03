@@ -4,31 +4,41 @@
 
 /* ---------- "Warm Editorial Enterprise" design tokens ---------- */
 :root {
-  /* 4-step surface ladder — Light (warm parchment) */
-  --bg-app: #f7f5f0;
-  --bg-canvas: #fbf9f5;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #f6f2eb;
-  --bg-surface-active: #efe9df;
-  /* Hairlines */
-  --border-subtle: rgba(45, 34, 24, 0.08);
-  --border-default: rgba(45, 34, 24, 0.14);
-  --border-focus: #6e4f35;
-  /* Ink hierarchy */
-  --text-primary: #1f1812;
-  --text-secondary: #5c5146;
-  --text-tertiary: #8c8073;
-  /* Brand accent (roasted espresso) */
-  --accent: #63462d;
-  --accent-hover: #4f3621;
-  --accent-soft: rgba(99, 70, 45, 0.09);
-  --accent-text: #63462d;
-  /* Derived surfaces */
-  --bg-nav-active: #efe8dd;
-  --bg-chip: #f3efe8;
-  --chip-text: #4a3b2c;
-  --row-hover: #faf7f2;
-  --footer-bg: #fcfbf8;
+  /* New token contract (light) */
+  --bg-sidebar: #f8f6f2;
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f5f2ec;
+  --border-subtle: rgba(24, 20, 16, 0.07);
+  --border-default: rgba(24, 20, 16, 0.13);
+  --border-strong: rgba(24, 20, 16, 0.24);
+  --ink-primary: #181410;
+  --ink-secondary: #665e55;
+  --ink-muted: #9a9187;
+  --accent: #4a3525;
+  --accent-hover: #36261a;
+  --danger: #b91c1c;
+  --dot-positive: #15803d;
+  --dot-warning: #b45309;
+  --dot-danger: #b91c1c;
+  --dot-neutral: #475569;
+  --bg-nav-active: #efece6;
+  --focus-halo: rgba(74, 53, 37, 0.12);
+
+  /* Legacy aliases — pages not yet migrated still render correctly */
+  --bg-app: var(--bg-sidebar);
+  --bg-surface: var(--bg-canvas);
+  --bg-surface-hover: var(--bg-subtle);
+  --bg-surface-active: var(--bg-nav-active);
+  --border-focus: #4a3525;
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-tertiary: var(--ink-muted);
+  --accent-soft: rgba(74, 53, 37, 0.08);
+  --accent-text: var(--accent);
+  --bg-chip: var(--bg-subtle);
+  --chip-text: var(--ink-secondary);
+  --row-hover: var(--bg-subtle);
+  --footer-bg: var(--bg-canvas);
   /* Badges — "Tự mở" */
   --badge-open-bg: #fef3e2;
   --badge-open-text: #9a5b13;
@@ -39,31 +49,43 @@
   --badge-linked-text: #334e68;
   --badge-linked-border: rgba(51, 78, 104, 0.16);
   --badge-linked-dot: #486581;
-  /* Danger */
-  --danger: #b91c1c;
 }
 
 /* Dark mode — warm deep browns, NOT generic dark gray */
 .dark {
-  --bg-app: #17110b;
-  --bg-canvas: #1c140d;
-  --bg-surface: #241a11;
-  --bg-surface-hover: #2d2115;
-  --bg-surface-active: #382a1a;
+  --bg-sidebar: #141210;
+  --bg-canvas: #191715;
+  --bg-subtle: #221b13;
   --border-subtle: rgba(240, 222, 190, 0.08);
   --border-default: rgba(240, 222, 190, 0.16);
-  --border-focus: #a98a5f;
-  --text-primary: #f2ebdd;
-  --text-secondary: #c4b49e;
-  --text-tertiary: #8a7a66;
+  --border-strong: rgba(240, 222, 190, 0.28);
+  --ink-primary: #f2ebdd;
+  --ink-secondary: #c4b49e;
+  --ink-muted: #8a7a66;
   --accent: #63462d;
   --accent-hover: #7a5a3a;
+  --danger: #f87171;
+  --dot-positive: #15803d;
+  --dot-warning: #b45309;
+  --dot-danger: #b91c1c;
+  --dot-neutral: #475569;
+  --bg-nav-active: #2a2118;
+  --focus-halo: rgba(217, 185, 140, 0.25);
+
+  /* Legacy aliases (dark) */
+  --bg-app: var(--bg-sidebar);
+  --bg-surface: var(--bg-canvas);
+  --bg-surface-hover: var(--bg-subtle);
+  --bg-surface-active: var(--bg-nav-active);
+  --border-focus: #a98a5f;
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-tertiary: var(--ink-muted);
   --accent-soft: rgba(201, 168, 124, 0.12);
   --accent-text: #d9b98c;
-  --bg-nav-active: #33261a;
   --bg-chip: #2e2114;
   --chip-text: #d9c6a8;
-  --row-hover: #2a1e12;
+  --row-hover: var(--bg-subtle);
   --footer-bg: #1e150d;
   --badge-open-bg: rgba(217, 119, 6, 0.16);
   --badge-open-text: #f0b45c;
@@ -73,7 +95,6 @@
   --badge-linked-text: #a8c0d8;
   --badge-linked-border: rgba(140, 170, 200, 0.25);
   --badge-linked-dot: #7e9db8;
-  --danger: #f87171;
 }
 
 html,
@@ -82,6 +103,7 @@ body {
 }
 
 body {
+  font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
 
@@ -151,27 +173,109 @@ body {
   overflow: hidden;
 }
 
-/* Simple card + button helpers used across pages */
+/* Flat editorial helpers — hairlines only, NO card shadows */
 @layer components {
   .card {
-    @apply rounded-xl border border-brand-200 bg-white shadow-sm dark:border-brand-800 dark:bg-brand-900;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    border-radius: 0.5rem;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition:
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      transform 150ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+  .btn-primary:active {
+    transform: scale(0.985);
+  }
+  .btn-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:text-brand-100 dark:hover:bg-brand-800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition:
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      transform 150ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .btn-ghost:hover {
+    background: var(--bg-subtle);
+  }
+  .btn-ghost:active {
+    transform: scale(0.985);
+  }
+  .btn-ghost:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+  .btn-ghost:disabled {
+    opacity: 0.5;
   }
   .input {
-    @apply w-full rounded-lg border border-brand-300 bg-white px-3 py-2 text-sm text-stone-800 outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600 dark:border-brand-700 dark:bg-brand-900 dark:text-stone-100;
+    width: 100%;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-default);
+    background: var(--bg-canvas);
+    padding: 0 0.75rem;
+    font-size: 13.5px;
+    color: var(--ink-primary);
+    outline: none;
+    transition:
+      border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .input:focus {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 2px var(--focus-halo);
   }
   .label {
-    @apply mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400;
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
   }
   .th {
-    @apply border-b border-brand-200 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-stone-500 dark:border-brand-800 dark:text-stone-400;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
   }
   .td {
-    @apply border-b border-brand-100 px-3 py-2 text-sm dark:border-brand-800/60;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.5rem 0.75rem;
+    font-size: 13.5px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
   }
 }

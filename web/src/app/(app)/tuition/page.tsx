@@ -1,6 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { EmptyState, Select } from "@/components/ui";
+import {
+  DataTable,
+  FilterBar,
+  InfoTip,
+  LedgerMetricStrip,
+  PageHeader,
+  SlideOverDrawer,
+  StatusDot,
+  TableSkeleton,
+  THead,
+  TR,
+  TH,
+  TD,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +30,13 @@ function fmt(n: number | null | undefined): string {
 function curMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function monthToValue(m: string): MonthValue {
+  const [y, mo] = m.split("-").map(Number);
+  return { year: y, month: mo };
+}
+function valueToMonth(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
 }
 function todayStr(): string {
   const d = new Date();
@@ -39,6 +63,23 @@ type Stats = {
 type Payment = { id: number; enrollmentId: number; studentName?: string; className: string; amount: number; date: string; method: string; note?: string };
 type Klass = { id: number; name: string };
 
+type RowStatus = "debt" | "paid" | "unpaid";
+function rowStatus(r: StatRow): RowStatus {
+  if ((r.debt || 0) > 0) return "debt";
+  if ((r.paid || 0) > 0) return "paid";
+  return "unpaid";
+}
+const ROW_STATUS_LABEL: Record<RowStatus, string> = {
+  debt: "Còn nợ",
+  paid: "Đã đóng đủ",
+  unpaid: "Chưa đóng",
+};
+const ROW_STATUS_TONE: Record<RowStatus, "positive" | "danger" | "neutral"> = {
+  debt: "danger",
+  paid: "positive",
+  unpaid: "neutral",
+};
+
 export default function TuitionPage() {
   const [month, setMonth] = useState(curMonth());
   const [stats, setStats] = useState<Stats | null>(null);
@@ -48,9 +89,11 @@ export default function TuitionPage() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
 
-  const [classFilter, setClassFilter] = useState<string[]>([]);
-  const [methodFilter, setMethodFilter] = useState<string[]>([]);
+  const [classFilter, setClassFilter] = useState("");
+  const [methodFilter, setMethodFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [q, setQ] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState("");
@@ -61,6 +104,13 @@ export default function TuitionPage() {
   const [editDate, setEditDate] = useState("");
   const [editMethod, setEditMethod] = useState<string>("Tiền mặt");
   const [editNote, setEditNote] = useState("");
+
+  // drawer: chi tiết một học sinh/lớp
+  const [drawerRow, setDrawerRow] = useState<StatRow | null>(null);
+  const [quickAmount, setQuickAmount] = useState("");
+  const [quickMethod, setQuickMethod] = useState<string>("Tiền mặt");
+  const [quickNote, setQuickNote] = useState("");
+  const [quickSaving, setQuickSaving] = useState(false);
 
   async function load(m = month) {
     setLoading(true);
@@ -85,6 +135,19 @@ export default function TuitionPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month]);
 
+  /* "/" focus ô tìm kiếm. */
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "/") return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const classNames = useMemo(() => {
     const s = new Set<string>();
     (stats?.rows || []).forEach((r) => r.className && s.add(r.className));
@@ -93,18 +156,16 @@ export default function TuitionPage() {
 
   const filteredRows = useMemo(() => {
     return (stats?.rows || []).filter((r) => {
-      if (classFilter.length && !classFilter.includes(r.className)) return false;
+      if (classFilter && r.className !== classFilter) return false;
       if (q && !`${r.studentName} ${r.code}`.toLowerCase().includes(q.toLowerCase())) return false;
-      if (methodFilter.length) {
-        // Lọc theo hình thức: giữ dòng có khoản đóng bằng ít nhất một hình thức đã chọn
+      if (methodFilter) {
         const methods = r.methods || {};
-        const has = methodFilter.some((m) => (methods[m] ?? 0) > 0);
-        // Dòng chưa đóng gì mà lọc hình thức thì loại; nếu backend trả cột methods riêng thì dùng nó
-        if (!has) return false;
+        if (!((methods[methodFilter] ?? 0) > 0)) return false;
       }
+      if (statusFilter && rowStatus(r) !== statusFilter) return false;
       return true;
     });
-  }, [stats, classFilter, methodFilter, q]);
+  }, [stats, classFilter, methodFilter, statusFilter, q]);
 
   const filteredTotals = useMemo(() => ({
     due: filteredRows.reduce((a, r) => a + (r.due || 0), 0),
@@ -113,9 +174,19 @@ export default function TuitionPage() {
     count: filteredRows.length,
   }), [filteredRows]);
 
-  function toggle(list: string[], v: string, set: (x: string[]) => void) {
-    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  }
+  const completionRate = filteredTotals.due > 0
+    ? `${Math.round((filteredTotals.paid / filteredTotals.due) * 100)}%`
+    : "—";
+
+  /* Ngày đóng gần nhất của từng học sinh/lớp trong tháng (từ danh sách khoản đóng đã tải). */
+  const latestPayDate = useMemo(() => {
+    const m = new Map<string, string>();
+    payments.forEach((p) => {
+      const k = `${p.studentName || ""}|${p.className}`;
+      if (!m.has(k) || (p.date || "") > (m.get(k) || "")) m.set(k, p.date);
+    });
+    return m;
+  }, [payments]);
 
   function exportCsv() {
     if (!stats) return;
@@ -182,178 +253,401 @@ export default function TuitionPage() {
     } catch (e2) { setErr(e2 instanceof Error ? e2.message : "Không xóa được khoản đóng"); }
   }
 
+  function openDrawer(r: StatRow) {
+    setDrawerRow(r);
+    setQuickAmount("");
+    setQuickMethod("Tiền mặt");
+    setQuickNote("");
+    setErr("");
+  }
+
+  async function submitQuickPayment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!drawerRow) return;
+    const amount = Number(quickAmount);
+    if (!(amount > 0)) { setErr("Số tiền phải > 0."); return; }
+    setErr(""); setMsg("");
+    setQuickSaving(true);
+    try {
+      // Dùng chung API nhập hàng loạt với một dòng duy nhất.
+      await api("/api/payments/bulk", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lines: [{
+            studentName: drawerRow.studentName,
+            className: drawerRow.className,
+            amount,
+            method: quickMethod,
+            note: quickNote,
+          }],
+        }),
+      });
+      setMsg("Đã thêm khoản đóng.");
+      setQuickAmount("");
+      setQuickNote("");
+      await load();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Không thêm được khoản đóng");
+    } finally {
+      setQuickSaving(false);
+    }
+  }
+
+  const drawerPayments = useMemo(() => {
+    if (!drawerRow) return [];
+    return payments.filter((p) => p.studentName === drawerRow.studentName && p.className === drawerRow.className);
+  }, [payments, drawerRow]);
+
+  const anyFilterActive = classFilter !== "" || methodFilter !== "" || statusFilter !== "" || q !== "";
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Thống kê học phí</h1>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={() => setBulkOpen((v) => !v)}>Thêm học phí hàng loạt</button>
-          <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>Xuất CSV</button>
-        </div>
-      </div>
-      <p className="text-sm text-stone-500">
-        Một trang thống kê duy nhất — mọi con số lấy từ cùng một nguồn (Thống kê học phí) và tự cập nhật ngay sau khi thêm/sửa/xóa khoản đóng.
-        Tiền đóng phân bổ FIFO vào tháng nợ cũ nhất trước.
-      </p>
+      <PageHeader
+        title="Thống kê học phí"
+        info={
+          <InfoTip>
+            Quy tắc FIFO: tiền đóng phân bổ vào tháng nợ cũ nhất trước.
+            Một trang thống kê duy nhất — mọi con số lấy từ cùng một nguồn và tự cập nhật ngay sau khi thêm/sửa/xóa khoản đóng.
+          </InfoTip>
+        }
+        actions={
+          <>
+            <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>
+              Xuất CSV
+            </button>
+            <button className="btn-primary" onClick={() => setBulkOpen((v) => !v)}>
+              Thêm học phí hàng loạt
+            </button>
+          </>
+        }
+      />
 
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {msg && <p className="text-sm text-green-700 dark:text-green-400">{msg}</p>}
+      {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+      {msg && <p className="text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {bulkOpen && (
-        <form onSubmit={submitBulk} className="card space-y-3 p-4">
-          <h3 className="font-semibold">Thêm học phí hàng loạt</h3>
-          <p className="text-xs text-stone-500">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô. Ngày đóng mặc định hôm nay ({todayStr()}).</p>
+        <form onSubmit={submitBulk} className="space-y-3 border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4">
+          <h3 className="font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
+          <p className="text-xs text-[var(--ink-muted)]">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô. Ngày đóng mặc định hôm nay ({todayStr()}).</p>
           <textarea className="input min-h-[120px] font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
           <button className="btn-primary">Thêm hàng loạt</button>
-          {bulkResult && <p className="text-sm text-green-700 dark:text-green-400">{bulkResult}</p>}
+          {bulkResult && <p className="text-sm text-[var(--ink-secondary)]">{bulkResult}</p>}
         </form>
       )}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <label className="label">Tháng</label>
-          <input className="input w-36" type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+      <FilterBar>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <VietnameseMonthPicker value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
+          <input
+            ref={searchRef}
+            className="input w-56"
+            placeholder="Tìm học sinh, mã HS…  ( / )"
+            aria-label="Tìm học sinh, mã HS"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
-        <div>
-          <label className="label">Tìm học sinh</label>
-          <input className="input w-52" placeholder="Tên / mã HS…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={classFilter}
+            options={[
+              { value: "", label: "Tất cả lớp" },
+              ...classNames.map((c) => ({ value: c, label: c })),
+            ]}
+            onChange={(v) => setClassFilter(String(v))}
+            buttonContent={classFilter ? `Lớp: ${classFilter}` : "Lớp: Tất cả"}
+            activeDot={classFilter !== ""}
+            ariaLabel="Lọc theo lớp"
+            className="w-44"
+          />
+          <Select
+            value={methodFilter}
+            options={[
+              { value: "", label: "Tất cả hình thức" },
+              ...METHODS.map((m) => ({ value: m, label: m })),
+            ]}
+            onChange={(v) => setMethodFilter(String(v))}
+            buttonContent={methodFilter ? `Hình thức: ${methodFilter}` : "Hình thức: Tất cả"}
+            activeDot={methodFilter !== ""}
+            ariaLabel="Lọc theo hình thức"
+            className="w-44"
+          />
+          <Select
+            value={statusFilter}
+            options={[
+              { value: "", label: "Tất cả trạng thái" },
+              { value: "debt", label: "Còn nợ" },
+              { value: "paid", label: "Đã đóng đủ" },
+              { value: "unpaid", label: "Chưa đóng" },
+            ]}
+            onChange={(v) => setStatusFilter(String(v))}
+            buttonContent={statusFilter ? `Trạng thái: ${ROW_STATUS_LABEL[statusFilter as RowStatus]}` : "Trạng thái: Tất cả"}
+            activeDot={statusFilter !== ""}
+            ariaLabel="Lọc theo trạng thái"
+            className="w-44"
+          />
+          {anyFilterActive && (
+            <button
+              type="button"
+              onClick={() => { setClassFilter(""); setMethodFilter(""); setStatusFilter(""); setQ(""); }}
+              className="whitespace-nowrap text-[13px] font-medium text-[var(--ink-secondary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+            >
+              Xóa lọc
+            </button>
+          )}
         </div>
-        <div>
-          <label className="label">Lọc lớp (chọn nhiều)</label>
-          <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-lg border border-brand-300 p-2 dark:border-brand-700">
-            {classNames.map((c) => (
-              <button key={c} type="button" onClick={() => toggle(classFilter, c, setClassFilter)}
-                className={`rounded-full px-2 py-0.5 text-xs ${classFilter.includes(c) ? "bg-brand-700 text-white" : "bg-brand-100 text-brand-800 dark:bg-brand-800 dark:text-brand-100"}`}>
-                {c}
-              </button>
-            ))}
-            {classNames.length === 0 && <span className="text-xs text-stone-400">Chưa có dữ liệu</span>}
-          </div>
-        </div>
-        <div>
-          <label className="label">Lọc hình thức (chọn nhiều)</label>
-          <div className="flex flex-wrap gap-1">
-            {METHODS.map((m) => (
-              <button key={m} type="button" onClick={() => toggle(methodFilter, m, setMethodFilter)}
-                className={`rounded-full px-2 py-0.5 text-xs ${methodFilter.includes(m) ? "bg-brand-700 text-white" : "bg-brand-100 text-brand-800 dark:bg-brand-800 dark:text-brand-100"}`}>
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
-        {(classFilter.length > 0 || methodFilter.length > 0 || q) && (
-          <button className="btn-ghost px-3 py-1 text-sm" onClick={() => { setClassFilter([]); setMethodFilter([]); setQ(""); }}>Xóa lọc</button>
-        )}
-      </div>
+      </FilterBar>
 
       {loading ? (
-        <p className="text-sm text-stone-500">Đang tải…</p>
+        <TableSkeleton
+          columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-24" }]}
+          rows={8}
+        />
       ) : !stats ? (
-        <p className="text-sm text-red-600">{err || "Không có dữ liệu."}</p>
+        <EmptyState title={err || "Không có dữ liệu."} />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="card p-4"><p className="label">Tổng đã thu tháng {stats.month}</p><p className="text-lg font-bold">{fmt(stats.totalAmount)}</p><p className="text-xs text-stone-500">{stats.totalCount} khoản đóng</p></div>
-            <div className="card p-4"><p className="label">Phải đóng (đang lọc)</p><p className="text-lg font-bold">{fmt(filteredTotals.due)}</p></div>
-            <div className="card p-4"><p className="label">Đã đóng (đang lọc)</p><p className="text-lg font-bold">{fmt(filteredTotals.paid)}</p></div>
-            <div className="card p-4"><p className="label">Còn nợ (đang lọc)</p><p className={`text-lg font-bold ${filteredTotals.debt > 0 ? "text-red-600" : ""}`}>{fmt(filteredTotals.debt)}</p><p className="text-xs text-stone-500">{filteredTotals.count} học sinh/lớp</p></div>
-          </div>
+          <LedgerMetricStrip
+            items={[
+              { label: "Phải thu tháng", value: fmt(filteredTotals.due), sub: `${filteredTotals.count} học sinh/lớp` },
+              { label: "Đã thu", value: fmt(filteredTotals.paid), sub: `${stats.totalCount} khoản đóng` },
+              { label: "Còn nợ", value: fmt(filteredTotals.debt) },
+              { label: "Tỷ lệ hoàn thành", value: completionRate },
+            ]}
+          />
 
-          <div className="card flex flex-wrap gap-4 p-4">
-            {(stats.byMethod || []).map((m) => (
-              <div key={m.method} className="text-sm">
-                <span className="text-stone-500">{m.method}: </span>
-                <strong>{fmt(m.amount)}</strong> <span className="text-stone-500">({m.count} khoản)</span>
-              </div>
-            ))}
-            {(stats.byMethod || []).length === 0 && <p className="text-sm text-stone-500">Chưa có khoản đóng nào trong tháng.</p>}
-          </div>
+          {(stats.byMethod || []).length > 0 && (
+            <p className="text-[13px] text-[var(--ink-muted)]">
+              {(stats.byMethod || []).map((m) => (
+                <span key={m.method} className="mr-4">
+                  {m.method}: <strong className="font-medium tabular-nums text-[var(--ink-secondary)]">{fmt(m.amount)}</strong>{" "}
+                  <span className="tabular-nums">({m.count} khoản)</span>
+                </span>
+              ))}
+            </p>
+          )}
 
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse">
-              <thead>
-                <tr>
-                  <th className="th">Tháng</th><th className="th">Mã HS</th><th className="th">Học sinh</th><th className="th">Lớp</th>
-                  <th className="th text-right">Phải đóng</th><th className="th text-right">Đã đóng</th><th className="th text-right">Còn nợ</th>
-                  {METHODS.map((m) => <th key={m} className="th text-right">{m}</th>)}
-                </tr>
-              </thead>
+          {filteredRows.length === 0 ? (
+            <EmptyState title="Không có dòng nào khớp bộ lọc." />
+          ) : (
+            <DataTable>
+              <THead>
+                <TR>
+                  <TH>Học sinh</TH>
+                  <TH align="right">Học phí</TH>
+                  <TH align="right">Đã đóng</TH>
+                  <TH align="right">Còn nợ</TH>
+                  <TH>Hình thức &amp; ngày đóng</TH>
+                  <TH>Trạng thái</TH>
+                </TR>
+              </THead>
               <tbody>
-                {filteredRows.map((r) => (
-                  <tr key={`${r.studentId}-${r.className}`} className="hover:bg-brand-50 dark:hover:bg-brand-800/40">
-                    <td className="td">{stats.month}</td>
-                    <td className="td">{r.code}</td>
-                    <td className="td font-medium">{r.studentName}</td>
-                    <td className="td">{r.className}</td>
-                    <td className="td text-right">{fmt(r.due)}</td>
-                    <td className="td text-right">{fmt(r.paid)}</td>
-                    <td className={`td text-right font-medium ${r.debt > 0 ? "text-red-600" : ""}`}>{fmt(r.debt)}</td>
-                    {METHODS.map((m) => <td key={m} className="td text-right">{r.methods && r.methods[m] ? fmt(r.methods[m]) : "—"}</td>)}
-                  </tr>
-                ))}
-                {filteredRows.length === 0 && <tr><td className="td text-center text-stone-500" colSpan={10}>Không có dòng nào khớp bộ lọc.</td></tr>}
+                {filteredRows.map((r) => {
+                  const st = rowStatus(r);
+                  const methodLines = METHODS.filter((m) => (r.methods || {})[m] > 0);
+                  const latest = latestPayDate.get(`${r.studentName}|${r.className}`);
+                  return (
+                    <TR key={`${r.studentId}-${r.className}`} onClick={() => openDrawer(r)}>
+                      <TD>
+                        <div className="font-medium text-[var(--ink-primary)]">{r.studentName}</div>
+                        <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">
+                          {r.code} · {r.className}
+                        </div>
+                      </TD>
+                      <TD align="right">{fmt(r.due)}</TD>
+                      <TD align="right">{fmt(r.paid)}</TD>
+                      <TD align="right">
+                        <span className={`font-medium tabular-nums ${r.debt > 0 ? "text-[var(--danger)]" : "text-[var(--ink-muted)]"}`}>
+                          {fmt(r.debt)}
+                        </span>
+                      </TD>
+                      <TD>
+                        {methodLines.length > 0 ? (
+                          <>
+                            <div className="tabular-nums">
+                              {methodLines.map((m) => `${m} ${fmt((r.methods || {})[m])}`).join(" · ")}
+                            </div>
+                            {latest && (
+                              <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">
+                                Gần nhất {latest}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-[var(--ink-muted)]">—</span>
+                        )}
+                      </TD>
+                      <TD>
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                          <StatusDot tone={ROW_STATUS_TONE[st]} />
+                          {ROW_STATUS_LABEL[st]}
+                        </span>
+                      </TD>
+                    </TR>
+                  );
+                })}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
+          )}
 
-          <section className="card p-4">
-            <h3 className="mb-2 font-semibold">Khoản đóng trong tháng {stats.month} (sửa/xóa được)</h3>
+          <section className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+            <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+              Khoản đóng trong tháng {stats.month} (sửa/xóa được)
+            </h3>
             {payments.length === 0 ? (
-              <p className="text-sm text-stone-500">Chưa có khoản đóng nào trong tháng.</p>
+              <EmptyState title="Chưa có khoản đóng nào trong tháng." />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse">
-                  <thead><tr><th className="th">Ngày</th><th className="th">Học sinh</th><th className="th">Lớp</th><th className="th text-right">Số tiền</th><th className="th">Hình thức</th><th className="th">Ghi chú</th><th className="th"></th></tr></thead>
-                  <tbody>
-                    {payments.map((p) => (
-                      <tr key={p.id}>
-                        <td className="td">{p.date}</td>
-                        <td className="td">{p.studentName || "—"}</td>
-                        <td className="td">{p.className}</td>
-                        <td className="td text-right">
-                          {editPayId === p.id ? (
-                            <input className="input w-32 text-right" type="number" min={1} value={editAmount} onChange={(e) => setEditAmount(e.target.value)} />
-                          ) : fmt(p.amount)}
-                        </td>
-                        <td className="td">
-                          {editPayId === p.id ? (
-                            <select className="input w-36" value={editMethod} onChange={(e) => setEditMethod(e.target.value)}>
-                              {METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-                            </select>
-                          ) : p.method}
-                        </td>
-                        <td className="td">
-                          {editPayId === p.id ? (
-                            <span className="flex gap-2">
-                              <input className="input w-32" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-                              <input className="input w-40" value={editNote} onChange={(e) => setEditNote(e.target.value)} placeholder="Ghi chú" />
-                            </span>
-                          ) : (p.note || "—")}
-                        </td>
-                        <td className="td whitespace-nowrap">
-                          {editPayId === p.id ? (
-                            <>
-                              <button className="mr-2 text-brand-700 underline dark:text-brand-300" onClick={saveEditPayment}>Lưu</button>
-                              <button className="text-stone-500 underline" onClick={() => setEditPayId(null)}>Hủy</button>
-                            </>
-                          ) : (
-                            <>
-                              <button className="mr-2 text-brand-700 underline dark:text-brand-300" onClick={() => { setEditPayId(p.id); setEditAmount(String(p.amount)); setEditDate(p.date); setEditMethod(p.method); setEditNote(p.note || ""); }}>Sửa</button>
-                              <button className="text-red-600 underline" onClick={() => deletePayment(p.id)}>Xóa</button>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable>
+                <THead>
+                  <TR>
+                    <TH>Ngày</TH>
+                    <TH>Học sinh</TH>
+                    <TH>Lớp</TH>
+                    <TH align="right">Số tiền</TH>
+                    <TH>Hình thức</TH>
+                    <TH>Ghi chú</TH>
+                    <TH align="right">Hành động</TH>
+                  </TR>
+                </THead>
+                <tbody>
+                  {payments.map((p) => (
+                    <TR key={p.id}>
+                      <TD>
+                        <span className="tabular-nums">{p.date}</span>
+                      </TD>
+                      <TD>{p.studentName || "—"}</TD>
+                      <TD>{p.className}</TD>
+                      <TD align="right">
+                        {editPayId === p.id ? (
+                          <input className="input w-32 text-right" type="number" min={1} value={editAmount} onChange={(e) => setEditAmount(e.target.value)} />
+                        ) : fmt(p.amount)}
+                      </TD>
+                      <TD>
+                        {editPayId === p.id ? (
+                          <Select
+                            value={editMethod}
+                            options={METHODS.map((m) => ({ value: m, label: m }))}
+                            onChange={(v) => setEditMethod(String(v))}
+                            ariaLabel="Chọn hình thức"
+                            className="w-36"
+                          />
+                        ) : p.method}
+                      </TD>
+                      <TD>
+                        {editPayId === p.id ? (
+                          <span className="flex gap-2">
+                            <input className="input w-32" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+                            <input className="input w-40" value={editNote} onChange={(e) => setEditNote(e.target.value)} placeholder="Ghi chú" />
+                          </span>
+                        ) : (p.note || "—")}
+                      </TD>
+                      <TD align="right" className="whitespace-nowrap">
+                        {editPayId === p.id ? (
+                          <>
+                            <button className="mr-3 text-[var(--ink-primary)] underline" onClick={saveEditPayment}>Lưu</button>
+                            <button className="text-[var(--ink-muted)] underline" onClick={() => setEditPayId(null)}>Hủy</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="mr-3 text-[var(--ink-primary)] underline" onClick={() => { setEditPayId(p.id); setEditAmount(String(p.amount)); setEditDate(p.date); setEditMethod(p.method); setEditNote(p.note || ""); }}>Sửa</button>
+                            <button className="text-[var(--danger)] underline" onClick={() => deletePayment(p.id)}>Xóa</button>
+                          </>
+                        )}
+                      </TD>
+                    </TR>
+                  ))}
+                </tbody>
+              </DataTable>
             )}
-            <p className="mt-2 text-xs text-stone-500">Sửa/xóa khoản đóng sẽ tự tải lại thống kê phía trên. Lớp của khoản đóng lấy theo ghi danh; đổi lớp của khoản đóng thực hiện ở hồ sơ học sinh.</p>
+            <p className="text-xs text-[var(--ink-muted)]">Sửa/xóa khoản đóng sẽ tự tải lại thống kê phía trên. Lớp của khoản đóng lấy theo ghi danh; đổi lớp của khoản đóng thực hiện ở hồ sơ học sinh.</p>
           </section>
-          <p className="text-xs text-stone-500">Nguồn dữ liệu: GET /api/payment-stats?month={month} — xuất CSV từ dữ liệu đã tải (client-side), đúng các dòng đang lọc.</p>
         </>
       )}
+
+      <SlideOverDrawer
+        open={drawerRow !== null}
+        onClose={() => setDrawerRow(null)}
+        title={drawerRow ? drawerRow.studentName : ""}
+        footer={
+          drawerRow ? (
+            <p className="tabular-nums text-[13px] text-[var(--ink-muted)]">
+              Còn nợ: <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{fmt(drawerRow.debt)}</span>
+            </p>
+          ) : undefined
+        }
+      >
+        {drawerRow && (
+          <div className="space-y-5 text-[13.5px] leading-[1.45]">
+            <div>
+              <p className="tabular-nums text-[var(--ink-secondary)]">
+                {drawerRow.code} · {drawerRow.className}
+              </p>
+              <div className="mt-2 flex gap-6 tabular-nums">
+                <span>
+                  <span className="block text-xs text-[var(--ink-muted)]">Học phí</span>
+                  {fmt(drawerRow.due)}
+                </span>
+                <span>
+                  <span className="block text-xs text-[var(--ink-muted)]">Đã đóng</span>
+                  {fmt(drawerRow.paid)}
+                </span>
+                <span>
+                  <span className="block text-xs text-[var(--ink-muted)]">Còn nợ</span>
+                  <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{fmt(drawerRow.debt)}</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <p className="label">Lịch sử đóng tiền trong tháng {month}</p>
+              {drawerPayments.length === 0 ? (
+                <p className="text-[var(--ink-muted)]">Chưa có khoản đóng nào trong tháng.</p>
+              ) : (
+                <ul className="divide-y divide-[var(--border-subtle)]">
+                  {drawerPayments.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        <span className="block tabular-nums">{fmt(p.amount)}</span>
+                        <span className="text-[12.5px] text-[var(--ink-muted)]">
+                          {p.method}
+                          {p.note ? ` · ${p.note}` : ""}
+                        </span>
+                      </span>
+                      <span className="tabular-nums text-[12.5px] text-[var(--ink-muted)]">{p.date}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <form onSubmit={submitQuickPayment} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <p className="label">Thêm khoản đóng</p>
+              <div>
+                <label className="label">Số tiền (đ) *</label>
+                <input className="input" type="number" min={1} value={quickAmount} onChange={(e) => setQuickAmount(e.target.value)} placeholder="vd: 1500000" />
+              </div>
+              <div>
+                <label className="label">Hình thức</label>
+                <Select
+                  value={quickMethod}
+                  options={METHODS.map((m) => ({ value: m, label: m }))}
+                  onChange={(v) => setQuickMethod(String(v))}
+                  ariaLabel="Chọn hình thức"
+                />
+              </div>
+              <p className="text-xs text-[var(--ink-muted)]">Ngày đóng mặc định hôm nay ({todayStr()}).</p>
+              <div>
+                <label className="label">Ghi chú</label>
+                <input className="input" value={quickNote} onChange={(e) => setQuickNote(e.target.value)} placeholder="Ghi chú" />
+              </div>
+              {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+              <button className="btn-primary" disabled={quickSaving}>
+                {quickSaving ? "Đang lưu…" : "Thêm khoản đóng"}
+              </button>
+            </form>
+          </div>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 }

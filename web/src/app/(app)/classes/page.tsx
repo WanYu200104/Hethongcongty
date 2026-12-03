@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, Select } from "@/components/ui";
+import { EmptyState, Menu, Pagination, Select } from "@/components/ui";
+import {
+  DataTable,
+  FilterBar,
+  PageHeader,
+  SlideOverDrawer,
+  SlidingTabs,
+  StatusDot,
+  TableSkeleton,
+  THead,
+  TR,
+  TH,
+  TD,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +26,14 @@ const PAGE_SIZE = 8;
 function fmt(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
   return n.toLocaleString("vi-VN") + "đ";
+}
+function curMonth(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 async function api<T>(path: string, opts?: RequestInit): Promise<T> {
@@ -31,26 +52,21 @@ type Klass = {
 };
 type Room = { id: number; name: string; gridLabel: string; defaultPrice: number };
 type Staff = { id: number; name: string; role: string };
+type DetailStudent = { enrollmentId: number; studentId: number; code: string; name: string; status: string };
+type ClassDetailMini = {
+  id: number; name: string; subject: string; grade: number; type: string;
+  defaultTuitionPerSession: number; slots: Slot[]; teachers: Teacher[];
+  students: DetailStudent[]; sessionsHeld: number; sessionsCancelled: number;
+};
 
 type SortKey = "name" | "grade" | "studentCount";
 type SortState = { key: SortKey; dir: 1 | -1 } | null;
-
-function initials(name?: string): string {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 function csvCell(v: string | number): string {
   return `"${String(v).replace(/"/g, '""')}"`;
 }
 
-const TH =
-  "whitespace-nowrap px-4 py-3 text-left text-[11.5px] font-semibold uppercase leading-4 tracking-[0.04em] text-[var(--text-secondary)]";
-const TD = "whitespace-nowrap px-4 py-3 text-[13.5px] leading-5";
-
-function ChevronSort({ active, dir }: { active: boolean; dir: 1 | -1 }) {
+function SortChevron({ active, dir }: { active: boolean; dir: 1 | -1 }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -59,12 +75,15 @@ function ChevronSort({ active, dir }: { active: boolean; dir: 1 | -1 }) {
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`h-3.5 w-3.5 shrink-0 transition-opacity duration-150 ${
-        active ? "opacity-100" : "opacity-0 group-hover:opacity-50"
-      }`}
+      className={`h-3 w-3 shrink-0 ${active ? "text-[var(--ink-secondary)]" : "opacity-40"}`}
       aria-hidden="true"
     >
-      {active && dir === 1 ? <path d="M18 15l-6-6-6 6" /> : <path d="M6 9l6 6 6-6" />}
+      {active && dir === -1 ? <path d="M6 9l6 6 6-6" /> : active && dir === 1 ? <path d="M18 15l-6-6-6 6" /> : (
+        <>
+          <path d="M8 9l4-4 4 4" />
+          <path d="M8 15l4 4 4-4" />
+        </>
+      )}
     </svg>
   );
 }
@@ -85,6 +104,10 @@ export default function ClassesPage() {
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [drawerClass, setDrawerClass] = useState<Klass | null>(null);
+  const [drawerDetail, setDrawerDetail] = useState<ClassDetailMini | null>(null);
+  const [drawerLoading, setDrawerLoading] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("Toán");
@@ -122,6 +145,33 @@ export default function ClassesPage() {
 
   /* Về trang 1 mỗi khi bộ lọc đổi. */
   useEffect(() => { setPage(1); }, [q, typeFilter, subjectFilter, gradeFilter]);
+
+  /* "/" focus ô tìm kiếm. */
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "/") return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  async function openDrawer(c: Klass) {
+    setDrawerClass(c);
+    setDrawerDetail(null);
+    setDrawerLoading(true);
+    try {
+      const d = await api<ClassDetailMini>(`/api/classes/${c.id}?month=${curMonth()}`);
+      setDrawerDetail(d);
+    } catch {
+      setDrawerDetail(null);
+    } finally {
+      setDrawerLoading(false);
+    }
+  }
 
   const subjects = useMemo(
     () => Array.from(new Set(classes.map((c) => c.subject))).sort((a, b) => a.localeCompare(b, "vi")),
@@ -263,53 +313,37 @@ export default function ClassesPage() {
     }
   }
 
-  const tabs = [
-    { label: "Tất cả", count: countAll, value: "" },
-    { label: "Tự mở", count: countTuMo, value: "Tự mở" },
-    { label: "Liên kết", count: countLienKet, value: "Liên kết" },
-  ];
+  const drawerStudents = drawerDetail?.students ?? [];
+  const drawerPreview = drawerStudents.slice(0, 8);
 
   return (
     <div className="space-y-4">
-      {/* ---------- Page header ---------- */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[20px] font-semibold leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
-            Danh sách lớp học
-          </h1>
-          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--bg-surface-hover)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-secondary)]">
+      <PageHeader
+        title="Danh sách lớp học"
+        info={
+          <span className="whitespace-nowrap text-[13px] text-[var(--ink-muted)]">
             {loading ? "…" : `${countAll} lớp đang hoạt động`}
           </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={exportCSV}
-            disabled={loading || sorted.length === 0}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30 active:scale-[0.985] disabled:opacity-50"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" />
-            </svg>
-            Xuất Excel
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="inline-flex h-9 items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(31,24,18,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-out hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30 active:scale-[0.985]"
-          >
-            {showForm ? "Đóng form" : "+ Tạo lớp mới"}
-          </button>
-        </div>
-      </div>
+        }
+        actions={
+          <>
+            <button type="button" onClick={exportCSV} disabled={loading || sorted.length === 0} className="btn-ghost">
+              Xuất Excel
+            </button>
+            <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
+              {showForm ? "Đóng form" : "+ Tạo lớp mới"}
+            </button>
+          </>
+        }
+      />
 
-      {/* ---------- Create form (giữ nguyên logic cũ) ---------- */}
+      {/* ---------- Create form ---------- */}
       {showForm && (
         <form
           onSubmit={createClass}
-          className="space-y-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+          className="space-y-4 border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4"
         >
-          <p className="text-[15px] font-semibold text-[var(--text-primary)]">Tạo lớp mới</p>
+          <p className="text-[15px] font-semibold text-[var(--ink-primary)]">Tạo lớp mới</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label className="label">Tên lớp *</label>
@@ -347,7 +381,7 @@ export default function ClassesPage() {
             <div>
               <label className="label">Học phí/buổi (đ)</label>
               <input className="input" type="number" min={0} step={5000} value={tuition} onChange={(e) => setTuition(Number(e.target.value))} />
-              <p className="mt-1 text-xs text-stone-500">Mặc định từ Cài đặt: {fmt(defaultTuition)}</p>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">Mặc định từ Cài đặt: {fmt(defaultTuition)}</p>
             </div>
           </div>
 
@@ -363,7 +397,7 @@ export default function ClassesPage() {
                   className="w-24"
                 />
                 <input className="input w-28" type="time" value={s.startTime} onChange={(e) => setSlots(slots.map((x, j) => j === i ? { ...x, startTime: e.target.value } : x))} />
-                <span>–</span>
+                <span className="text-[var(--ink-muted)]">–</span>
                 <input className="input w-28" type="time" value={s.endTime} onChange={(e) => setSlots(slots.map((x, j) => j === i ? { ...x, endTime: e.target.value } : x))} />
                 <Select
                   value={s.roomId}
@@ -417,55 +451,38 @@ export default function ClassesPage() {
             <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setTeachers([...teachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
           </div>
 
-          {err && <p className="text-sm text-red-600">{err}</p>}
+          {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
           <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Tạo lớp"}</button>
         </form>
       )}
 
-      {/* ---------- Filter toolbar ---------- */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-0.5">
-          {tabs.map((t) => {
-            const active = typeFilter === t.value;
-            return (
-              <button
-                key={t.label}
-                type="button"
-                onClick={() => setTypeFilter(t.value)}
-                aria-pressed={active}
-                className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[13px] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30 ${
-                  active
-                    ? "bg-[var(--bg-surface-active)] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(31,24,18,0.06)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {t.label}
-                <span className={active ? "text-[12px] text-[var(--text-secondary)]" : "text-[12px] text-[var(--text-tertiary)]"}>
-                  ({t.count})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-[260px]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-4.3-4.3" />
-            </svg>
+      <SlidingTabs
+        tabs={[
+          { id: "", label: "Tất cả", count: countAll },
+          { id: "Tự mở", label: "Tự mở", count: countTuMo },
+          { id: "Liên kết", label: "Liên kết", count: countLienKet },
+        ]}
+        activeId={typeFilter}
+        onChange={(id) => setTypeFilter(id)}
+      />
+
+      <FilterBar>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="relative w-[260px] max-w-full">
             <input
+              ref={searchRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm tên lớp, môn, giáo viên..."
+              placeholder="Tìm tên lớp, môn, giáo viên…  ( / )"
               aria-label="Tìm tên lớp, môn, giáo viên"
-              className="h-9 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] pl-8 pr-8 text-[13.5px] text-[var(--text-primary)] outline-none transition-colors duration-150 ease-out placeholder:text-[var(--text-tertiary)] hover:border-[var(--border-focus)] focus:border-[var(--border-focus)] focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+              className="input pl-3 pr-8"
             />
             {q && (
               <button
                 type="button"
                 onClick={() => setQ("")}
                 aria-label="Xóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-tertiary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
               >
                 ×
               </button>
@@ -499,288 +516,256 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="whitespace-nowrap text-[13px] font-medium text-[var(--accent-text)] transition-colors duration-150 ease-out hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+              className="whitespace-nowrap text-[13px] font-medium text-[var(--ink-secondary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               Xóa bộ lọc
             </button>
           )}
         </div>
-      </div>
+      </FilterBar>
 
       {err && classes.length === 0 && !loading ? (
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 text-center">
-          <p className="text-sm text-red-600">{err}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="mt-3 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-3.5 text-[13.5px] font-medium text-white transition-colors duration-150 ease-out hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-          >
-            Tải lại
-          </button>
-        </div>
+        <EmptyState
+          title={err}
+          action={
+            <button type="button" onClick={load} className="btn-primary">
+              Tải lại
+            </button>
+          }
+        />
       ) : loading ? (
-        <div className="overflow-hidden rounded-xl border border-[rgba(45,34,24,0.1)] bg-[var(--bg-surface)] shadow-[0_1px_2px_rgba(31,24,18,0.03)]">
-          <div className="flex items-center gap-4 border-b border-[var(--border-subtle)] px-4 py-3">
-            <div className="skeleton h-4 w-32" />
-            <div className="skeleton h-4 w-16" />
-            <div className="skeleton h-4 w-10" />
-            <div className="skeleton h-4 w-36" />
-            <div className="skeleton ml-auto h-4 w-20" />
-          </div>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 border-b border-[var(--border-subtle)] px-4 py-3 last:border-b-0">
-              <div className="skeleton h-4 w-36" />
-              <div className="skeleton h-4 w-16" />
-              <div className="skeleton h-4 w-10" />
-              <div className="skeleton h-4 w-40" />
-              <div className="skeleton h-4 w-24" />
-              <div className="skeleton h-4 w-20" />
-              <div className="skeleton h-4 w-32" />
-              <div className="skeleton ml-auto h-4 w-10" />
-            </div>
-          ))}
-        </div>
+        <TableSkeleton
+          columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-16" }, { width: "w-24" }, { width: "w-10" }]}
+          rows={8}
+        />
+      ) : pageItems.length === 0 ? (
+        <EmptyState
+          title="Không tìm thấy lớp nào"
+          hint="Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc."
+          action={
+            anyFilterActive ? (
+              <button type="button" onClick={resetFilters} className="btn-ghost">
+                Xóa bộ lọc
+              </button>
+            ) : (
+              <button type="button" onClick={() => setShowForm(true)} className="btn-primary">
+                + Tạo lớp mới
+              </button>
+            )
+          }
+        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[rgba(45,34,24,0.1)] bg-[var(--bg-surface)] shadow-[0_1px_2px_rgba(31,24,18,0.03)]">
-          {pageItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-              <p className="text-[14px] font-medium text-[var(--text-primary)]">Không tìm thấy lớp nào</p>
-              <p className="mt-1 text-[13px] text-[var(--text-tertiary)]">
-                Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.
-              </p>
-              {anyFilterActive ? (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-4 inline-flex h-9 items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                >
-                  Xóa bộ lọc
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowForm(true)}
-                  className="mt-4 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-3.5 text-[13.5px] font-medium text-white transition-colors duration-150 ease-out hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                >
-                  + Tạo lớp mới
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1080px] border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--border-subtle)]">
-                    <th className={`${TH} sticky left-0 z-10 bg-[var(--bg-surface)] shadow-[1px_0_0_0_var(--border-subtle)]`}>
-                      <button
-                        type="button"
-                        onClick={() => toggleSort("name")}
-                        className="group inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+        <>
+          <DataTable>
+            <THead>
+              <TR>
+                <TH>
+                  <span className="inline-flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("name")}
+                      className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+                    >
+                      Lớp học
+                      <SortChevron active={sort?.key === "name"} dir={sort?.key === "name" ? sort.dir : 1} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("grade")}
+                      className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+                    >
+                      Khối
+                      <SortChevron active={sort?.key === "grade"} dir={sort?.key === "grade" ? sort.dir : 1} />
+                    </button>
+                  </span>
+                </TH>
+                <TH>Giảng dạy</TH>
+                <TH>Lịch &amp; phòng</TH>
+                <TH align="right" sortable sorted={sort?.key === "studentCount" ? (sort.dir === 1 ? "asc" : "desc") : undefined} onSort={() => toggleSort("studentCount")}>
+                  Sĩ số
+                </TH>
+                <TH>Loại hình</TH>
+                <TH align="right">Hành động</TH>
+              </TR>
+            </THead>
+            <tbody>
+              {pageItems.map((c, rowIdx) => {
+                const gvs = (c.teachers || []).filter((t) => t.role !== "Trợ giảng");
+                const tas = (c.teachers || []).filter((t) => t.role === "Trợ giảng");
+                const roomNames = Array.from(new Set((c.slots || []).map((s) => s.roomName || "").filter(Boolean)));
+                const isOpen = c.type === "Tự mở";
+                const schedule = (c.slots || []).map((s) => `${WD[s.weekday]}, ${s.startTime}–${s.endTime}`).join("; ");
+                return (
+                  <TR key={c.id} onClick={() => openDrawer(c)}>
+                    <TD>
+                      <div className="font-medium text-[var(--ink-primary)]">{c.name}</div>
+                      <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">
+                        {c.subject} · Khối {c.grade}
+                      </div>
+                    </TD>
+                    <TD>
+                      <div className="text-[var(--ink-primary)]">
+                        {gvs.length > 0
+                          ? gvs.map((t) => `${t.staffName || ""}${t.role === "GV phụ" ? " (phụ)" : ""}`).join(", ")
+                          : "—"}
+                      </div>
+                      {tas.length > 0 && (
+                        <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">
+                          TG: {tas.map((t) => t.staffName).join(", ")}
+                        </div>
+                      )}
+                    </TD>
+                    <TD>
+                      <div className="tabular-nums text-[var(--ink-primary)]">{schedule || "—"}</div>
+                      {roomNames.length > 0 && (
+                        <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">{roomNames.join(", ")}</div>
+                      )}
+                    </TD>
+                    <TD align="right">
+                      <span className="font-medium tabular-nums text-[var(--ink-primary)]">{c.studentCount}</span>
+                    </TD>
+                    <TD>
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap text-[var(--ink-secondary)]">
+                        <StatusDot tone={isOpen ? "warning" : "neutral"} />
+                        {c.type}
+                      </span>
+                    </TD>
+                    <TD align="right" className="whitespace-nowrap">
+                      <span
+                        className="inline-flex opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        Lớp
-                        <ChevronSort active={sort?.key === "name"} dir={sort?.key === "name" ? sort.dir : 1} />
-                      </button>
-                    </th>
-                    <th className={`${TH} min-w-[100px]`}>Môn</th>
-                    <th className={`${TH} w-[72px] text-center`}>
-                      <button
-                        type="button"
-                        onClick={() => toggleSort("grade")}
-                        className="group inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                      >
-                        Khối
-                        <ChevronSort active={sort?.key === "grade"} dir={sort?.key === "grade" ? sort.dir : 1} />
-                      </button>
-                    </th>
-                    <th className={`${TH} min-w-[165px]`}>Giáo viên</th>
-                    <th className={`${TH} min-w-[155px]`}>Trợ giảng</th>
-                    <th className={`${TH} min-w-[105px]`}>Phòng</th>
-                    <th className={`${TH} min-w-[155px]`}>Lịch học</th>
-                    <th className={`${TH} w-[90px] text-right`}>
-                      <button
-                        type="button"
-                        onClick={() => toggleSort("studentCount")}
-                        className="group ml-auto inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                      >
-                        Sĩ số
-                        <ChevronSort active={sort?.key === "studentCount"} dir={sort?.key === "studentCount" ? sort.dir : 1} />
-                      </button>
-                    </th>
-                    <th className={`${TH} w-[115px]`}>Loại hình</th>
-                    <th className={`${TH} w-[84px] text-right`}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageItems.map((c, rowIdx) => {
-                    const gvs = (c.teachers || []).filter((t) => t.role !== "Trợ giảng");
-                    const tas = (c.teachers || []).filter((t) => t.role === "Trợ giảng");
-                    const roomNames = Array.from(new Set((c.slots || []).map((s) => s.roomName || "").filter(Boolean)));
-                    const isOpen = c.type === "Tự mở";
-                    return (
-                      <tr
-                        key={c.id}
-                        onClick={() => router.push(`/classes/${c.id}`)}
-                        className="group cursor-pointer border-b border-[var(--border-subtle)] transition-colors duration-150 ease-out last:border-b-0 hover:bg-[var(--row-hover)]"
-                      >
-                        <td className={`${TD} sticky left-0 z-10 min-w-[180px] bg-[var(--bg-surface)] font-medium shadow-[1px_0_0_0_var(--border-subtle)] group-hover:bg-[var(--row-hover)]`}>
-                          <Link
-                            href={`/classes/${c.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-medium text-[var(--text-primary)] transition-colors duration-150 ease-out hover:text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                          >
-                            {c.name}
-                          </Link>
-                        </td>
-                        <td className={`${TD} text-[var(--text-secondary)]`}>{c.subject}</td>
-                        <td className={`${TD} text-center tabular-nums`}>
-                          <span className="inline-flex items-center justify-center rounded-md bg-[var(--bg-chip)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--chip-text)]">
-                            {c.grade}
-                          </span>
-                        </td>
-                        <td className={TD}>
-                          {gvs.length > 0 ? (
-                            <span className="inline-flex items-center gap-2">
-                              <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-[var(--bg-chip)] text-[10px] font-semibold text-[var(--chip-text)]">
-                                {initials(gvs[0].staffName)}
-                              </span>
-                              <span className="text-[var(--text-primary)]">
-                                {gvs.map((t) => `${t.staffName || ""}${t.role === "GV phụ" ? " (phụ)" : ""}`).join(", ")}
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="text-[var(--text-tertiary)]">—</span>
-                          )}
-                        </td>
-                        <td className={TD}>
-                          {tas.length > 0 ? (
-                            <span className="text-[var(--text-secondary)]">
-                              {tas.map((t) => t.staffName).join(", ")}
-                            </span>
-                          ) : (
-                            <span className="text-[var(--text-tertiary)]">Chưa phân công</span>
-                          )}
-                        </td>
-                        <td className={TD}>
-                          {roomNames.length > 0 ? (
-                            <span className="text-[var(--text-secondary)]">{roomNames.join(", ")}</span>
-                          ) : (
-                            <span className="text-[var(--text-tertiary)]">—</span>
-                          )}
-                        </td>
-                        <td className={`${TD} tabular-nums`}>
-                          {(c.slots || []).length > 0 ? (
-                            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                              {(c.slots || []).map((s, i) => (
-                                <span key={i} className="inline-flex items-center whitespace-nowrap">
-                                  <span className="mr-1.5 rounded bg-[var(--bg-chip)] px-1.5 py-0.5 text-[11.5px] font-semibold text-[var(--chip-text)]">
-                                    {WD[s.weekday]}
-                                  </span>
-                                  <span className="text-[var(--text-primary)]">
-                                    {s.startTime}–{s.endTime}
-                                  </span>
-                                </span>
-                              ))}
-                            </span>
-                          ) : (
-                            <span className="text-[var(--text-tertiary)]">—</span>
-                          )}
-                        </td>
-                        <td className={`${TD} text-right font-medium tabular-nums text-[var(--text-primary)]`}>
-                          {c.studentCount}
-                          <span className="ml-1 font-normal text-[var(--text-tertiary)]">HS</span>
-                        </td>
-                        <td className={TD}>
-                          <span
-                            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${
-                              isOpen
-                                ? "border-[var(--badge-open-border)] bg-[var(--badge-open-bg)] text-[var(--badge-open-text)]"
-                                : "border-[var(--badge-linked-border)] bg-[var(--badge-linked-bg)] text-[var(--badge-linked-text)]"
-                            }`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                                isOpen ? "bg-[var(--badge-open-dot)]" : "bg-[var(--badge-linked-dot)]"
-                              }`}
-                              aria-hidden="true"
-                            />
-                            {c.type}
-                          </span>
-                        </td>
-                        <td
-                          className={`${TD} text-right`}
-                          onClick={(e) => e.stopPropagation()}
+                        <Menu
+                          ariaLabel={`Thao tác với lớp ${c.name}`}
+                          dropUp={rowIdx >= pageItems.length - 2}
+                          items={[
+                            { label: "Xem chi tiết", onClick: () => router.push(`/classes/${c.id}`) },
+                            { label: "Chỉnh sửa", onClick: () => router.push(`/classes/${c.id}`) },
+                            { label: "Nhân bản lớp", onClick: () => cloneClass(c) },
+                          ]}
                         >
-                          <span className="inline-flex items-center gap-0.5 opacity-35 transition-opacity duration-150 ease-out group-hover:opacity-100 focus-within:opacity-100">
-                            <Link
-                              href="/attendance"
-                              title="Điểm danh"
-                              aria-label={`Điểm danh lớp ${c.name}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
-                            >
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
-                                <path d="M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                              </svg>
-                            </Link>
-                            <Menu
-                              ariaLabel={`Thao tác với lớp ${c.name}`}
-                              dropUp={rowIdx >= pageItems.length - 2}
-                              items={[
-                                { label: "Xem chi tiết", onClick: () => router.push(`/classes/${c.id}`) },
-                                { label: "Chỉnh sửa", onClick: () => router.push(`/classes/${c.id}`) },
-                                { label: "Nhân bản lớp", onClick: () => cloneClass(c) },
-                              ]}
-                            >
-                              <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-                                <circle cx="5" cy="12" r="1.6" />
-                                <circle cx="12" cy="12" r="1.6" />
-                                <circle cx="19" cy="12" r="1.6" />
-                              </svg>
-                            </Menu>
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {/* ---------- Table footer ---------- */}
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--footer-bg)] px-4 py-2.5 text-[12.5px] text-[var(--text-secondary)]">
-            <p>
+                          <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                            <circle cx="5" cy="12" r="1.6" />
+                            <circle cx="12" cy="12" r="1.6" />
+                            <circle cx="19" cy="12" r="1.6" />
+                          </svg>
+                        </Menu>
+                      </span>
+                    </TD>
+                  </TR>
+                );
+              })}
+            </tbody>
+          </DataTable>
+          <div className="flex items-center justify-between gap-3 pt-3 text-[12.5px] text-[var(--ink-muted)]">
+            <p className="tabular-nums">
               Hiển thị {start}–{end} trong tổng số {sorted.length} lớp
             </p>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setPage(safePage - 1)}
-                disabled={safePage <= 1}
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30 disabled:opacity-40"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-                Trước
-              </button>
-              <span className="px-1.5 tabular-nums">
-                {safePage}/{totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPage(safePage + 1)}
-                disabled={safePage >= totalPages}
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30 disabled:opacity-40"
-              >
-                Sau
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
-            </div>
+            <Pagination page={safePage} totalPages={totalPages} onChange={setPage} />
           </div>
-        </div>
+        </>
       )}
+
+      <SlideOverDrawer
+        open={drawerClass !== null}
+        onClose={() => setDrawerClass(null)}
+        title={drawerClass?.name ?? ""}
+        footer={
+          drawerClass ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/attendance?classId=${drawerClass.id}&date=${todayStr()}`}
+                className="btn-ghost"
+              >
+                Điểm danh
+              </Link>
+              <Link href={`/classes/${drawerClass.id}`} className="btn-primary ml-auto">
+                Xem chi tiết
+              </Link>
+            </div>
+          ) : undefined
+        }
+      >
+        {drawerClass && (
+          <div className="space-y-5 text-[13.5px] leading-[1.45]">
+            <div>
+              <p className="text-[var(--ink-secondary)]">
+                {drawerClass.subject} · Khối {drawerClass.grade} · {drawerClass.type}
+              </p>
+              <p className="mt-1 tabular-nums text-[var(--ink-secondary)]">
+                Học phí {fmt(drawerClass.defaultTuitionPerSession)}/buổi · Sĩ số {drawerClass.studentCount}
+              </p>
+            </div>
+            <div>
+              <p className="label">Lịch học &amp; phòng</p>
+              {(drawerClass.slots || []).length > 0 ? (
+                <ul className="space-y-1">
+                  {(drawerClass.slots || []).map((s, i) => (
+                    <li key={i} className="flex justify-between gap-3 tabular-nums">
+                      <span>
+                        {WD[s.weekday]}, {s.startTime}–{s.endTime}
+                      </span>
+                      <span className="text-[var(--ink-muted)]">{s.roomName || "—"}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[var(--ink-muted)]">Chưa có buổi học.</p>
+              )}
+            </div>
+            <div>
+              <p className="label">Giảng dạy</p>
+              <ul className="space-y-1">
+                {(drawerClass.teachers || []).map((t, i) => (
+                  <li key={i} className="flex justify-between gap-3">
+                    <span>{t.staffName || "—"}</span>
+                    <span className="text-[var(--ink-muted)]">
+                      {t.role} · {fmt(t.salaryPerSession)}/buổi
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {(drawerClass.teachers || []).length === 0 && (
+                <p className="text-[var(--ink-muted)]">Chưa phân công.</p>
+              )}
+            </div>
+            <div>
+              <p className="label">Học sinh ({drawerStudents.length})</p>
+              {drawerLoading ? (
+                <TableSkeleton columns={[{ width: "w-2/3" }, { width: "w-1/4" }]} rows={5} />
+              ) : drawerStudents.length === 0 ? (
+                <p className="text-[var(--ink-muted)]">Chưa có học sinh.</p>
+              ) : (
+                <ul className="divide-y divide-[var(--border-subtle)]">
+                  {drawerPreview.map((s) => (
+                    <li key={s.enrollmentId} className="flex items-center justify-between gap-3 py-2">
+                      <Link
+                        href={`/students/${s.studentId}`}
+                        className="font-medium text-[var(--ink-primary)] hover:underline"
+                      >
+                        {s.name}
+                      </Link>
+                      <span className="text-[12.5px] text-[var(--ink-muted)]">
+                        {s.code} · {s.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {drawerStudents.length > drawerPreview.length && (
+                <p className="mt-2 text-[12.5px] text-[var(--ink-muted)]">
+                  và {drawerStudents.length - drawerPreview.length} học sinh khác — xem đầy đủ tại trang chi tiết.
+                </p>
+              )}
+            </div>
+            {drawerDetail && (
+              <p className="tabular-nums text-[12.5px] text-[var(--ink-muted)]">
+                Tháng {curMonth()}: đã diễn ra {drawerDetail.sessionsHeld} buổi · đã hủy {drawerDetail.sessionsCancelled} buổi.
+              </p>
+            )}
+          </div>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 }

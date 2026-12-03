@@ -2,6 +2,22 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { EmptyState, Select } from "@/components/ui";
+import {
+  DataTable,
+  FilterBar,
+  LedgerMetricStrip,
+  PageHeader,
+  SlidingTabs,
+  StatusDot,
+  TableSkeleton,
+  THead,
+  TR,
+  TH,
+  TD,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +31,13 @@ function fmt(n: number | null | undefined): string {
 function curMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function monthToValue(m: string): MonthValue {
+  const [y, mo] = m.split("-").map(Number);
+  return { year: y, month: mo };
+}
+function valueToMonth(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
 }
 function todayStr(): string {
   const d = new Date();
@@ -44,8 +67,11 @@ type ClassDetail = {
 type Room = { id: number; name: string; defaultPrice: number };
 type Staff = { id: number; name: string; role: string };
 
-const STATUS_LABEL: Record<string, string> = {
-  "Đang học": "Đang học", "Bảo lưu": "Bảo lưu", "Đã nghỉ": "Đã nghỉ", "Chuyển lớp": "Chuyển lớp",
+const STATUS_TONE: Record<string, "positive" | "warning" | "danger" | "neutral"> = {
+  "Đang học": "positive",
+  "Bảo lưu": "warning",
+  "Đã nghỉ": "danger",
+  "Chuyển lớp": "neutral",
 };
 
 export default function ClassDetailPage({ params }: { params: { id: string } }) {
@@ -179,158 +205,256 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
     }
   }
 
-  if (loading && !data) return <p className="text-sm text-stone-500">Đang tải…</p>;
-  if (!data) return <p className="text-sm text-red-600">{err || "Không tìm thấy lớp."}</p>;
-
-  const tabs: { key: typeof tab; label: string }[] = [
-    { key: "students", label: "Học sinh" },
-    { key: "sessions", label: "Lịch học & buổi học" },
-    { key: "tuition", label: "Học phí" },
-    { key: "settings", label: "Thiết lập lớp" },
-  ];
+  if (loading && !data) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Chi tiết lớp" />
+        <TableSkeleton
+          columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-16" }, { width: "w-24" }]}
+          rows={8}
+        />
+      </div>
+    );
+  }
+  if (!data) return <EmptyState title={err || "Không tìm thấy lớp."} />;
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/classes" className="btn-ghost px-3 py-1 text-sm">← Lớp học</Link>
-        <h1 className="text-xl font-bold">{data.name}</h1>
-        <span className="rounded-full bg-brand-200 px-2 py-0.5 text-xs text-brand-800 dark:bg-brand-700 dark:text-brand-100">{data.type}</span>
-        <span className="text-sm text-stone-500">{data.subject} · Khối {data.grade} · {fmt(data.defaultTuitionPerSession)}/buổi</span>
-        <div className="ml-auto flex items-center gap-2">
-          <label className="text-xs text-stone-500">Tháng</label>
-          <input className="input w-36" type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
-        </div>
+      <PageHeader
+        title={data.name}
+        info={
+          <span className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--ink-muted)]">
+            <StatusDot tone={data.type === "Tự mở" ? "warning" : "neutral"} />
+            <span className="truncate">
+              {data.type} · {data.subject} · Khối {data.grade} · <span className="tabular-nums">{fmt(data.defaultTuitionPerSession)}/buổi</span>
+            </span>
+          </span>
+        }
+        actions={
+          <>
+            <Link href="/classes" className="btn-ghost">
+              Lớp học
+            </Link>
+            <Link href={`/attendance?classId=${classId}&date=${todayStr()}`} className="btn-ghost">
+              Điểm danh
+            </Link>
+            <Link href={`/acceptance?classId=${classId}`} className="btn-ghost">
+              Nghiệm thu phòng
+            </Link>
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <SlidingTabs
+          tabs={[
+            { id: "students", label: "Học sinh", count: totals.count },
+            { id: "sessions", label: "Lịch học & buổi học" },
+            { id: "tuition", label: "Học phí" },
+            { id: "settings", label: "Thiết lập lớp" },
+          ]}
+          activeId={tab}
+          onChange={(id) => setTab(id as typeof tab)}
+        />
+        <VietnameseMonthPicker value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((t) => (
-          <button key={t.key} className={tab === t.key ? "btn-primary px-3 py-1.5 text-sm" : "btn-ghost px-3 py-1.5 text-sm"} onClick={() => setTab(t.key)}>{t.label}</button>
-        ))}
-        <Link className="btn-ghost px-3 py-1.5 text-sm" href={`/attendance?classId=${classId}&date=${todayStr()}`}>Điểm danh →</Link>
-        <Link className="btn-ghost px-3 py-1.5 text-sm" href={`/acceptance?classId=${classId}`}>Nghiệm thu phòng →</Link>
-      </div>
-
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {msg && <p className="text-sm text-green-700 dark:text-green-400">{msg}</p>}
+      {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+      {msg && <p className="text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {tab === "students" && (
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <input className="input max-w-xs" placeholder="Tìm tên học sinh…" value={nameQ} onChange={(e) => setNameQ(e.target.value)} />
-            <select className="input max-w-[180px]" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="">Tất cả trạng thái</option>
-              {["Đang học", "Bảo lưu", "Đã nghỉ", "Chuyển lớp"].map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <select className="input max-w-[200px]" value={sortKey} onChange={(e) => setSortKey(e.target.value as "name" | "debt" | "due")}>
-              <option value="name">Sắp xếp: Tên A–Z</option>
-              <option value="debt">Sắp xếp: Còn nợ nhiều nhất</option>
-              <option value="due">Sắp xếp: Học phí tháng cao nhất</option>
-            </select>
-            <span className="ml-auto text-sm text-stone-500 self-center">Sĩ số: {totals.count} · Phải đóng tháng {month}: {fmt(totals.due)} · Đã đóng: {fmt(totals.allocated)} · Còn nợ: {fmt(totals.debt)}</span>
-          </div>
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[950px] border-collapse">
-              <thead>
-                <tr>
-                  <th className="th">Học sinh</th><th className="th">Trường</th><th className="th">SĐT</th>
-                  <th className="th">Ngày bắt đầu</th><th className="th">Trạng thái</th>
-                  <th className="th text-right">Buổi đã học trong tháng</th>
-                  <th className="th text-right">Học phí tháng</th>
-                  <th className="th text-right">Đã đóng</th><th className="th text-right">Còn nợ</th>
-                </tr>
-              </thead>
+          <FilterBar>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <input className="input max-w-xs" placeholder="Tìm tên học sinh…" value={nameQ} onChange={(e) => setNameQ(e.target.value)} aria-label="Tìm tên học sinh" />
+              <Select
+                value={statusFilter}
+                options={[
+                  { value: "", label: "Tất cả trạng thái" },
+                  ...["Đang học", "Bảo lưu", "Đã nghỉ", "Chuyển lớp"].map((s) => ({ value: s, label: s })),
+                ]}
+                onChange={(v) => setStatusFilter(String(v))}
+                buttonContent={statusFilter ? `Trạng thái: ${statusFilter}` : "Trạng thái"}
+                activeDot={statusFilter !== ""}
+                ariaLabel="Lọc theo trạng thái"
+                className="w-44"
+              />
+              <Select
+                value={sortKey}
+                options={[
+                  { value: "name", label: "Tên A–Z" },
+                  { value: "debt", label: "Còn nợ nhiều nhất" },
+                  { value: "due", label: "Học phí tháng cao nhất" },
+                ]}
+                onChange={(v) => setSortKey(v as "name" | "debt" | "due")}
+                buttonContent="Sắp xếp"
+                ariaLabel="Sắp xếp học sinh"
+                className="w-40"
+              />
+            </div>
+            <p className="tabular-nums text-[13px] text-[var(--ink-muted)]">
+              Sĩ số: {totals.count} · Phải đóng tháng {month}: {fmt(totals.due)} · Đã đóng: {fmt(totals.allocated)} · Còn nợ: {fmt(totals.debt)}
+            </p>
+          </FilterBar>
+          {loading ? (
+            <TableSkeleton
+              columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-16" }, { width: "w-24" }, { width: "w-24" }, { width: "w-24" }]}
+              rows={8}
+            />
+          ) : students.length === 0 ? (
+            <EmptyState title="Không có học sinh nào." />
+          ) : (
+            <DataTable>
+              <THead>
+                <TR>
+                  <TH>Học sinh</TH>
+                  <TH>Liên hệ</TH>
+                  <TH>Trạng thái</TH>
+                  <TH align="right">Buổi đã học trong tháng</TH>
+                  <TH align="right">Học phí tháng</TH>
+                  <TH align="right">Đã đóng</TH>
+                  <TH align="right">Còn nợ</TH>
+                </TR>
+              </THead>
               <tbody>
                 {students.map((s) => (
-                  <tr key={s.enrollmentId} className="hover:bg-brand-50 dark:hover:bg-brand-800/40">
-                    <td className="td font-medium"><Link className="text-brand-700 underline dark:text-brand-300" href={`/students/${s.studentId}`}>{s.name}</Link> <span className="text-xs text-stone-400">{s.code}</span></td>
-                    <td className="td">{s.school || "—"}</td>
-                    <td className="td">{s.phone || "—"}</td>
-                    <td className="td">{s.startDate || "—"}</td>
-                    <td className="td">{STATUS_LABEL[s.status] || s.status}</td>
-                    <td className="td text-right">{s.sessionsInMonth}</td>
-                    <td className="td text-right">{fmt(s.due)}</td>
-                    <td className="td text-right">{fmt(s.allocated)}</td>
-                    <td className={`td text-right font-medium ${s.debt > 0 ? "text-red-600" : ""}`}>{fmt(s.debt)}</td>
-                  </tr>
+                  <TR key={s.enrollmentId}>
+                    <TD>
+                      <Link className="font-medium text-[var(--ink-primary)] hover:underline" href={`/students/${s.studentId}`}>
+                        {s.name}
+                      </Link>
+                      <span className="ml-2 text-[12.5px] tabular-nums text-[var(--ink-muted)]">{s.code}</span>
+                    </TD>
+                    <TD>
+                      <div>{s.school || "—"}</div>
+                      <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">{s.phone || "—"}</div>
+                    </TD>
+                    <TD>
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <StatusDot tone={STATUS_TONE[s.status] ?? "neutral"} />
+                        {s.status}
+                      </span>
+                      <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">
+                        {s.startDate ? `Từ ${s.startDate}` : "—"}
+                      </div>
+                    </TD>
+                    <TD align="right">
+                      <span className="tabular-nums">{s.sessionsInMonth}</span>
+                    </TD>
+                    <TD align="right">{fmt(s.due)}</TD>
+                    <TD align="right">{fmt(s.allocated)}</TD>
+                    <TD align="right">
+                      <span className={`font-medium tabular-nums ${s.debt > 0 ? "text-[var(--danger)]" : "text-[var(--ink-muted)]"}`}>
+                        {fmt(s.debt)}
+                      </span>
+                    </TD>
+                  </TR>
                 ))}
-                {students.length === 0 && <tr><td className="td text-center text-stone-500" colSpan={9}>Không có học sinh nào.</td></tr>}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
+          )}
         </div>
       )}
 
       {tab === "sessions" && (
         <div className="space-y-3">
-          <p className="text-sm text-stone-500">
+          <p className="tabular-nums text-[13.5px] text-[var(--ink-secondary)]">
             Tháng {month}: đã diễn ra {data.sessionsHeld} buổi · đã hủy {data.sessionsCancelled} buổi · học phí gộp {fmt(data.tuitionGross)} · tiền phòng {fmt(data.roomCost)}.
             Buổi đã hủy vẫn hiển thị (mờ, kèm “Đã hủy”) và không tính vào tổng nào.
           </p>
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse">
-              <thead><tr><th className="th">Ngày</th><th className="th">Thứ</th><th className="th">Giờ</th><th className="th">Phòng</th><th className="th">Trạng thái</th></tr></thead>
+          {(data.sessions || []).length === 0 ? (
+            <EmptyState title="Tháng này không có buổi nào." />
+          ) : (
+            <DataTable>
+              <THead>
+                <TR>
+                  <TH>Ngày</TH>
+                  <TH>Thứ</TH>
+                  <TH>Giờ</TH>
+                  <TH>Phòng</TH>
+                  <TH>Trạng thái</TH>
+                </TR>
+              </THead>
               <tbody>
                 {(data.sessions || []).map((s) => (
-                  <tr key={s.date} className={s.isCancelled || s.isHoliday ? "opacity-50" : "hover:bg-brand-50 dark:hover:bg-brand-800/40"}>
-                    <td className="td">{s.date}</td>
-                    <td className="td">{WD_FULL[s.weekday] || ""}</td>
-                    <td className="td">{s.startTime}–{s.endTime}</td>
-                    <td className="td">{s.roomName}</td>
-                    <td className="td">
+                  <TR key={s.date} className={s.isCancelled || s.isHoliday ? "opacity-50" : undefined}>
+                    <TD>
+                      <span className="tabular-nums">{s.date}</span>
+                    </TD>
+                    <TD>{WD_FULL[s.weekday] || ""}</TD>
+                    <TD>
+                      <span className="tabular-nums">{s.startTime}–{s.endTime}</span>
+                    </TD>
+                    <TD>{s.roomName}</TD>
+                    <TD>
                       {s.isCancelled ? "Đã hủy" : s.isHoliday ? "Nghỉ lễ" : s.isOnline ? "Online" : "Bình thường"}
-                    </td>
-                  </tr>
+                    </TD>
+                  </TR>
                 ))}
-                {(data.sessions || []).length === 0 && <tr><td className="td text-center text-stone-500" colSpan={5}>Tháng này không có buổi nào.</td></tr>}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
+          )}
         </div>
       )}
 
       {tab === "tuition" && (
-        <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="card p-4"><p className="label">Học phí gộp tháng {month}</p><p className="text-lg font-bold">{fmt(data.tuitionGross)}</p></div>
-            <div className="card p-4"><p className="label">Đã đóng (phân bổ)</p><p className="text-lg font-bold">{fmt(totals.allocated)}</p></div>
-            <div className="card p-4"><p className="label">Còn nợ</p><p className="text-lg font-bold text-red-600">{fmt(totals.debt)}</p></div>
-            <div className="card p-4"><p className="label">Tiền phòng tháng</p><p className="text-lg font-bold">{fmt(data.roomCost)}</p></div>
-          </div>
-          <form onSubmit={saveMonthPrice} className="card flex flex-wrap items-end gap-3 p-4">
+        <div className="space-y-4">
+          <LedgerMetricStrip
+            items={[
+              { label: `Học phí gộp tháng ${month}`, value: fmt(data.tuitionGross) },
+              { label: "Đã đóng (phân bổ)", value: fmt(totals.allocated) },
+              { label: "Còn nợ", value: fmt(totals.debt) },
+              { label: "Tiền phòng tháng", value: fmt(data.roomCost) },
+            ]}
+          />
+          <form onSubmit={saveMonthPrice} className="flex flex-wrap items-end gap-3 border-t border-[var(--border-subtle)] pt-4">
             <div>
               <label className="label">Đặt giá tháng này ({month}) — đ/buổi</label>
               <input className="input w-48" type="number" min={0} step={5000} value={monthPriceInput} onChange={(e) => setMonthPriceInput(e.target.value)} placeholder={String(data.defaultTuitionPerSession)} />
             </div>
             <button className="btn-primary" disabled={mpSaving}>{mpSaving ? "Đang lưu…" : "Đặt giá tháng này"}</button>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[var(--ink-muted)]">
               {monthPrice != null ? `Giá riêng tháng ${month}: ${fmt(monthPrice)}/buổi.` : `Chưa có giá riêng — đang dùng học phí mặc định ${fmt(data.defaultTuitionPerSession)}/buổi.`}
               {" "}Để trống rồi lưu để xóa giá riêng. Chỉ áp dụng đúng một tháng; đổi học phí mặc định không làm đổi tháng đã đặt giá riêng.
             </p>
           </form>
-          <p className="text-sm text-stone-500">
-            Học phí tháng = buổi tính tiền × giá tháng − giảm giá. Buổi tính tiền là buổi trong [ngày bắt đầu, ngày nghỉ/bảo lưu] của học sinh, trừ buổi trung tâm hủy/lễ; học sinh vắng có phép/không phép vẫn tính tiền. Tiền đóng phân bổ FIFO vào tháng nợ cũ nhất trước.
-            Xem thống kê đầy đủ tại <Link className="text-brand-700 underline" href="/tuition">Thống kê học phí</Link>.
+          <p className="text-sm text-[var(--ink-muted)]">
+            Xem thống kê đầy đủ tại{" "}
+            <Link className="text-[var(--ink-primary)] underline" href="/tuition">Thống kê học phí</Link>.
           </p>
         </div>
       )}
 
       {tab === "settings" && (
-        <form onSubmit={saveSettings} className="card space-y-4 p-4">
+        <form onSubmit={saveSettings} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div><label className="label">Tên lớp *</label><input className="input" value={fName} onChange={(e) => setFName(e.target.value)} /></div>
-            <div><label className="label">Môn</label>
-              <select className="input" value={fSubject} onChange={(e) => setFSubject(e.target.value)}>
-                <option>Toán</option><option>Văn</option><option>Anh văn</option>
-              </select>
+            <div>
+              <label className="label">Môn</label>
+              <Select
+                value={fSubject}
+                options={["Toán", "Văn", "Anh văn"].map((m) => ({ value: m, label: m }))}
+                onChange={(v) => setFSubject(String(v))}
+                ariaLabel="Chọn môn"
+              />
             </div>
             <div><label className="label">Khối</label><input className="input" type="number" min={6} max={12} value={fGrade} onChange={(e) => setFGrade(Number(e.target.value))} /></div>
-            <div><label className="label">Loại hình</label>
-              <select className="input" value={fType} onChange={(e) => setFType(e.target.value)}>
-                <option value="Liên kết">Liên kết</option><option value="Tự mở">Tự mở</option>
-              </select>
+            <div>
+              <label className="label">Loại hình</label>
+              <Select
+                value={fType}
+                options={[
+                  { value: "Liên kết", label: "Liên kết" },
+                  { value: "Tự mở", label: "Tự mở" },
+                ]}
+                onChange={(v) => setFType(String(v))}
+                ariaLabel="Chọn loại hình"
+              />
             </div>
-            <div><label className="label">Học phí mặc định/buổi (đ)</label><input className="input" type="number" min={0} step={5000} value={fTuition} onChange={(e) => setFTuition(Number(e.target.value))} />
-              <p className="mt-1 text-xs text-stone-500">Đổi giá này chỉ áp dụng từ tháng hiện tại trở đi; các tháng đã qua giữ giá cũ (khóa giá).</p>
+            <div>
+              <label className="label">Học phí mặc định/buổi (đ)</label>
+              <input className="input" type="number" min={0} step={5000} value={fTuition} onChange={(e) => setFTuition(Number(e.target.value))} />
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">Đổi giá này chỉ áp dụng từ tháng hiện tại trở đi; các tháng đã qua giữ giá cũ (khóa giá).</p>
             </div>
           </div>
 
@@ -338,16 +462,26 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
             <p className="label">Buổi học trong tuần (ngày bắt đầu → tự sinh buổi; sửa tại chỗ, giữ nguyên id buổi)</p>
             {fSlots.map((s, i) => (
               <div key={s.id ?? `new-${i}`} className="mb-2 flex flex-wrap items-center gap-2">
-                <select className="input w-24" value={s.weekday} onChange={(e) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, weekday: Number(e.target.value) } : x))}>
-                  {WD.map((w, d) => <option key={d} value={d}>{w}</option>)}
-                </select>
+                <Select
+                  value={s.weekday}
+                  options={WD.map((w, d) => ({ value: d, label: w }))}
+                  onChange={(v) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, weekday: Number(v) } : x))}
+                  ariaLabel="Chọn thứ"
+                  className="w-24"
+                />
                 <input className="input w-28" type="time" value={s.startTime} onChange={(e) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, startTime: e.target.value } : x))} />
-                <span>–</span>
+                <span className="text-[var(--ink-muted)]">–</span>
                 <input className="input w-28" type="time" value={s.endTime} onChange={(e) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, endTime: e.target.value } : x))} />
-                <select className="input w-44" value={s.roomId} onChange={(e) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, roomId: Number(e.target.value) } : x))}>
-                  <option value={0}>— Chọn phòng —</option>
-                  {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({fmt(r.defaultPrice)})</option>)}
-                </select>
+                <Select
+                  value={s.roomId}
+                  options={[
+                    { value: 0, label: "— Chọn phòng —" },
+                    ...rooms.map((r) => ({ value: r.id, label: `${r.name} (${fmt(r.defaultPrice)})` })),
+                  ]}
+                  onChange={(v) => setFSlots(fSlots.map((x, j) => j === i ? { ...x, roomId: Number(v) } : x))}
+                  ariaLabel="Chọn phòng"
+                  className="w-44"
+                />
                 {fSlots.length > 1 && (
                   <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setFSlots(fSlots.filter((_, j) => j !== i))}>Xóa buổi</button>
                 )}
@@ -360,13 +494,27 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
             <p className="label">Giáo viên — nhiều giáo viên, mỗi người một vai trò + lương/buổi riêng</p>
             {fTeachers.map((t, i) => (
               <div key={i} className="mb-2 flex flex-wrap items-center gap-2">
-                <select className="input w-56" value={t.staffId} onChange={(e) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, staffId: Number(e.target.value) } : x))}>
-                  <option value={0}>— Chọn nhân sự —</option>
-                  {staff.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.role})</option>)}
-                </select>
-                <select className="input w-36" value={t.role} onChange={(e) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, role: e.target.value } : x))}>
-                  <option>GV chính</option><option>GV phụ</option><option>Trợ giảng</option>
-                </select>
+                <Select
+                  value={t.staffId}
+                  options={[
+                    { value: 0, label: "— Chọn nhân sự —" },
+                    ...staff.map((s) => ({ value: s.id, label: `${s.name} (${s.role})` })),
+                  ]}
+                  onChange={(v) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, staffId: Number(v) } : x))}
+                  ariaLabel="Chọn nhân sự"
+                  className="w-56"
+                />
+                <Select
+                  value={t.role}
+                  options={[
+                    { value: "GV chính", label: "GV chính" },
+                    { value: "GV phụ", label: "GV phụ" },
+                    { value: "Trợ giảng", label: "Trợ giảng" },
+                  ]}
+                  onChange={(v) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, role: String(v) } : x))}
+                  ariaLabel="Chọn vai trò"
+                  className="w-36"
+                />
                 <input className="input w-40" type="number" min={0} step={25000} value={t.salaryPerSession} onChange={(e) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, salaryPerSession: Number(e.target.value) } : x))} />
                 {fTeachers.length > 1 && (
                   <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setFTeachers(fTeachers.filter((_, j) => j !== i))}>Xóa</button>
@@ -376,8 +524,10 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
             <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setFTeachers([...fTeachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
           </div>
 
-          <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Lưu thiết lập lớp"}</button>
-          <p className="text-xs text-stone-500">Lưu ý: sửa lớp giữ nguyên id buổi học nên các lệnh hủy/đổi phòng đã tạo ở Nghiệm thu không bị mồ côi.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Lưu thiết lập lớp"}</button>
+            <p className="text-xs text-[var(--ink-muted)]">Lưu ý: sửa lớp giữ nguyên id buổi học nên các lệnh hủy/đổi phòng đã tạo ở Nghiệm thu không bị mồ côi.</p>
+          </div>
         </form>
       )}
     </div>

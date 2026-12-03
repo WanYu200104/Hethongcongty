@@ -11,11 +11,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login");
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-app)]">
+    <div className="flex min-h-screen bg-[var(--bg-sidebar)]">
       <Sidebar permissions={user.permissions} username={user.username} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader />
-        <main className="mx-auto w-full max-w-[1560px] flex-1 bg-[var(--bg-canvas)] p-4 md:p-6">
+        <main className="flex-1 bg-[var(--bg-canvas)] px-8 py-6">
           {children}
         </main>
       </div>

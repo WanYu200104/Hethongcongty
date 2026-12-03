@@ -1,6 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  DataTable,
+  FilterBar,
+  InfoTip,
+  LedgerMetricStrip,
+  PageHeader,
+  StatusDot,
+  TableSkeleton,
+  THead,
+  TH,
+  TR,
+  TD,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
+import { EmptyState, Select } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +58,15 @@ interface SettlementData {
 function currentMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function parseMonth(m: string): MonthValue {
+  const [y, mo] = m.split("-").map(Number);
+  return { year: y, month: mo };
+}
+
+function monthStr(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
 }
 
 export default function SettlementPage() {
@@ -109,64 +134,64 @@ export default function SettlementPage() {
   const isSelfOpened = rows.length > 0 && rows.every((r) => r.type === "Tự mở");
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Đối soát lớp liên kết theo tháng</h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            Công thức: học phí gộp − phí quản lý − tiền phòng (đã gồm VAT 10%) −
-            lương giáo viên − lương trợ giảng = cần đóng / hoàn lại. Không có tạm
-            ứng; số dư chuyển sang tháng sau.
-          </p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Đối soát lớp liên kết theo tháng"
+        info={
+          <InfoTip>
+            Công thức: học phí gộp − phí quản lý − tiền phòng (đã gồm VAT 10%) − lương
+            giáo viên − lương trợ giảng = cần đóng / hoàn lại. Không có tạm ứng; số dư
+            chuyển sang tháng sau.
+          </InfoTip>
+        }
+      />
+
+      <FilterBar>
+        <div className="w-64 min-w-0">
+          <Select
+            value={staffId}
+            placeholder="— Chọn giáo viên —"
+            ariaLabel="Giáo viên"
+            options={staff.map((s) => ({
+              value: s.id,
+              label:
+                `${s.name}` +
+                (s.role ? ` (${s.role})` : "") +
+                (typeof s.mgmtFeePercent === "number" ? ` — phí ${s.mgmtFeePercent}%` : ""),
+            }))}
+            onChange={(v) => setStaffId(v === "" ? "" : Number(v))}
+          />
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="label" htmlFor="st-staff">Giáo viên</label>
-            <select
-              id="st-staff"
-              className="input"
-              value={staffId}
-              onChange={(e) => setStaffId(e.target.value === "" ? "" : Number(e.target.value))}
-            >
-              <option value="">— Chọn giáo viên —</option>
-              {staff.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                  {s.role ? ` (${s.role})` : ""}
-                  {typeof s.mgmtFeePercent === "number" ? ` — phí ${s.mgmtFeePercent}%` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label" htmlFor="st-month">Tháng</label>
-            <input
-              id="st-month"
-              type="month"
-              className="input"
-              value={month}
-              onChange={(e) => e.target.value && setMonth(e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
+        <VietnameseMonthPicker value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
+      </FilterBar>
 
       {error && (
-        <div className="card border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="text-[13.5px] text-[var(--danger)]">
           {error}
-        </div>
+        </p>
       )}
 
-      {loading && <p className="text-sm text-stone-500">Đang tải…</p>}
+      {loading && (
+        <TableSkeleton
+          columns={[
+            { width: "w-1/4" },
+            { width: "w-1/12" },
+            { width: "w-1/6" },
+            { width: "w-1/6" },
+            { width: "w-1/6" },
+            { width: "w-1/6" },
+          ]}
+        />
+      )}
 
       {!loading && data && (
         <>
-          <div className="card p-4">
-            <h2 className="font-semibold">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
               {data.staffName || selectedStaff?.name} — Tháng {data.month}
             </h2>
             {isSelfOpened && (
-              <p className="mt-1 rounded-lg bg-brand-50 p-2 text-sm text-brand-800 dark:bg-brand-900 dark:text-brand-100">
+              <p className="mt-1 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
                 Lớp tự mở: trung tâm thu toàn bộ học phí và trả lương giáo viên.
                 Bảng dưới hiển thị lương giáo viên mà trung tâm trả (không phải đối
                 soát thu tiền giáo viên).
@@ -175,91 +200,105 @@ export default function SettlementPage() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="card p-4">
-              <p className="text-sm text-stone-500">
-                Giáo viên này không có lớp nào cần đối soát trong tháng này. (Lớp tự
-                mở vẫn phải hiển thị lương nếu có buổi dạy — nếu bảng trống, kiểm tra
-                lại dữ liệu buổi dạy của tháng.)
-              </p>
-            </div>
+            <EmptyState
+              title="Giáo viên này không có lớp nào cần đối soát trong tháng này."
+              hint="Lớp tự mở vẫn phải hiển thị lương nếu có buổi dạy — nếu bảng trống, kiểm tra lại dữ liệu buổi dạy của tháng."
+            />
           ) : (
-            <div className="card overflow-x-auto p-4">
-              <table className="w-full min-w-[860px] border-collapse">
-                <thead>
-                  <tr>
-                    <th className="th">Lớp</th>
-                    <th className="th">Loại hình</th>
-                    <th className="th text-right">Buổi</th>
-                    <th className="th text-right">Học phí gộp</th>
-                    <th className="th text-right">Phí quản lý</th>
-                    <th className="th text-right">Tiền phòng (gồm VAT 10%)</th>
-                    <th className="th text-right">Lương GV</th>
-                    <th className="th text-right">Lương trợ giảng</th>
-                    <th className="th text-right">Cần đóng / hoàn lại</th>
-                  </tr>
-                </thead>
+            <>
+              <DataTable>
+                <THead>
+                  <TR>
+                    <TH>Lớp</TH>
+                    <TH align="right">Buổi</TH>
+                    <TH align="right">Học phí gộp</TH>
+                    <TH align="right">Phí quản lý</TH>
+                    <TH align="right">Tiền phòng (gồm VAT 10%)</TH>
+                    <TH align="right">Lương GV / trợ giảng</TH>
+                    <TH align="right">Cần đóng / hoàn lại</TH>
+                  </TR>
+                </THead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.classId}>
-                      <td className="td font-medium">{r.className}</td>
-                      <td className="td">{r.type}</td>
-                      <td className="td text-right">{r.sessions}</td>
-                      <td className="td text-right">{fmtMoney(r.tuitionGross)}</td>
-                      <td className="td text-right">{fmtMoney(r.mgmtFee)}</td>
-                      <td className="td text-right">{fmtMoney(r.roomCost)}</td>
-                      <td className="td text-right">{fmtMoney(r.teacherSalary)}</td>
-                      <td className="td text-right">{fmtMoney(r.taSalary)}</td>
-                      <td className="td text-right font-semibold">
-                        {fmtMoney(r.amountDue)}
-                        {r.amountDue < 0 ? " (hoàn lại)" : ""}
-                      </td>
-                    </tr>
+                    <TR key={r.classId}>
+                      <TD>
+                        <span className="font-medium">{r.className}</span>
+                        <span className="block text-xs text-[var(--ink-muted)]">{r.type}</span>
+                      </TD>
+                      <TD align="right">{r.sessions}</TD>
+                      <TD align="right">{fmtMoney(r.tuitionGross)}</TD>
+                      <TD align="right">
+                        {fmtMoney(r.mgmtFee)}
+                        {typeof selectedStaff?.mgmtFeePercent === "number" && (
+                          <span className="block text-xs text-[var(--ink-muted)]">
+                            Phí {selectedStaff.mgmtFeePercent}%
+                          </span>
+                        )}
+                      </TD>
+                      <TD align="right">{fmtMoney(r.roomCost)}</TD>
+                      <TD align="right">
+                        {fmtMoney(r.teacherSalary)}
+                        <span className="block text-xs text-[var(--ink-muted)]">
+                          Trợ giảng {fmtMoney(r.taSalary)}
+                        </span>
+                      </TD>
+                      <TD align="right">
+                        <span
+                          className={`font-semibold ${
+                            r.amountDue !== 0
+                              ? "text-[var(--danger)]"
+                              : "text-[var(--ink-muted)]"
+                          }`}
+                        >
+                          {fmtMoney(r.amountDue)}
+                        </span>
+                        <span className="mt-0.5 flex items-center justify-end gap-1.5 text-xs text-[var(--ink-secondary)]">
+                          {r.amountDue > 0 ? (
+                            <>
+                              <StatusDot tone="warning" /> Cần đóng
+                            </>
+                          ) : r.amountDue < 0 ? (
+                            <>
+                              <StatusDot tone="neutral" /> Hoàn lại
+                            </>
+                          ) : (
+                            <>
+                              <StatusDot tone="positive" /> Khớp
+                            </>
+                          )}
+                        </span>
+                      </TD>
+                    </TR>
                   ))}
+                  <TR className="font-semibold">
+                    <TD>Tổng cộng</TD>
+                    <TD align="right">
+                      {rows.reduce((a, r) => a + (r.sessions || 0), 0)}
+                    </TD>
+                    <TD align="right">{fmtMoney(totals.tuitionGross)}</TD>
+                    <TD align="right">{fmtMoney(totals.mgmtFee)}</TD>
+                    <TD align="right">{fmtMoney(totals.roomCost)}</TD>
+                    <TD align="right">{fmtMoney(totals.teacherSalary + totals.taSalary)}</TD>
+                    <TD align="right">{fmtMoney(totals.amountDue)}</TD>
+                  </TR>
                 </tbody>
-                <tfoot>
-                  <tr className="font-semibold">
-                    <td className="td" colSpan={3}>Tổng cộng</td>
-                    <td className="td text-right">{fmtMoney(totals.tuitionGross)}</td>
-                    <td className="td text-right">{fmtMoney(totals.mgmtFee)}</td>
-                    <td className="td text-right">{fmtMoney(totals.roomCost)}</td>
-                    <td className="td text-right">{fmtMoney(totals.teacherSalary)}</td>
-                    <td className="td text-right">{fmtMoney(totals.taSalary)}</td>
-                    <td className="td text-right">{fmtMoney(totals.amountDue)}</td>
-                  </tr>
-                </tfoot>
-              </table>
-              <p className="mt-2 text-xs text-stone-500">
+              </DataTable>
+              <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
                 Lương tính cho mọi vai trò dạy: giáo viên chính, giáo viên phụ và
                 lớp tự mở. Phí quản lý 10% hoặc 12,5% theo giáo viên.
               </p>
-            </div>
+            </>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="card p-4">
-              <span className="label">Số dư tháng trước</span>
-              <p className="text-lg font-bold">{fmtMoney(data.previousBalance)}</p>
-              <p className="text-xs text-stone-500">
-                = số dư cuối (finalDue) của tháng trước.
-              </p>
-            </div>
-            <div className="card p-4">
-              <span className="label">Cần đóng / hoàn lại tháng này</span>
-              <p className="text-lg font-bold">{fmtMoney(totals.amountDue)}</p>
-              <p className="text-xs text-stone-500">
-                Số âm nghĩa là trung tâm hoàn lại cho giáo viên.
-              </p>
-            </div>
-            <div className="card p-4">
-              <span className="label">Số dư cuối chuyển tháng sau</span>
-              <p className="text-lg font-bold">{fmtMoney(data.finalDue)}</p>
-              <p className="text-xs text-stone-500">
-                = số dư tháng trước + cần đóng tháng này.
-              </p>
-            </div>
-          </div>
+          <LedgerMetricStrip
+            items={[
+              { label: "Số dư tháng trước", value: fmtMoney(data.previousBalance), sub: "= số dư cuối (finalDue) của tháng trước." },
+              { label: "Cần đóng / hoàn lại tháng này", value: fmtMoney(totals.amountDue), sub: "Số âm nghĩa là trung tâm hoàn lại cho giáo viên." },
+              { label: "Số dư cuối chuyển tháng sau", value: fmtMoney(data.finalDue), sub: "= số dư tháng trước + cần đóng tháng này." },
+            ]}
+          />
 
-          <p className="text-xs text-stone-500">
+          <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">
             Ghi chú: không tạm ứng cho giáo viên; số dư (dương hoặc âm) chuyển sang
             tháng sau. Tiền phòng trong đối soát đã gồm VAT 10%.
           </p>

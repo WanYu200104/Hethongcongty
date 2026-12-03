@@ -1,6 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  DataTable,
+  LedgerMetricStrip,
+  PageHeader,
+  TableSkeleton,
+  THead,
+  TH,
+  TR,
+  TD,
+  VietnameseMonthPicker,
+  type MonthValue,
+} from "@/components/primitives";
+import { EmptyState, Menu as RowMenu } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +46,15 @@ interface ReportData {
 function currentMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function parseMonth(m: string): MonthValue {
+  const [y, mo] = m.split("-").map(Number);
+  return { year: y, month: mo };
+}
+
+function monthStr(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
 }
 
 function cellVal(row: Record<string, unknown>, keys: string[]): string {
@@ -199,35 +221,23 @@ export default function ReportPage() {
   const byClass = data?.byClass ?? [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Báo cáo tháng</h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            Tổng quan doanh thu, lợi nhuận và chi phí chung theo tháng.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="label" htmlFor="rp-month">Tháng</label>
-            <input
-              id="rp-month"
-              type="month"
-              className="input"
-              value={month}
-              onChange={(e) => e.target.value && setMonth(e.target.value)}
-            />
-          </div>
-          <button type="button" className="btn-primary" disabled={!data} onClick={exportCsv}>
-            Xuất Excel (CSV)
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Báo cáo"
+        actions={
+          <>
+            <VietnameseMonthPicker value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
+            <button type="button" className="btn-ghost" disabled={!data} onClick={exportCsv}>
+              Xuất CSV
+            </button>
+          </>
+        }
+      />
 
       {/* Cảnh báo cơ sở tính — H4 */}
-      <div className="card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-        <p className="font-semibold">Lưu ý về cơ sở tính</p>
-        <p>
+      <div className="border-b border-[var(--border-subtle)] pb-4 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+        <p className="font-medium text-[var(--ink-primary)]">Lưu ý về cơ sở tính</p>
+        <p className="mt-1">
           Báo cáo trên web này tính theo <strong>HỌC PHÍ PHẢI THU</strong> (tổng học
           phí các lớp phải đóng trong tháng, kể cả phần chưa thu). Báo cáo Word tháng
           đã chốt tính theo <strong>tiền đã thu thật</strong> — vì vậy hai báo cáo
@@ -238,63 +248,51 @@ export default function ReportPage() {
       </div>
 
       {error && (
-        <div className="card border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="text-[13.5px] text-[var(--danger)]">
           {error}
-        </div>
+        </p>
       )}
-      {msg && (
-        <div className="card border-green-300 bg-green-50 p-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-300">
-          {msg}
-        </div>
-      )}
+      {msg && <p className="text-[13.5px] text-[var(--ink-secondary)]">{msg}</p>}
 
-      {loading && <p className="text-sm text-stone-500">Đang tải…</p>}
+      {loading && (
+        <TableSkeleton
+          columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]}
+        />
+      )}
 
       {!loading && data && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="card p-4">
-              <span className="label">Doanh thu (phải thu)</span>
-              <p className="text-xl font-bold">{fmtMoney(data.grossRevenue)}</p>
-              <p className="text-xs text-stone-500">Học phí phải thu trong tháng.</p>
-            </div>
-            <div className="card p-4">
-              <span className="label">Lợi nhuận gộp</span>
-              <p className="text-xl font-bold">{fmtMoney(data.grossProfit)}</p>
-              <p className="text-xs text-stone-500">Doanh thu − lương GV/TA − tiền phòng tự mở.</p>
-            </div>
-            <div className="card p-4">
-              <span className="label">Chi phí chung</span>
-              <p className="text-xl font-bold">{fmtMoney(data.commonCosts)}</p>
-              <p className="text-xs text-stone-500">Tổng các khoản chi phí chung của tháng.</p>
-            </div>
-            <div className="card p-4">
-              <span className="label">Lợi nhuận thuần</span>
-              <p className="text-xl font-bold">{fmtMoney(data.netProfit)}</p>
-              <p className="text-xs text-stone-500">Lợi nhuận gộp − chi phí chung.</p>
-            </div>
-          </div>
+          <LedgerMetricStrip
+            items={[
+              { label: "Doanh thu (phải thu)", value: fmtMoney(data.grossRevenue), sub: "Học phí phải thu trong tháng." },
+              { label: "Lợi nhuận gộp", value: fmtMoney(data.grossProfit), sub: "Doanh thu − lương GV/TA − tiền phòng tự mở." },
+              { label: "Chi phí chung", value: fmtMoney(data.commonCosts), sub: "Tổng các khoản chi phí chung của tháng." },
+              { label: "Lợi nhuận thuần", value: fmtMoney(data.netProfit), sub: "Lợi nhuận gộp − chi phí chung." },
+            ]}
+          />
 
           {(data.selfOpened || data.linked) && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-8 md:grid-cols-2">
               {data.selfOpened && (
-                <div className="card p-4">
-                  <h2 className="mb-2 font-semibold">Lớp tự mở</h2>
+                <section>
+                  <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lớp tự mở</h2>
                   <SummaryObject obj={data.selfOpened} />
-                </div>
+                </section>
               )}
               {data.linked && (
-                <div className="card p-4">
-                  <h2 className="mb-2 font-semibold">Lớp liên kết</h2>
+                <section>
+                  <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lớp liên kết</h2>
                   <SummaryObject obj={data.linked} />
-                </div>
+                </section>
               )}
             </div>
           )}
 
           {/* Chi phí chung */}
-          <div className="card p-4">
-            <h2 className="mb-3 font-semibold">Chi phí chung tháng {month}</h2>
+          <section>
+            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">
+              Chi phí chung tháng {parseMonth(month).month}/{parseMonth(month).year}
+            </h2>
             <div className="mb-4 grid gap-3 md:grid-cols-[2fr_1fr_2fr_auto]">
               <div>
                 <label className="label" htmlFor="exp-name">Tên chi phí</label>
@@ -329,105 +327,107 @@ export default function ReportPage() {
               </div>
             </div>
             {expenses.length === 0 ? (
-              <p className="text-sm text-stone-500">
-                Chưa nhập chi phí chung nào cho tháng này — lợi nhuận thuần đang bằng
-                lợi nhuận gộp. Nhập đủ chi phí của đúng tháng trước khi chốt.
-              </p>
+              <EmptyState
+                title="Chưa nhập chi phí chung nào cho tháng này"
+                hint="Lợi nhuận thuần đang bằng lợi nhuận gộp. Nhập đủ chi phí của đúng tháng trước khi chốt."
+              />
             ) : (
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th className="th">Tên chi phí</th>
-                    <th className="th text-right">Số tiền</th>
-                    <th className="th">Ghi chú</th>
-                    <th className="th"></th>
-                  </tr>
-                </thead>
+              <DataTable>
+                <THead>
+                  <TR>
+                    <TH>Tên chi phí</TH>
+                    <TH align="right">Số tiền</TH>
+                    <TH>Ghi chú</TH>
+                    <TH align="right">Thao tác</TH>
+                  </TR>
+                </THead>
                 <tbody>
                   {expenses.map((e) => (
-                    <tr key={e.id}>
-                      <td className="td font-medium">{e.name}</td>
-                      <td className="td text-right">{fmtMoney(e.amount)}</td>
-                      <td className="td">{e.note ?? ""}</td>
-                      <td className="td text-right">
-                        <div className="flex justify-end gap-2">
-                          <button type="button" className="btn-ghost" onClick={() => startEdit(e)}>Sửa</button>
-                          <button type="button" className="btn-ghost" disabled={busy} onClick={() => deleteExpense(e.id)}>Xóa</button>
+                    <TR key={e.id}>
+                      <TD className="font-medium">{e.name}</TD>
+                      <TD align="right">{fmtMoney(e.amount)}</TD>
+                      <TD>{e.note ?? ""}</TD>
+                      <TD align="right">
+                        <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                          <RowMenu
+                            ariaLabel="Thao tác chi phí"
+                            items={[
+                              { label: "Sửa", onClick: () => startEdit(e) },
+                              { label: "Xóa", danger: true, onClick: () => deleteExpense(e.id) },
+                            ]}
+                          >
+                            •••
+                          </RowMenu>
                         </div>
-                      </td>
-                    </tr>
+                      </TD>
+                    </TR>
                   ))}
+                  <TR className="font-semibold">
+                    <TD>Tổng chi phí chung</TD>
+                    <TD align="right">{fmtMoney(data.commonCosts)}</TD>
+                    <TD>{null}</TD>
+                    <TD>{null}</TD>
+                  </TR>
                 </tbody>
-                <tfoot>
-                  <tr className="font-semibold">
-                    <td className="td">Tổng chi phí chung</td>
-                    <td className="td text-right">{fmtMoney(data.commonCosts)}</td>
-                    <td className="td" colSpan={2}></td>
-                  </tr>
-                </tfoot>
-              </table>
+              </DataTable>
             )}
-          </div>
+          </section>
 
           {/* Chi tiết theo giáo viên */}
-          <div className="card p-4">
-            <h2 className="mb-3 font-semibold">Chi tiết theo giáo viên</h2>
+          <section>
+            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Chi tiết theo giáo viên</h2>
             {byTeacher.length === 0 ? (
-              <p className="text-sm text-stone-500">Chưa có dữ liệu.</p>
+              <EmptyState title="Chưa có dữ liệu." />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Giáo viên</th>
-                      <th className="th text-right">Học phí phải thu</th>
-                      <th className="th text-right">Phí quản lý</th>
-                      <th className="th text-right">Lương GV</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byTeacher.map((r, i) => (
-                      <tr key={i}>
-                        <td className="td font-medium">{cellVal(r, ["staffName", "teacherName", "name"])}</td>
-                        <td className="td text-right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</td>
-                        <td className="td text-right">{fmtMoney(numVal(r, ["mgmtFee"]))}</td>
-                        <td className="td text-right">{fmtMoney(numVal(r, ["teacherSalary", "salary"]))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable>
+                <THead>
+                  <TR>
+                    <TH>Giáo viên</TH>
+                    <TH align="right">Học phí phải thu</TH>
+                    <TH align="right">Phí quản lý</TH>
+                    <TH align="right">Lương GV</TH>
+                  </TR>
+                </THead>
+                <tbody>
+                  {byTeacher.map((r, i) => (
+                    <TR key={i}>
+                      <TD className="font-medium">{cellVal(r, ["staffName", "teacherName", "name"])}</TD>
+                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</TD>
+                      <TD align="right">{fmtMoney(numVal(r, ["mgmtFee"]))}</TD>
+                      <TD align="right">{fmtMoney(numVal(r, ["teacherSalary", "salary"]))}</TD>
+                    </TR>
+                  ))}
+                </tbody>
+              </DataTable>
             )}
-          </div>
+          </section>
 
           {/* Chi tiết theo lớp */}
-          <div className="card p-4">
-            <h2 className="mb-3 font-semibold">Chi tiết theo lớp</h2>
+          <section>
+            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Chi tiết theo lớp</h2>
             {byClass.length === 0 ? (
-              <p className="text-sm text-stone-500">Chưa có dữ liệu.</p>
+              <EmptyState title="Chưa có dữ liệu." />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Lớp</th>
-                      <th className="th text-right">Học phí phải thu</th>
-                      <th className="th text-right">Số buổi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byClass.map((r, i) => (
-                      <tr key={i}>
-                        <td className="td font-medium">{cellVal(r, ["className", "name"])}</td>
-                        <td className="td text-right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</td>
-                        <td className="td text-right">{numVal(r, ["sessions", "count"]) ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable>
+                <THead>
+                  <TR>
+                    <TH>Lớp</TH>
+                    <TH align="right">Học phí phải thu</TH>
+                    <TH align="right">Số buổi</TH>
+                  </TR>
+                </THead>
+                <tbody>
+                  {byClass.map((r, i) => (
+                    <TR key={i}>
+                      <TD className="font-medium">{cellVal(r, ["className", "name"])}</TD>
+                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</TD>
+                      <TD align="right">{numVal(r, ["sessions", "count"]) ?? "—"}</TD>
+                    </TR>
+                  ))}
+                </tbody>
+              </DataTable>
             )}
-          </div>
+          </section>
         </>
       )}
     </div>
@@ -436,13 +436,18 @@ export default function ReportPage() {
 
 function SummaryObject({ obj }: { obj: Record<string, unknown> }) {
   const entries = Object.entries(obj);
-  if (entries.length === 0) return <p className="text-sm text-stone-500">Chưa có dữ liệu.</p>;
+  if (entries.length === 0) return <EmptyState title="Chưa có dữ liệu." />;
   return (
-    <dl className="space-y-1 text-sm">
+    <dl className="text-[13.5px] leading-[1.45]">
       {entries.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-2">
-          <dt className="text-stone-500 dark:text-stone-400">{k}</dt>
-          <dd className="font-medium">{typeof v === "number" ? fmtMoney(v) : String(v)}</dd>
+        <div
+          key={k}
+          className="flex justify-between gap-2 border-b border-[var(--border-subtle)] py-2 last:border-b-0"
+        >
+          <dt className="text-[var(--ink-secondary)]">{k}</dt>
+          <dd className="font-medium tabular-nums text-[var(--ink-primary)]">
+            {typeof v === "number" ? fmtMoney(v) : String(v)}
+          </dd>
         </div>
       ))}
     </dl>

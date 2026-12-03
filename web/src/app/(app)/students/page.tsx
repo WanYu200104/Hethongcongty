@@ -1,7 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { EmptyState, Select } from "@/components/ui";
+import {
+  DataTable,
+  FilterBar,
+  PageHeader,
+  StatusDot,
+  TableSkeleton,
+  TD,
+  TH,
+  THead,
+  TR,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +35,13 @@ type Student = {
 };
 type Klass = { id: number; name: string };
 
+function statusTone(status: string): "positive" | "warning" | "danger" | "neutral" {
+  if (status === "Đang học") return "positive";
+  if (status === "Bảo lưu") return "warning";
+  if (status === "Đã nghỉ") return "neutral";
+  return "neutral";
+}
+
 export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<Klass[]>([]);
@@ -33,6 +52,7 @@ export default function StudentsPage() {
   const [status, setStatus] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -70,6 +90,17 @@ export default function StudentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, classId, status]);
 
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   async function createStudent(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
@@ -98,15 +129,17 @@ export default function StudentsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Danh sách học sinh</h1>
-        <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>
-          {showForm ? "Đóng form" : "+ Tạo học sinh mới"}
-        </button>
-      </div>
+      <PageHeader
+        title="Học sinh"
+        actions={
+          <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>
+            {showForm ? "Đóng form" : "Tạo học sinh mới"}
+          </button>
+        }
+      />
 
       {showForm && (
-        <form onSubmit={createStudent} className="card space-y-4 p-4">
+        <form onSubmit={createStudent} className="space-y-4 border-y border-[var(--border-subtle)] py-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div><label className="label">Họ tên *</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
             <div><label className="label">Mã HS (để trống để tự sinh HS-0001…)</label><input className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="HS-0001" /></div>
@@ -115,61 +148,90 @@ export default function StudentsPage() {
             <div><label className="label">Họ tên phụ huynh</label><input className="input" value={parentName} onChange={(e) => setParentName(e.target.value)} /></div>
             <div><label className="label">SĐT phụ huynh</label><input className="input" value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} /></div>
             <div><label className="label">Địa chỉ</label><input className="input" value={address} onChange={(e) => setAddress(e.target.value)} /></div>
-            <div><label className="label">Tình trạng</label>
-              <select className="input" value={st} onChange={(e) => setSt(e.target.value)}>
-                <option>Đang học</option><option>Bảo lưu</option><option>Đã nghỉ</option>
-              </select>
+            <div>
+              <label className="label">Tình trạng</label>
+              <Select
+                value={st}
+                options={["Đang học", "Bảo lưu", "Đã nghỉ"].map((s) => ({ value: s, label: s }))}
+                onChange={(v) => setSt(String(v))}
+                ariaLabel="Tình trạng học sinh mới"
+              />
             </div>
           </div>
-          {err && <p className="text-sm text-red-600">{err}</p>}
-          <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Tạo học sinh"}</button>
-          <p className="text-xs text-stone-500">Sau khi tạo, ghi danh vào lớp ở hồ sơ học sinh (chọn lớp + ngày bắt đầu học).</p>
+          {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-[var(--ink-muted)]">Sau khi tạo, ghi danh vào lớp ở hồ sơ học sinh (chọn lớp + ngày bắt đầu học).</p>
+            <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Tạo học sinh"}</button>
+          </div>
         </form>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <input className="input max-w-xs" placeholder="Tìm theo tên / mã HS…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input max-w-[220px]" value={classId} onChange={(e) => setClassId(e.target.value)}>
-          <option value="">Tất cả lớp</option>
-          {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select className="input max-w-[180px]" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Tất cả trạng thái</option>
-          <option>Đang học</option><option>Bảo lưu</option><option>Đã nghỉ</option>
-        </select>
-      </div>
+      <FilterBar>
+        <input ref={searchRef} className="input max-w-xs" placeholder="Tìm theo tên / mã HS…  ( / )" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex flex-wrap gap-2">
+          <div className="w-[220px]">
+            <Select
+              value={classId}
+              options={[{ value: "", label: "Tất cả lớp" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]}
+              onChange={(v) => setClassId(String(v))}
+              ariaLabel="Lọc theo lớp"
+            />
+          </div>
+          <div className="w-[180px]">
+            <Select
+              value={status}
+              options={[{ value: "", label: "Tất cả trạng thái" }, ...["Đang học", "Bảo lưu", "Đã nghỉ"].map((s) => ({ value: s, label: s }))]}
+              onChange={(v) => setStatus(String(v))}
+              ariaLabel="Lọc theo trạng thái"
+            />
+          </div>
+        </div>
+      </FilterBar>
 
       {loading ? (
-        <p className="text-sm text-stone-500">Đang tải…</p>
+        <TableSkeleton columns={[{ width: "w-16" }, { width: "w-1/4" }, { width: "w-1/6" }, { width: "w-1/4" }, { width: "w-1/6" }, { width: "w-24" }]} />
       ) : err && students.length === 0 ? (
-        <p className="text-sm text-red-600">{err}</p>
+        <p className="text-sm text-[var(--danger)]">{err}</p>
+      ) : students.length === 0 ? (
+        <EmptyState title="Không có học sinh nào." hint={q || classId || status ? "Thử đổi từ khóa tìm kiếm." : undefined} />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[800px] border-collapse">
-            <thead>
-              <tr>
-                <th className="th">Mã HS</th><th className="th">Họ tên</th><th className="th">Trường</th>
-                <th className="th">SĐT</th><th className="th">Phụ huynh</th><th className="th">Lớp đang học</th><th className="th">Tình trạng</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s) => (
-                <tr key={s.id} className="hover:bg-brand-50 dark:hover:bg-brand-800/40">
-                  <td className="td">{s.code}</td>
-                  <td className="td font-medium"><Link className="text-brand-700 underline dark:text-brand-300" href={`/students/${s.id}`}>{s.name}</Link></td>
-                  <td className="td">{s.school || "—"}</td>
-                  <td className="td">{s.phone || "—"}</td>
-                  <td className="td">{s.parentName ? `${s.parentName}${s.parentPhone ? ` (${s.parentPhone})` : ""}` : "—"}</td>
-                  <td className="td">{(s.enrollments || []).map((e) => e.className).join(", ") || "—"}</td>
-                  <td className="td">{s.status}</td>
-                </tr>
-              ))}
-              {students.length === 0 && <tr><td className="td text-center text-stone-500" colSpan={7}>Không có học sinh nào.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <DataTable>
+          <THead>
+            <TR>
+              <TH>Mã HS</TH>
+              <TH>Họ tên</TH>
+              <TH>Trường</TH>
+              <TH>Phụ huynh</TH>
+              <TH>Lớp đang học</TH>
+              <TH>Tình trạng</TH>
+            </TR>
+          </THead>
+          <tbody>
+            {students.map((s) => (
+              <TR key={s.id}>
+                <TD className="tabular-nums">{s.code}</TD>
+                <TD>
+                  <Link className="font-medium text-[var(--ink-primary)] hover:underline" href={`/students/${s.id}`}>{s.name}</Link>
+                  {s.phone && <div className="text-xs tabular-nums text-[var(--ink-muted)]">{s.phone}</div>}
+                </TD>
+                <TD>{s.school || "—"}</TD>
+                <TD>
+                  <div>{s.parentName || "—"}</div>
+                  {s.parentPhone && <div className="text-xs tabular-nums text-[var(--ink-muted)]">{s.parentPhone}</div>}
+                </TD>
+                <TD>{(s.enrollments || []).map((e) => e.className).join(", ") || "—"}</TD>
+                <TD>
+                  <span className="inline-flex items-center gap-2">
+                    <StatusDot tone={statusTone(s.status)} />
+                    {s.status}
+                  </span>
+                </TD>
+              </TR>
+            ))}
+          </tbody>
+        </DataTable>
       )}
-      <p className="text-xs text-stone-500">Tổng: {students.length} học sinh. Bấm vào tên để mở hồ sơ (học phí, đóng tiền, hoàn phí, chuyển học phí, điểm danh).</p>
+      <p className="text-xs tabular-nums text-[var(--ink-muted)]">Tổng: {students.length} học sinh. Bấm vào tên để mở hồ sơ (học phí, đóng tiền, hoàn phí, chuyển học phí, điểm danh).</p>
     </div>
   );
 }

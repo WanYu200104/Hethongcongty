@@ -1,6 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "@/components/ui";
+import {
+  FilterBar,
+  PageHeader,
+  TableSkeleton,
+} from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -31,12 +37,13 @@ interface BoardData {
   students: BoardStudent[];
 }
 
-const MARK_LABELS: Record<MarkStatus, string> = {
-  present: "Có mặt",
-  excused: "Vắng có phép",
-  unexcused: "Vắng không phép",
-  online: "Online",
-};
+/* Ba trạng thái chấm chính (phím 1/2/3). "Online" là trạng thái thứ tư của API,
+   giữ lại dưới dạng lựa chọn phụ yên lặng — không có trạng thái "Muộn" trong API. */
+const SEGMENTS: { id: MarkStatus; label: string; key: string }[] = [
+  { id: "present", label: "Có mặt", key: "1" },
+  { id: "excused", label: "Vắng có phép", key: "2" },
+  { id: "unexcused", label: "Vắng không phép", key: "3" },
+];
 
 function todayISO(): string {
   const d = new Date();
@@ -53,6 +60,14 @@ function fmtDate(iso: string): string {
   return `${weekday}, ${d}/${m}/${y}`;
 }
 
+const WD_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+function stepperLabel(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  const dt = new Date(Number(y), Number(m) - 1, Number(d));
+  if (iso === todayISO()) return `Hôm nay, ${d}/${m}`;
+  return `${WD_SHORT[dt.getDay()]}, ${d}/${m}`;
+}
+
 function shiftDate(iso: string, delta: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   const dt = new Date(y, m - 1, d + delta);
@@ -60,6 +75,23 @@ function shiftDate(iso: string, delta: number): string {
   const mm = String(dt.getMonth() + 1).padStart(2, "0");
   const dd = String(dt.getDate()).padStart(2, "0");
   return `${yy}-${mm}-${dd}`;
+}
+
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      {direction === "left" ? <path d="M15 18l-6-6 6-6" /> : <path d="M9 18l6-6-6-6" />}
+    </svg>
+  );
 }
 
 export default function AttendancePage() {
@@ -71,6 +103,7 @@ export default function AttendancePage() {
   const [marks, setMarks] = useState<Record<number, MarkStatus>>({});
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
+  const [activeEnrollment, setActiveEnrollment] = useState<number | null>(null);
 
   const load = useCallback(async (d: string, c: number | null) => {
     setLoading(true);
@@ -109,14 +142,28 @@ export default function AttendancePage() {
   const isHoliday = !!selectedSession?.isHoliday;
   const students = board?.students ?? [];
   const markedCount = Object.keys(marks).length;
-
-  function pickSession(s: DaySession) {
-    setClassId(s.classId);
-  }
+  const presentCount = students.filter((s) => marks[s.enrollmentId] === "present").length;
 
   function setMark(enrollmentId: number, status: MarkStatus) {
     setMarks((prev) => ({ ...prev, [enrollmentId]: status }));
+    setActiveEnrollment(enrollmentId);
   }
+
+  /* Phím 1/2/3 chấm cho dòng đang focus (hoặc dòng vừa chấm gần nhất). */
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "1" && e.key !== "2" && e.key !== "3") return;
+      if (activeEnrollment == null) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      const seg = SEGMENTS[Number(e.key) - 1];
+      if (seg) setMark(activeEnrollment, seg.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeEnrollment]);
 
   async function save() {
     if (!selectedSession) return;
@@ -151,185 +198,193 @@ export default function AttendancePage() {
   }
 
   const allMarked = students.length > 0 && students.every((s) => marks[s.enrollmentId]);
+  const dirty = markedCount > 0;
+  const canSave = !!selectedSession && !isHoliday && allMarked && !saving;
+  const visibleSessions = sessions.filter((s) => !s.isCancelled);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Điểm danh học sinh</h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng
-            vẫn tính tiền buổi đó — điểm danh chỉ ghi nhận, không làm giảm học phí.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" className="btn-ghost" onClick={() => setDate(shiftDate(date, -1))}>
-            ← Hôm qua
-          </button>
-          <input
-            type="date"
-            className="input w-auto"
-            value={date}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
+      <PageHeader
+        title="Điểm danh học sinh"
+        info={
+          <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-muted)]">
+            {fmtDate(date)}
+          </span>
+        }
+      />
+      <p className="text-[13.5px] text-[var(--ink-muted)]">
+        Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng
+        vẫn tính tiền buổi đó — điểm danh chỉ ghi nhận, không làm giảm học phí.
+      </p>
+
+      <FilterBar>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <Select
+            value={selectedSession?.classId ?? 0}
+            options={[
+              { value: 0, label: "Buổi tiếp theo trong ngày" },
+              ...visibleSessions.map((s) => ({
+                value: s.classId,
+                label: `${s.className} · ${s.startTime}–${s.endTime}${s.isHoliday ? " · Nghỉ lễ" : s.done ? " · Đã điểm danh" : ""}`,
+              })),
+            ]}
+            onChange={(v) => setClassId(Number(v) === 0 ? null : Number(v))}
+            ariaLabel="Chọn buổi học"
+            className="w-72 max-w-full"
           />
-          <button type="button" className="btn-ghost" onClick={() => setDate(shiftDate(date, 1))}>
-            Hôm sau →
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Ngày trước"
+              onClick={() => setDate(shiftDate(date, -1))}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+            >
+              <Chevron direction="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDate(todayISO())}
+              title="Về hôm nay"
+              className="min-w-[8rem] rounded-md px-2 py-1.5 text-center text-[13.5px] font-medium tabular-nums text-[var(--ink-primary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+            >
+              {stepperLabel(date)}
+            </button>
+            <button
+              type="button"
+              aria-label="Ngày sau"
+              onClick={() => setDate(shiftDate(date, 1))}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+            >
+              <Chevron direction="right" />
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {selectedSession && students.length > 0 && (
+            <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-muted)]">
+              {markedCount > 0
+                ? `${presentCount}/${students.length} có mặt · đã chấm ${markedCount}/${students.length}`
+                : `${students.length} học sinh`}
+            </span>
+          )}
+          <button
+            type="button"
+            className={dirty ? "btn-primary" : "btn-ghost"}
+            disabled={!canSave}
+            onClick={save}
+          >
+            {saving ? "Đang lưu…" : "Lưu điểm danh"}
           </button>
-          <button type="button" className="btn-ghost" onClick={() => setDate(todayISO())}>
-            Hôm nay
-          </button>
         </div>
-      </div>
+      </FilterBar>
 
-      <p className="text-sm font-medium">{fmtDate(date)}</p>
+      {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+      {savedMsg && <p className="text-sm text-[var(--ink-secondary)]">{savedMsg}</p>}
 
-      {error && (
-        <div className="card border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
-          {error}
-        </div>
+      {selectedSession && (
+        <p className="text-[13px] text-[var(--ink-muted)]">
+          {selectedSession.className} ·{" "}
+          <span className="tabular-nums">
+            {selectedSession.startTime}–{selectedSession.endTime}
+          </span>
+          {isHoliday
+            ? " · Nghỉ lễ — không cần điểm danh."
+            : selectedSession.done
+              ? ` · Đã điểm danh ${selectedSession.markedCount ?? 0}/${selectedSession.total ?? 0}`
+              : ` · Cần điểm danh ${selectedSession.markedCount ?? 0}/${selectedSession.total ?? 0}`}
+        </p>
       )}
-      {savedMsg && (
-        <div className="card border-green-300 bg-green-50 p-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-300">
-          {savedMsg}
-        </div>
+      {sessions.some((s) => s.isCancelled) && (
+        <p className="text-xs text-[var(--ink-muted)]">Buổi đã hủy không hiện trong danh sách chọn buổi.</p>
       )}
 
-      {/* Thẻ buổi trong ngày */}
-      <div>
-        <h2 className="label">Buổi học trong ngày</h2>
-        {loading && <p className="text-sm text-stone-500">Đang tải…</p>}
-        {!loading && sessions.length === 0 && (
-          <p className="text-sm text-stone-500">Không có buổi học nào trong ngày này.</p>
-        )}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sessions
-            .filter((s) => !s.isCancelled)
-            .map((s) => {
-              const active = selectedSession?.classId === s.classId;
+      {loading && !board ? (
+        <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+      ) : !selectedSession ? (
+        <p className="text-sm text-[var(--ink-muted)]">Không có buổi học nào trong ngày này.</p>
+      ) : isHoliday ? (
+        <p className="rounded-lg border border-[var(--border-default)] p-3 text-sm text-[var(--ink-secondary)]">
+          Buổi này nghỉ lễ — không cho chấm điểm danh.
+        </p>
+      ) : students.length === 0 ? (
+        loading ? (
+          <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+        ) : (
+          <p className="text-sm text-[var(--ink-muted)]">
+            Không có học sinh đang học trong buổi này.
+          </p>
+        )
+      ) : (
+        <>
+          <ul className="divide-y divide-[var(--border-subtle)]">
+            {students.map((s) => {
+              const mark = marks[s.enrollmentId];
               return (
-                <button
-                  key={s.classId}
-                  type="button"
-                  onClick={() => pickSession(s)}
-                  className={`card p-4 text-left ${
-                    active ? "ring-2 ring-brand-600" : "hover:bg-brand-50 dark:hover:bg-brand-800/50"
-                  }`}
+                <li
+                  key={s.enrollmentId}
+                  tabIndex={0}
+                  onFocus={() => setActiveEnrollment(s.enrollmentId)}
+                  onClick={() => setActiveEnrollment(s.enrollmentId)}
+                  className="flex flex-wrap items-center justify-between gap-3 py-2.5 focus-visible:outline-none"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold">{s.className}</p>
-                      <p className="text-sm text-stone-500 dark:text-stone-400">
-                        {s.startTime} – {s.endTime}
-                      </p>
-                    </div>
-                    {s.isHoliday ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-                        Nghỉ lễ
-                      </span>
-                    ) : s.done ? (
-                      <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200">
-                        Đã điểm danh {s.markedCount ?? 0}/{s.total ?? 0}
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-800 dark:bg-brand-800 dark:text-brand-100">
-                        Cần điểm danh {s.markedCount ?? 0}/{s.total ?? 0}
-                      </span>
-                    )}
-                  </div>
-                  {s.isHoliday && (
-                    <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                      Buổi này nghỉ theo lịch ngày lễ — không cần điểm danh.
-                    </p>
-                  )}
-                </button>
+                  <span className="min-w-0 font-medium text-[var(--ink-primary)]">{s.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span
+                      role="group"
+                      aria-label={`Điểm danh ${s.name}`}
+                      className="inline-flex overflow-hidden rounded-lg border border-[var(--border-default)]"
+                    >
+                      {SEGMENTS.map((seg) => {
+                        const active = mark === seg.id;
+                        const danger = seg.id === "unexcused";
+                        return (
+                          <button
+                            key={seg.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setMark(s.enrollmentId, seg.id)}
+                            className={`px-3 py-1.5 text-[13px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                              active
+                                ? danger
+                                  ? "bg-[var(--danger)] font-medium text-white"
+                                  : "bg-[var(--accent)] font-medium text-white"
+                                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                            }`}
+                          >
+                            {seg.label}
+                            <span className="ml-1.5 text-[11px] opacity-60">{seg.key}</span>
+                          </button>
+                        );
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={mark === "online"}
+                      onClick={() => setMark(s.enrollmentId, "online")}
+                      className={`px-2 py-1.5 text-[13px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                        mark === "online"
+                          ? "font-medium text-[var(--ink-primary)] underline"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                      }`}
+                    >
+                      Online
+                    </button>
+                  </span>
+                </li>
               );
             })}
-        </div>
-        {sessions.some((s) => s.isCancelled) && (
-          <p className="mt-2 text-xs text-stone-500">
-            Buổi đã hủy không hiện thẻ điểm danh.
-          </p>
-        )}
-      </div>
-
-      {/* Bảng chấm */}
-      {selectedSession && (
-        <div className="card p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">
-              {selectedSession.className} — {selectedSession.startTime} – {selectedSession.endTime}
-            </h2>
-            <span className="text-sm text-stone-500">
-              Đã chấm {markedCount}/{students.length}
+          </ul>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {!allMarked && (
+              <span className="text-xs text-[var(--ink-muted)]">
+                Cần chấm đủ {students.length} học sinh mới lưu được.
+              </span>
+            )}
+            <span className="text-xs text-[var(--ink-muted)]">
+              Giáo viên / trợ giảng chỉ thấy các lớp của mình. Phím 1/2/3 chấm nhanh cho dòng đang chọn.
             </span>
           </div>
-
-          {isHoliday ? (
-            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-              Buổi này nghỉ lễ — không cho chấm điểm danh.
-            </p>
-          ) : students.length === 0 ? (
-            <p className="text-sm text-stone-500">
-              {loading
-                ? "Đang tải danh sách học sinh…"
-                : "Không có học sinh đang học trong buổi này."}
-            </p>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Học sinh</th>
-                      {(Object.keys(MARK_LABELS) as MarkStatus[]).map((st) => (
-                        <th key={st} className="th text-center">
-                          {MARK_LABELS[st]}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {students.map((s) => (
-                      <tr key={s.enrollmentId}>
-                        <td className="td font-medium">{s.name}</td>
-                        {(Object.keys(MARK_LABELS) as MarkStatus[]).map((st) => (
-                          <td key={st} className="td text-center">
-                            <input
-                              type="radio"
-                              name={`mark-${s.enrollmentId}`}
-                              checked={marks[s.enrollmentId] === st}
-                              onChange={() => setMark(s.enrollmentId, st)}
-                              className="h-4 w-4 accent-brand-700"
-                              aria-label={`${MARK_LABELS[st]} — ${s.name}`}
-                            />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  disabled={saving || !allMarked}
-                  onClick={save}
-                >
-                  {saving ? "Đang lưu…" : "Lưu điểm danh"}
-                </button>
-                {!allMarked && (
-                  <span className="text-xs text-stone-500">
-                    Cần chấm đủ {students.length} học sinh mới lưu được.
-                  </span>
-                )}
-                <span className="text-xs text-stone-500">
-                  Giáo viên / trợ giảng chỉ thấy các lớp của mình.
-                </span>
-              </div>
-            </>
-          )}
-        </div>
+        </>
       )}
     </div>
   );
