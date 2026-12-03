@@ -2,8 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- "Warm Editorial Enterprise" design tokens ---------- */
 :root {
-  --brand: #8f6f47;
+  /* 4-step surface ladder — Light (warm parchment) */
+  --bg-app: #f7f5f0;
+  --bg-canvas: #fbf9f5;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f6f2eb;
+  --bg-surface-active: #efe9df;
+  /* Hairlines */
+  --border-subtle: rgba(45, 34, 24, 0.08);
+  --border-default: rgba(45, 34, 24, 0.14);
+  --border-focus: #6e4f35;
+  /* Ink hierarchy */
+  --text-primary: #1f1812;
+  --text-secondary: #5c5146;
+  --text-tertiary: #8c8073;
+  /* Brand accent (roasted espresso) */
+  --accent: #63462d;
+  --accent-hover: #4f3621;
+  --accent-soft: rgba(99, 70, 45, 0.09);
+  --accent-text: #63462d;
+  /* Derived surfaces */
+  --bg-nav-active: #efe8dd;
+  --bg-chip: #f3efe8;
+  --chip-text: #4a3b2c;
+  --row-hover: #faf7f2;
+  --footer-bg: #fcfbf8;
+  /* Badges — "Tự mở" */
+  --badge-open-bg: #fef3e2;
+  --badge-open-text: #9a5b13;
+  --badge-open-border: rgba(154, 91, 19, 0.18);
+  --badge-open-dot: #d97706;
+  /* Badges — "Liên kết" */
+  --badge-linked-bg: #edf2f7;
+  --badge-linked-text: #334e68;
+  --badge-linked-border: rgba(51, 78, 104, 0.16);
+  --badge-linked-dot: #486581;
+  /* Danger */
+  --danger: #b91c1c;
+}
+
+/* Dark mode — warm deep browns, NOT generic dark gray */
+.dark {
+  --bg-app: #17110b;
+  --bg-canvas: #1c140d;
+  --bg-surface: #241a11;
+  --bg-surface-hover: #2d2115;
+  --bg-surface-active: #382a1a;
+  --border-subtle: rgba(240, 222, 190, 0.08);
+  --border-default: rgba(240, 222, 190, 0.16);
+  --border-focus: #a98a5f;
+  --text-primary: #f2ebdd;
+  --text-secondary: #c4b49e;
+  --text-tertiary: #8a7a66;
+  --accent: #63462d;
+  --accent-hover: #7a5a3a;
+  --accent-soft: rgba(201, 168, 124, 0.12);
+  --accent-text: #d9b98c;
+  --bg-nav-active: #33261a;
+  --bg-chip: #2e2114;
+  --chip-text: #d9c6a8;
+  --row-hover: #2a1e12;
+  --footer-bg: #1e150d;
+  --badge-open-bg: rgba(217, 119, 6, 0.16);
+  --badge-open-text: #f0b45c;
+  --badge-open-border: rgba(240, 180, 92, 0.25);
+  --badge-open-dot: #e8a33d;
+  --badge-linked-bg: rgba(72, 101, 129, 0.28);
+  --badge-linked-text: #a8c0d8;
+  --badge-linked-border: rgba(140, 170, 200, 0.25);
+  --badge-linked-dot: #7e9db8;
+  --danger: #f87171;
 }
 
 html,
@@ -15,20 +85,70 @@ body {
   font-feature-settings: "tnum";
 }
 
-/* Warm brown scrollbars */
+/* Thin, hover-revealed scrollbars (6px, transparent track) */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d8c6a6;
+  background: rgba(45, 34, 24, 0.16);
   border-radius: 8px;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: #5f4630;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 34, 24, 0.28);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(240, 222, 190, 0.18);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 222, 190, 0.3);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(45, 34, 24, 0.16) transparent;
+}
+
+/* Warm stone skeleton pulse (never harsh gray) */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    background-color: #f1ece3;
+  }
+  50% {
+    background-color: #e7dfd2;
+  }
+}
+.dark .skeleton {
+  animation-name: skeleton-pulse-dark;
+}
+@keyframes skeleton-pulse-dark {
+  0%,
+  100% {
+    background-color: #2d2115;
+  }
+  50% {
+    background-color: #382a1a;
+  }
+}
+.skeleton {
+  border-radius: 6px;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* Smooth accordion height (sidebar Cài đặt) */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion-grid > div {
+  overflow: hidden;
 }
 
 /* Simple card + button helpers used across pages */

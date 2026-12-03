@@ -6,7 +6,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Warm brown / beige palette (low saturation), dark = deep brown
+        // Warm brown / beige palette (low saturation), dark = deep brown.
+        // Kept for existing pages; the redesigned shell uses the
+        // "Warm Editorial Enterprise" CSS-variable tokens below.
         brand: {
           50: "#faf7f2",
           100: "#f3ede3",
@@ -20,9 +22,43 @@ const config: Config = {
           900: "#4a3626",
           950: "#2e2118",
         },
+        // 4-step surface ladder (CSS vars in globals.css, light + dark parity)
+        surface: {
+          app: "var(--bg-app)",
+          canvas: "var(--bg-canvas)",
+          DEFAULT: "var(--bg-surface)",
+          hover: "var(--bg-surface-hover)",
+          active: "var(--bg-surface-active)",
+        },
+        // Ink / text hierarchy
+        ink: {
+          DEFAULT: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          tertiary: "var(--text-tertiary)",
+        },
+        // Brand accent (espresso / bronze-brown)
+        accent: {
+          DEFAULT: "var(--accent)",
+          hover: "var(--accent-hover)",
+          soft: "var(--accent-soft)",
+          text: "var(--accent-text)",
+        },
+        // 1px translucent hairlines
+        line: {
+          subtle: "var(--border-subtle)",
+          DEFAULT: "var(--border-default)",
+        },
       },
       fontFamily: {
-        sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        sans: [
+          "var(--font-be-vietnam)",
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif",
+        ],
       },
     },
   },

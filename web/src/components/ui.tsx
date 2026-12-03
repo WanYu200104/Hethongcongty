@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /* ---------- API helper: mọi response theo contract { ok, data } / { ok:false, error } ---------- */
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -106,7 +106,7 @@ export function Modal({
 }) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
@@ -234,4 +234,242 @@ export function Pagination({
 export function formatMoney(n: number | null | undefined): string {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
   return new Intl.NumberFormat("vi-VN").format(n) + "đ";
+}
+
+/* ---------- Click-outside helper ---------- */
+function useClickOutside(
+  ref: React.RefObject<HTMLElement>,
+  onOutside: () => void,
+  active: boolean,
+) {
+  useEffect(() => {
+    if (!active) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onOutside();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [ref, onOutside, active]);
+}
+
+/* ---------- Select: custom popover select (không dùng <select> native) ---------- */
+export type SelectOption = { value: string | number; label: string };
+
+export function Select({
+  value,
+  options,
+  onChange,
+  placeholder = "— Chọn —",
+  buttonContent,
+  activeDot,
+  className,
+  ariaLabel,
+}: {
+  value: string | number;
+  options: SelectOption[];
+  onChange: (value: string | number) => void;
+  placeholder?: string;
+  /** Nội dung nút tùy chỉnh (vd: "Môn học ▾" cho bộ lọc); mặc định hiện label đã chọn. */
+  buttonContent?: ReactNode;
+  /** Chấm tròn báo bộ lọc đang bật. */
+  activeDot?: boolean;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(-1);
+  const ref = useRef<HTMLDivElement>(null);
+  useClickOutside(ref, () => setOpen(false), open);
+
+  const selected = options.find((o) => String(o.value) === String(value));
+  const selectedIndex = options.findIndex((o) => String(o.value) === String(value));
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setHighlight(selectedIndex >= 0 ? selectedIndex : 0);
+      } else {
+        setHighlight((h) => {
+          const next = e.key === "ArrowDown" ? h + 1 : h - 1;
+          return Math.max(0, Math.min(options.length - 1, next));
+        });
+      }
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (open && highlight >= 0 && options[highlight]) {
+        onChange(options[highlight].value);
+        setOpen(false);
+      } else {
+        setOpen(true);
+      }
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={ref} className={`relative ${className || ""}`}>
+      <button
+        type="button"
+        role="combobox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        aria-activedescendant={open && highlight >= 0 ? `select-opt-${highlight}` : undefined}
+        onClick={() => {
+          setOpen((v) => !v);
+          setHighlight(selectedIndex >= 0 ? selectedIndex : 0);
+        }}
+        onKeyDown={onKeyDown}
+        className="inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[13.5px] text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--border-focus)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+      >
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          {activeDot && (
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          )}
+          <span className="truncate">
+            {buttonContent ?? (selected ? selected.label : <span className="text-[var(--text-tertiary)]">{placeholder}</span>)}
+          </span>
+        </span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`h-4 w-4 shrink-0 text-[var(--text-tertiary)] transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-64 overflow-y-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[0_8px_24px_rgba(31,24,18,0.12)]"
+        >
+          {options.map((o, i) => {
+            const isSelected = String(o.value) === String(value);
+            return (
+              <button
+                key={String(o.value)}
+                id={`select-opt-${i}`}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(o.value);
+                  setOpen(false);
+                }}
+                onMouseEnter={() => setHighlight(i)}
+                className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13.5px] transition-colors duration-150 ease-out ${
+                  isSelected
+                    ? "bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]"
+                    : highlight === i
+                      ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)]"
+                }`}
+              >
+                <span className="truncate">{o.label}</span>
+                {isSelected && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Menu: dropdown menu dùng cho nút "…" (thao tác) ---------- */
+export type MenuItem = {
+  label: string;
+  onClick: () => void;
+  danger?: boolean;
+};
+
+export function Menu({
+  children,
+  items,
+  align = "right",
+  ariaLabel,
+  buttonClassName,
+  dropUp,
+}: {
+  /** Nội dung nút mở menu (thường là icon "…"). */
+  children: ReactNode;
+  items: MenuItem[];
+  align?: "left" | "right";
+  ariaLabel?: string;
+  buttonClassName?: string;
+  /** Mở menu hướng lên trên (dùng cho các dòng cuối bảng để không bị cắt). */
+  dropUp?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useClickOutside(ref, () => setOpen(false), open);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open ]);
+
+  return (
+    <div ref={ref} className="relative inline-block">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className={
+          buttonClassName ||
+          "flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+        }
+      >
+        {children}
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className={`absolute z-30 w-44 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[0_8px_24px_rgba(31,24,18,0.12)] ${
+            dropUp ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]"
+          } ${align === "right" ? "right-0" : "left-0"}`}
+        >
+          {items.map((it) => (
+            <button
+              key={it.label}
+              type="button"
+              role="menuitem"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen(false);
+                it.onClick();
+              }}
+              className={`flex w-full rounded-md px-2.5 py-2 text-left text-[13.5px] transition-colors duration-150 ease-out ${
+                it.danger
+                  ? "text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/40"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {it.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
