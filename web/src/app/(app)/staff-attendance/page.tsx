@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch, EmptyState, formatMoney, toast } from "@/components/ui";
+import { apiFetch, EmptyState, toast } from "@/components/ui";
 import {
+  formatVND,
   PageHeader,
   TableSkeleton,
   VietnameseMonthPicker,
@@ -150,13 +151,13 @@ export default function StaffAttendancePage() {
         actions={<VietnameseMonthPicker value={monthValue} onChange={setMonthValue} />}
       />
 
-      <p className="text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+      <p className="text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
         Một bảng chấm công duy nhất cho giáo viên và trợ giảng. Bấm vào một ô để
         đổi trạng thái theo vòng: chưa xác nhận → đi dạy → dạy online → dạy bù →
         nghỉ có phép → nghỉ không phép.
       </p>
 
-      <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-secondary)]">
+      <div className="flex flex-wrap gap-3 text-[13px] text-[var(--ink-secondary)]">
         {(Object.keys(STATUS_META) as MarkStatus[]).map((k) => (
           <span key={k || "empty"} className="flex items-center gap-1.5">
             <span className={`inline-flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold tabular-nums ${STATUS_META[k].cell}`}>
@@ -172,11 +173,11 @@ export default function StaffAttendancePage() {
       ) : rows.length === 0 ? (
         <EmptyState title="Chưa có dữ liệu chấm công tháng này" hint="Thử chọn tháng khác." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[900px] border-collapse text-[15px] leading-[1.45] text-[var(--ink-primary)]">
             <thead>
               <tr className="border-b border-[var(--border-subtle)]">
-                <th className="sticky left-0 z-10 min-w-44 bg-[var(--bg-canvas)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                <th className="sticky left-0 z-10 min-w-44 bg-[var(--bg-panel)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
                   Nhân sự
                 </th>
                 {days.map((d) => {
@@ -202,7 +203,7 @@ export default function StaffAttendancePage() {
                 const s = summary(row);
                 return (
                   <tr key={row.staffId} className="group border-b border-[var(--border-subtle)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)]">
-                    <td className="sticky left-0 z-10 bg-[var(--bg-canvas)] px-3 py-3 font-medium group-hover:bg-[var(--bg-subtle)]">
+                    <td className="sticky left-0 z-10 bg-[var(--bg-panel)] px-3 py-3 font-medium group-hover:bg-[var(--bg-panel-hover)]">
                       {row.name}
                     </td>
                     {days.map((d) => {
@@ -230,12 +231,12 @@ export default function StaffAttendancePage() {
                     })}
                     <td className="px-3 py-3 text-center font-medium tabular-nums">
                       {s.taught}
-                      <span className="block text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">
+                      <span className="block text-xs font-normal tabular-nums text-[var(--ink-muted)]">
                         P {s.counts.excused} · K {s.counts.unexcused}
                       </span>
                     </td>
                     <td className="px-3 py-3 text-right font-medium tabular-nums">
-                      {s.estimated != null ? formatMoney(s.estimated) : "—"}
+                      {s.estimated != null ? formatVND(s.estimated) : "—"}
                     </td>
                   </tr>
                 );
@@ -245,7 +246,7 @@ export default function StaffAttendancePage() {
         </div>
       )}
 
-      <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">
+      <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)]">
         “Đã dạy” = đi dạy + dạy online + dạy bù. Lương tạm tính = số buổi đã dạy ×
         lương/buổi trong hồ sơ nhân sự (chưa trừ nghỉ, chưa tính lương giáo viên
         phụ/trợ giảng theo từng lớp — đối soát chính thức xem ở mục Đối soát lớp

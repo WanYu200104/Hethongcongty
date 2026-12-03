@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch, EmptyState, formatMoney, Modal, Select, toast } from "@/components/ui";
+import { apiFetch, EmptyState, Modal, Select, toast } from "@/components/ui";
 import {
   DataTable,
   FilterBar,
+  formatVND,
   PageHeader,
   StatusDot,
   TableSkeleton,
@@ -169,6 +170,7 @@ export default function StaffListPage() {
           hint={q || roleFilter ? "Thử đổi từ khóa tìm kiếm." : "Bấm “Thêm nhân sự” để tạo hồ sơ đầu tiên."}
         />
       ) : (
+        <div className="card overflow-hidden">
         <DataTable>
           <THead>
             <TR>
@@ -183,21 +185,21 @@ export default function StaffListPage() {
               <TR key={s.id} onClick={() => router.push(`/staff/${s.id}`)}>
                 <TD>
                   <div className="font-medium">{s.name}</div>
-                  <div className="text-xs text-[var(--ink-muted)]">
+                  <div className="text-[13px] text-[var(--ink-muted)]">
                     {[s.email, s.phone].filter(Boolean).join(" · ") || "—"}
                   </div>
                 </TD>
                 <TD>
                   <div>{s.role || "—"}</div>
-                  <div className="text-xs text-[var(--ink-muted)]">
+                  <div className="text-[13px] text-[var(--ink-muted)]">
                     {(s.subjects || []).join(", ") || "—"}
                   </div>
                 </TD>
                 <TD align="right">
                   <div className="tabular-nums">
-                    {s.salaryPerSession != null ? `${formatMoney(s.salaryPerSession)}/buổi` : "—"}
+                    {s.salaryPerSession != null ? `${formatVND(s.salaryPerSession)}/buổi` : "—"}
                   </div>
-                  <div className="text-xs tabular-nums text-[var(--ink-muted)]">
+                  <div className="text-[13px] tabular-nums text-[var(--ink-muted)]">
                     {s.mgmtFeePercent != null ? `Phí quản lý ${s.mgmtFeePercent}%` : ""}
                   </div>
                 </TD>
@@ -211,9 +213,10 @@ export default function StaffListPage() {
             ))}
           </tbody>
         </DataTable>
+        </div>
       )}
       {!loading && filtered.length > 0 && (
-        <p className="text-xs tabular-nums text-[var(--ink-muted)]">
+        <p className="text-[13px] tabular-nums text-[var(--ink-muted)]">
           Tổng: {filtered.length} nhân sự
         </p>
       )}

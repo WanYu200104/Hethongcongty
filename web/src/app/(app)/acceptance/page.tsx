@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState, Modal, Select } from "@/components/ui";
 import {
   DataTable,
+  formatVND,
   LedgerMetricStrip,
   PageHeader,
   SlidingTabs,
@@ -19,8 +20,7 @@ import {
 export const dynamic = "force-dynamic";
 
 function fmtMoney(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "0đ";
-  return `${Math.round(n).toLocaleString("vi-VN")}đ`;
+  return formatVND(n);
 }
 
 interface AccSession {
@@ -335,19 +335,19 @@ export default function AcceptancePage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Nghiệm thu phòng"
         actions={<VietnameseMonthPicker value={monthValue} onChange={setMonthValue} />}
       />
 
       {error && (
-        <div className="border-l-2 border-[var(--danger)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--danger)]">
+        <div className="border-l-2 border-[var(--danger)] bg-[var(--bg-panel)] px-3 py-2 text-[15px] text-[var(--danger)]">
           {error}
         </div>
       )}
       {msg && (
-        <div className="border-l-2 border-[var(--dot-positive)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">
+        <div className="border-l-2 border-[var(--dot-positive)] bg-[var(--bg-panel)] px-3 py-2 text-[15px] text-[var(--ink-secondary)]">
           {msg}
         </div>
       )}
@@ -364,13 +364,13 @@ export default function AcceptancePage() {
             <EmptyState title="Không có buổi học nào trong tháng này." />
           )}
           {weeks.map((w) => (
-            <section key={w.label}>
-              <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">{w.label}</h2>
+            <section key={w.label} className="card p-6">
+              <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{w.label}</h2>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
+                <table className="w-full min-w-[720px] border-collapse text-[15px] leading-[1.45] text-[var(--ink-primary)]">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)]">
-                      <th className="sticky left-0 z-10 w-40 bg-[var(--bg-canvas)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                      <th className="sticky left-0 z-10 w-40 bg-[var(--bg-panel)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
                         Loại phòng + giá
                       </th>
                       {w.days.map((d) => (
@@ -383,7 +383,7 @@ export default function AcceptancePage() {
                   <tbody>
                     {roomRows.map((row) => (
                       <tr key={row.label} className="border-b border-[var(--border-subtle)]">
-                        <td className="sticky left-0 z-10 bg-[var(--bg-canvas)] px-3 py-3 align-top font-medium">{row.label}</td>
+                        <td className="sticky left-0 z-10 bg-[var(--bg-panel)] px-3 py-3 align-top font-medium">{row.label}</td>
                         {w.days.map((d) => {
                           const cellSessions = d.sessions.filter(
                             (s) => `${s.roomName} — ${fmtMoney(s.price)}` === row.label,
@@ -395,10 +395,10 @@ export default function AcceptancePage() {
                                   key={`${s.classSessionId}-${d.date}-${s.startTime}`}
                                   type="button"
                                   onClick={() => openSession(s, d.date)}
-                                  className={`mb-1 block w-full rounded-lg border p-2 text-left text-xs leading-[1.45] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                                  className={`mb-1 block w-full rounded-lg border p-2 text-left text-[13px] leading-[1.45] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
                                     s.isCancelled
                                       ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-muted)] opacity-70"
-                                      : "border-[var(--border-default)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                                      : "border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:bg-[var(--bg-panel-hover)]"
                                   }`}
                                 >
                                   <span className="block font-semibold">
@@ -427,7 +427,7 @@ export default function AcceptancePage() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+              <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
                 Buổi hủy hiển thị mờ kèm “Đã hủy”, không tính vào tổng. Buổi online
                 không tính tiền phòng. Buổi “Tính vào tiền văn phòng” được trừ vào
                 tiền thuê văn phòng cố định 12.800.000đ/tháng.
@@ -436,9 +436,9 @@ export default function AcceptancePage() {
           ))}
 
           {/* Sao chép tuần / chu kỳ */}
-          <div className="grid gap-6 border-t border-[var(--border-subtle)] pt-5 md:grid-cols-2">
+          <div className="card grid gap-8 p-6 md:grid-cols-2">
             <section>
-              <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Sao chép tuần</h2>
+              <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sao chép tuần</h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label" htmlFor="from-week">Từ tuần bắt đầu ngày</label>
@@ -454,7 +454,7 @@ export default function AcceptancePage() {
               </button>
             </section>
             <section>
-              <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Sao chép sang chu kỳ sau</h2>
+              <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sao chép sang chu kỳ sau</h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label" id="from-cycle-label">Từ tháng</label>
@@ -496,9 +496,9 @@ export default function AcceptancePage() {
       )}
 
       {tab === "b3" && (
-        <section>
-          <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">B3 — Tổng phòng theo tuần</h2>
-          <p className="mb-3 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+        <section className="card p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B3 — Tổng phòng theo tuần</h2>
+          <p className="mb-3 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             Bao gồm dòng “Tuần tháng trước chưa nghiệm thu” (26 tháng trước → cuối
             tháng trước) nếu có.
           </p>
@@ -507,7 +507,7 @@ export default function AcceptancePage() {
           )}
           {(data?.b3?.weeks ?? []).map((w) => (
             <div key={w.label} className="mb-4">
-              <h3 className="mb-1 text-[13.5px] font-medium text-[var(--ink-primary)]">{w.label}</h3>
+              <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">{w.label}</h3>
               <RoomRowsTable rows={w.byRoom ?? []} />
             </div>
           ))}
@@ -515,8 +515,8 @@ export default function AcceptancePage() {
       )}
 
       {tab === "b4" && (
-        <section>
-          <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">B4 — Tiền phòng tháng dương lịch (VAT 10%)</h2>
+        <section className="card p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B4 — Tiền phòng tháng dương lịch (VAT 10%)</h2>
           <div className="mb-4">
             <LedgerMetricStrip
               items={[
@@ -528,7 +528,7 @@ export default function AcceptancePage() {
             />
           </div>
           <RoomRowsTable rows={data?.b4?.byRoom ?? []} />
-          <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+          <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
             B4 tính theo tháng dương lịch (ngày 1 → cuối tháng), VAT 10%. Buổi học
             online loại khỏi B4.
           </p>
@@ -536,14 +536,14 @@ export default function AcceptancePage() {
       )}
 
       {tab === "b5" && (
-        <section>
-          <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">B5 — Hóa đơn nghiệm thu phòng (chu kỳ 26 → 25, VAT 8%)</h2>
+        <section className="card p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B5 — Hóa đơn nghiệm thu phòng (chu kỳ 26 → 25, VAT 8%)</h2>
           <div className="space-y-4">
             <B5Section title="Tháng trước còn lại (26 tháng trước → 25 tháng này — phần tháng trước)" sec={data?.b5?.prev} />
             <B5Section title="Phát sinh trong tháng" sec={data?.b5?.current} />
             <div>
-              <h3 className="mb-1 text-[13.5px] font-medium text-[var(--ink-primary)]">Tiền văn phòng cố định</h3>
-              <p className="text-[13.5px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
+              <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">Tiền văn phòng cố định</h3>
+              <p className="text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
                 Đã dùng {data?.b5?.office?.used ?? 0} buổi · Chưa dùng {data?.b5?.office?.unused ?? 0} buổi ·{" "}
                 <span className="font-semibold text-[var(--ink-primary)]">{fmtMoney(data?.b5?.office?.amount)}</span>{" "}
                 (cố định 12.800.000đ/tháng dương lịch, không mang sang tháng sau)
@@ -559,7 +559,7 @@ export default function AcceptancePage() {
               />
             </div>
           </div>
-          <p className="mt-3 text-xs leading-[1.45] text-[var(--ink-muted)]">
+          <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
             Buổi văn phòng trong phần “Tháng trước còn lại” tính 0đ tiền phòng vì đã
             tính trong tiền thuê văn phòng cố định của tháng trước.
           </p>
@@ -567,11 +567,11 @@ export default function AcceptancePage() {
       )}
 
       {tab === "orphans" && (
-        <section>
-          <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Ngoại lệ mồ côi (orphan overrides)</h2>
-          <p className="mb-3 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
-            Ngoại lệ gắn vào buổi (slot) đã không còn — thường do sửa lớp làm đổi id
-            slot. Cần xóa hoặc tạo lại ngoại lệ cho buổi tương ứng.
+        <section className="card p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Ngoại lệ mồ côi</h2>
+          <p className="mb-3 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
+            Ngoại lệ gắn vào buổi học đã không còn — thường do sửa lớp làm đổi mã
+            buổi. Cần xóa hoặc tạo lại ngoại lệ cho buổi tương ứng.
           </p>
           {orphans.length === 0 ? (
             <EmptyState title="Không có ngoại lệ mồ côi." />
@@ -610,14 +610,14 @@ export default function AcceptancePage() {
       <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? selected.className : "Buổi học"}>
         {selected && (
           <div>
-            <p className="mb-4 text-[13.5px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
+            <p className="mb-4 text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
               {selectedDate} · {selected.startTime}–{selected.endTime} · Phòng hiện tại: {selected.roomName}
               {selected.teacherName ? ` · GV: ${selected.teacherName}` : ""}
               {selected.isCancelled ? " · Đã hủy" : ""}
             </p>
 
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Đổi phòng buổi này</h3>
-            <p className="mb-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+            <h3 className="mb-2 text-lg font-semibold text-[var(--ink-primary)]">Đổi phòng buổi này</h3>
+            <p className="mb-2 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
               Phạm vi: chỉ đổi phòng của buổi này, trừ khi tích chọn “áp dụng các tuần
               sau”. Muốn đổi luôn phòng mặc định của lớp thì tích thêm ô bên dưới.
             </p>
@@ -634,7 +634,7 @@ export default function AcceptancePage() {
             </label>
             <label className="mt-2 flex items-center gap-2 text-sm text-[var(--ink-secondary)]">
               <input type="checkbox" checked={alsoDefault} onChange={(e) => setAlsoDefault(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
-              Đồng thời đổi phòng mặc định của lớp (giữ nguyên id slot)
+              Đồng thời đổi phòng mặc định của lớp (giữ nguyên mã buổi học)
             </label>
             <button type="button" className="btn-primary mt-3" disabled={busy || roomId === ""} onClick={doRoomChange}>
               {busy ? "Đang lưu…" : "Đổi phòng"}
@@ -642,7 +642,7 @@ export default function AcceptancePage() {
 
             <hr className="my-5 border-[var(--border-subtle)]" />
 
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Tạo ngoại lệ buổi</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[var(--ink-primary)]">Tạo ngoại lệ buổi</h3>
             <label className="label" htmlFor="modal-kind">Loại ngoại lệ</label>
             <Select
               value={kind}
@@ -652,8 +652,8 @@ export default function AcceptancePage() {
             />
             <label className="label mt-3" htmlFor="modal-note">Ghi chú</label>
             <input id="modal-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Lý do hủy / dạy thay / bù…" />
-            <p className="mt-2 text-xs leading-[1.45] tabular-nums text-[var(--ink-muted)]">
-              Ngoại lệ luôn gắn với buổi này (classSessionId {selected.classSessionId}) —
+            <p className="mt-2 text-[13px] leading-[1.45] tabular-nums text-[var(--ink-muted)]">
+              Ngoại lệ luôn gắn với buổi này (mã buổi học {selected.classSessionId}) —
               không tạo ngoại lệ mồ côi. Hủy buổi sau khi đã chấm điểm danh sẽ được
               cảnh báo (dấu đã chấm vẫn nằm trong bảng).
             </p>
@@ -668,7 +668,7 @@ export default function AcceptancePage() {
 }
 
 function RoomRowsTable({ rows }: { rows: RoomRow[] }) {
-  if (rows.length === 0) return <p className="text-sm text-[var(--ink-muted)]">Chưa có dữ liệu.</p>;
+  if (rows.length === 0) return <p className="text-[15px] text-[var(--ink-muted)]">Chưa có dữ liệu.</p>;
   return (
     <DataTable>
       <THead>
@@ -700,8 +700,8 @@ function B5Section({
 }) {
   return (
     <div>
-      <h3 className="mb-1 text-[13.5px] font-medium text-[var(--ink-primary)]">{title}</h3>
-      <p className="mb-2 text-[13.5px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
+      <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">{title}</h3>
+      <p className="mb-2 text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
         {sec?.count ?? 0} buổi · Trước VAT {fmtMoney(sec?.beforeVat)} · Sau VAT {fmtMoney(sec?.afterVat)}
       </p>
       <RoomRowsTable rows={sec?.rows ?? []} />
@@ -719,8 +719,8 @@ function GenericTable({
   nameKeys: string[];
 }) {
   return (
-    <section>
-      <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">{title}</h2>
+    <section className="card p-6">
+      <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{title}</h2>
       {rows.length === 0 ? (
         <EmptyState title="Chưa có dữ liệu." />
       ) : (
@@ -751,7 +751,7 @@ function GenericTable({
           </tbody>
         </DataTable>
       )}
-      <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+      <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
         B1/B2 tính theo tháng dương lịch. Buổi online vẫn tính ở B1 nhưng loại khỏi B4.
       </p>
     </section>

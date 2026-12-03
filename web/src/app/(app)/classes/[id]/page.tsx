@@ -304,6 +304,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
           ) : students.length === 0 ? (
             <EmptyState title="Không có học sinh nào." />
           ) : (
+            <div className="card overflow-hidden">
             <DataTable>
               <THead>
                 <TR>
@@ -352,6 +353,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
                 ))}
               </tbody>
             </DataTable>
+            </div>
           )}
         </div>
       )}
@@ -365,6 +367,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
           {(data.sessions || []).length === 0 ? (
             <EmptyState title="Tháng này không có buổi nào." />
           ) : (
+            <div className="card overflow-hidden">
             <DataTable>
               <THead>
                 <TR>
@@ -393,21 +396,24 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
                 ))}
               </tbody>
             </DataTable>
+            </div>
           )}
         </div>
       )}
 
       {tab === "tuition" && (
         <div className="space-y-4">
-          <LedgerMetricStrip
-            items={[
-              { label: `Học phí gộp tháng ${month}`, value: fmt(data.tuitionGross) },
-              { label: "Đã đóng (phân bổ)", value: fmt(totals.allocated) },
-              { label: "Còn nợ", value: fmt(totals.debt) },
-              { label: "Tiền phòng tháng", value: fmt(data.roomCost) },
-            ]}
-          />
-          <form onSubmit={saveMonthPrice} className="flex flex-wrap items-end gap-3 border-t border-[var(--border-subtle)] pt-4">
+          <div className="card p-5">
+            <LedgerMetricStrip
+              items={[
+                { label: `Học phí gộp tháng ${month}`, value: fmt(data.tuitionGross) },
+                { label: "Đã đóng (phân bổ)", value: fmt(totals.allocated) },
+                { label: "Còn nợ", value: fmt(totals.debt) },
+                { label: "Tiền phòng tháng", value: fmt(data.roomCost) },
+              ]}
+            />
+          </div>
+          <form onSubmit={saveMonthPrice} className="card flex flex-wrap items-end gap-3 p-5">
             <div>
               <label className="label">Đặt giá tháng này ({month}) — đ/buổi</label>
               <input className="input w-48" type="number" min={0} step={5000} value={monthPriceInput} onChange={(e) => setMonthPriceInput(e.target.value)} placeholder={String(data.defaultTuitionPerSession)} />
@@ -420,13 +426,13 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
           </form>
           <p className="text-sm text-[var(--ink-muted)]">
             Xem thống kê đầy đủ tại{" "}
-            <Link className="text-[var(--ink-primary)] underline" href="/tuition">Thống kê học phí</Link>.
+            <Link className="font-medium text-[var(--accent)] hover:text-[var(--accent-hover)]" href="/tuition">Thống kê học phí</Link>.
           </p>
         </div>
       )}
 
       {tab === "settings" && (
-        <form onSubmit={saveSettings} className="space-y-4">
+        <form onSubmit={saveSettings} className="card space-y-4 p-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div><label className="label">Tên lớp *</label><input className="input" value={fName} onChange={(e) => setFName(e.target.value)} /></div>
             <div>
@@ -483,11 +489,11 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
                   className="w-44"
                 />
                 {fSlots.length > 1 && (
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setFSlots(fSlots.filter((_, j) => j !== i))}>Xóa buổi</button>
+                  <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setFSlots(fSlots.filter((_, j) => j !== i))}>Xóa buổi</button>
                 )}
               </div>
             ))}
-            <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setFSlots([...fSlots, { weekday: 1, startTime: "17:30", endTime: "20:00", roomId: rooms[0]?.id ?? 0 }])}>+ Thêm buổi</button>
+            <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setFSlots([...fSlots, { weekday: 1, startTime: "17:30", endTime: "20:00", roomId: rooms[0]?.id ?? 0 }])}>+ Thêm buổi</button>
           </div>
 
           <div>
@@ -517,11 +523,11 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
                 />
                 <input className="input w-40" type="number" min={0} step={25000} value={t.salaryPerSession} onChange={(e) => setFTeachers(fTeachers.map((x, j) => j === i ? { ...x, salaryPerSession: Number(e.target.value) } : x))} />
                 {fTeachers.length > 1 && (
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setFTeachers(fTeachers.filter((_, j) => j !== i))}>Xóa</button>
+                  <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setFTeachers(fTeachers.filter((_, j) => j !== i))}>Xóa</button>
                 )}
               </div>
             ))}
-            <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setFTeachers([...fTeachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
+            <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setFTeachers([...fTeachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

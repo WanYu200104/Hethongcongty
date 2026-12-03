@@ -59,7 +59,7 @@ type ClassDetailMini = {
   students: DetailStudent[]; sessionsHeld: number; sessionsCancelled: number;
 };
 
-type SortKey = "name" | "grade" | "studentCount";
+type SortKey = "name" | "studentCount";
 type SortState = { key: SortKey; dir: 1 | -1 } | null;
 
 function csvCell(v: string | number): string {
@@ -207,7 +207,6 @@ export default function ClassesPage() {
     const arr = [...filtered];
     const dir = sort.dir;
     if (sort.key === "name") arr.sort((a, b) => a.name.localeCompare(b.name, "vi") * dir);
-    else if (sort.key === "grade") arr.sort((a, b) => (Number(a.grade) - Number(b.grade)) * dir);
     else arr.sort((a, b) => (a.studentCount - b.studentCount) * dir);
     return arr;
   }, [filtered, sort]);
@@ -341,7 +340,7 @@ export default function ClassesPage() {
       {showForm && (
         <form
           onSubmit={createClass}
-          className="space-y-4 border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4"
+          className="card space-y-4 p-5"
         >
           <p className="text-[15px] font-semibold text-[var(--ink-primary)]">Tạo lớp mới</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -410,11 +409,11 @@ export default function ClassesPage() {
                   className="w-44"
                 />
                 {slots.length > 1 && (
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setSlots(slots.filter((_, j) => j !== i))}>Xóa</button>
+                  <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setSlots(slots.filter((_, j) => j !== i))}>Xóa</button>
                 )}
               </div>
             ))}
-            <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setSlots([...slots, { weekday: 1, startTime: "17:30", endTime: "20:00", roomId: 0 }])}>+ Thêm buổi</button>
+            <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setSlots([...slots, { weekday: 1, startTime: "17:30", endTime: "20:00", roomId: 0 }])}>+ Thêm buổi</button>
           </div>
 
           <div>
@@ -444,11 +443,11 @@ export default function ClassesPage() {
                 />
                 <input className="input w-40" type="number" min={0} step={25000} value={t.salaryPerSession} onChange={(e) => setTeachers(teachers.map((x, j) => j === i ? { ...x, salaryPerSession: Number(e.target.value) } : x))} placeholder="Lương/buổi" />
                 {teachers.length > 1 && (
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setTeachers(teachers.filter((_, j) => j !== i))}>Xóa</button>
+                  <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setTeachers(teachers.filter((_, j) => j !== i))}>Xóa</button>
                 )}
               </div>
             ))}
-            <button type="button" className="btn-ghost px-3 py-1 text-xs" onClick={() => setTeachers([...teachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
+            <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setTeachers([...teachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
           </div>
 
           {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
@@ -468,15 +467,20 @@ export default function ClassesPage() {
 
       <FilterBar>
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <div className="relative w-[260px] max-w-full">
+          <div className="relative w-[320px] max-w-full">
             <input
               ref={searchRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm tên lớp, môn, giáo viên…  ( / )"
+              placeholder="Tìm tên lớp, môn, giáo viên..."
               aria-label="Tìm tên lớp, môn, giáo viên"
-              className="input pl-3 pr-8"
+              className="input pl-3 pr-10"
             />
+            {!q && (
+              <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-[var(--border-default)] bg-[var(--bg-panel)] px-1.5 py-0.5 text-[11px] leading-none text-[var(--ink-muted)]">
+                /
+              </kbd>
+            )}
             {q && (
               <button
                 type="button"
@@ -556,28 +560,19 @@ export default function ClassesPage() {
         />
       ) : (
         <>
+          <div className="card overflow-hidden">
           <DataTable>
             <THead>
               <TR>
                 <TH>
-                  <span className="inline-flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("name")}
-                      className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
-                    >
-                      Lớp học
-                      <SortChevron active={sort?.key === "name"} dir={sort?.key === "name" ? sort.dir : 1} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("grade")}
-                      className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
-                    >
-                      Khối
-                      <SortChevron active={sort?.key === "grade"} dir={sort?.key === "grade" ? sort.dir : 1} />
-                    </button>
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleSort("name")}
+                    className="inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+                  >
+                    Lớp học
+                    <SortChevron active={sort?.key === "name"} dir={sort?.key === "name" ? sort.dir : 1} />
+                  </button>
                 </TH>
                 <TH>Giảng dạy</TH>
                 <TH>Lịch &amp; phòng</TH>
@@ -585,7 +580,7 @@ export default function ClassesPage() {
                   Sĩ số
                 </TH>
                 <TH>Loại hình</TH>
-                <TH align="right">Hành động</TH>
+                <TH align="right">{""}</TH>
               </TR>
             </THead>
             <tbody>
@@ -599,7 +594,7 @@ export default function ClassesPage() {
                   <TR key={c.id} onClick={() => openDrawer(c)}>
                     <TD>
                       <div className="font-medium text-[var(--ink-primary)]">{c.name}</div>
-                      <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">
+                      <div className="mt-0.5 text-[13px] text-[var(--ink-muted)]">
                         {c.subject} · Khối {c.grade}
                       </div>
                     </TD>
@@ -610,7 +605,7 @@ export default function ClassesPage() {
                           : "—"}
                       </div>
                       {tas.length > 0 && (
-                        <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">
+                        <div className="mt-0.5 text-[13px] text-[var(--ink-muted)]">
                           TG: {tas.map((t) => t.staffName).join(", ")}
                         </div>
                       )}
@@ -618,10 +613,10 @@ export default function ClassesPage() {
                     <TD>
                       <div className="tabular-nums text-[var(--ink-primary)]">{schedule || "—"}</div>
                       {roomNames.length > 0 && (
-                        <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)]">{roomNames.join(", ")}</div>
+                        <div className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{roomNames.join(", ")}</div>
                       )}
                     </TD>
-                    <TD align="right">
+                    <TD align="right" className="pr-10">
                       <span className="font-medium tabular-nums text-[var(--ink-primary)]">{c.studentCount}</span>
                     </TD>
                     <TD>
@@ -657,6 +652,7 @@ export default function ClassesPage() {
               })}
             </tbody>
           </DataTable>
+          </div>
           <div className="flex items-center justify-between gap-3 pt-3 text-[12.5px] text-[var(--ink-muted)]">
             <p className="tabular-nums">
               Hiển thị {start}–{end} trong tổng số {sorted.length} lớp

@@ -122,7 +122,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-lg px-2 py-1 text-lg leading-none text-stone-500 hover:bg-brand-100 dark:hover:bg-brand-800"
+            className="rounded-lg px-2 py-1 text-lg leading-none text-[var(--ink-muted)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--ink-primary)]"
           >
             ×
           </button>
@@ -153,14 +153,14 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onCancel} title={title}>
-      <p className="text-sm text-stone-600 dark:text-stone-300">{message}</p>
+      <p className="text-sm text-[var(--ink-secondary)]">{message}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>
           Hủy
         </button>
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+          className="inline-flex items-center justify-center rounded-lg bg-[var(--semantic-danger)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
           onClick={onConfirm}
           disabled={busy}
         >
@@ -198,14 +198,14 @@ export function Pagination({
       </button>
       {pages.map((p, i) => (
         <span key={p} className="flex items-center gap-1">
-          {i > 0 && pages[i - 1] !== p - 1 && <span className="px-1 text-stone-400">…</span>}
+          {i > 0 && pages[i - 1] !== p - 1 && <span className="px-1 text-[var(--ink-muted)]">…</span>}
           <button
             type="button"
             onClick={() => onChange(p)}
             className={`rounded-lg px-3 py-1 text-sm ${
               p === page
-                ? "bg-brand-700 font-medium text-white"
-                : "border border-brand-300 hover:bg-brand-100 dark:border-brand-700 dark:hover:bg-brand-800"
+                ? "bg-[var(--accent)] font-medium text-[var(--accent-text)]"
+                : "border border-[var(--border-default)] hover:bg-[var(--bg-panel-hover)]"
             }`}
           >
             {p}
@@ -316,7 +316,7 @@ export function Select({
           setHighlight(selectedIndex >= 0 ? selectedIndex : 0);
         }}
         onKeyDown={onKeyDown}
-        className="inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[13.5px] text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--border-focus)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+        className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[14px] text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--border-focus)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
       >
         <span className="flex min-w-0 items-center gap-2 truncate">
           {activeDot && (

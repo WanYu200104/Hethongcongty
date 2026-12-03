@@ -210,7 +210,7 @@ export default function AccountsPage() {
         }
       />
 
-      <p className="text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+      <p className="text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
         Mỗi tài khoản gắn với một nhân sự (hoặc không gắn — tài khoản quản trị) và
         chỉ thấy các mục đã được tick quyền. Tài khoản gắn nhân sự không tự đổi
         được mật khẩu: chỉ quản trị viên đặt lại mật khẩu cho họ tại đây.
@@ -223,6 +223,7 @@ export default function AccountsPage() {
       ) : accounts.length === 0 ? (
         <EmptyState title="Chưa có tài khoản nào." />
       ) : (
+        <div className="card overflow-hidden">
         <DataTable>
           <THead>
             <TR>
@@ -293,6 +294,7 @@ export default function AccountsPage() {
             ))}
           </tbody>
         </DataTable>
+        </div>
       )}
 
       {/* Đổi mật khẩu của chính mình — chỉ admin (không gắn nhân sự) */}
@@ -375,7 +377,7 @@ export default function AccountsPage() {
                 {PERMISSIONS.map((p) => (
                   <label
                     key={p.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] px-3 py-2 text-[15px] text-[var(--ink-primary)]"
                   >
                     <input
                       type="checkbox"
@@ -401,7 +403,7 @@ export default function AccountsPage() {
       <Modal open={resetTarget !== null} onClose={() => { setResetTarget(null); setResetPassword(""); }} title="Đặt lại mật khẩu">
         {resetTarget && (
           <form onSubmit={resetPw} className="space-y-3">
-            <p className="text-sm text-[var(--ink-secondary)]">
+            <p className="text-[15px] text-[var(--ink-secondary)]">
               Đặt lại mật khẩu cho tài khoản <strong>{resetTarget.username}</strong>.
               Mật khẩu mới tối thiểu 8 ký tự.
             </p>

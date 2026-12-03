@@ -44,10 +44,10 @@ export default function LoginPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--accent)] text-[22px] font-semibold text-white">
             Đ
           </div>
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+          <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--ink-primary)]">
             Đắc Thành
           </h1>
-          <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+          <p className="mt-1 text-[15px] text-[var(--ink-secondary)]">
             Hệ thống đào tạo
           </p>
         </div>
@@ -81,11 +81,11 @@ export default function LoginPage() {
             />
           </div>
           {error && (
-            <p role="alert" className="text-[13.5px] text-[var(--danger)]">
+            <p role="alert" className="text-[15px] text-[var(--danger)]">
               {error}
             </p>
           )}
-          <button type="submit" className="btn-primary w-full py-2.5" disabled={busy}>
+          <button type="submit" className="btn-primary w-full" disabled={busy}>
             {busy ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
         </form>

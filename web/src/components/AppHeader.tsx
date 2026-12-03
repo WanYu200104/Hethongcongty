@@ -33,7 +33,7 @@ export default function AppHeader() {
   const crumb = crumbsFor(pathname);
 
   return (
-    <header className="sticky top-0 z-40 flex h-[52px] items-center gap-3 border-b border-[var(--border-subtle)] bg-white/85 px-4 backdrop-blur-md dark:bg-[#191715]/85 md:px-6">
+    <header className="sticky top-0 z-40 flex h-[60px] items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-4 backdrop-blur-md md:px-6">
       {/* Nút mở drawer sidebar — chỉ hiện trên mobile */}
       <button
         type="button"

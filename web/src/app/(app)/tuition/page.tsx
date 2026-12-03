@@ -6,7 +6,7 @@ import {
   DataTable,
   FilterBar,
   InfoTip,
-  LedgerMetricStrip,
+  KpiGrid,
   PageHeader,
   SlideOverDrawer,
   StatusDot,
@@ -16,6 +16,7 @@ import {
   TH,
   TD,
   VietnameseMonthPicker,
+  formatVND,
   type MonthValue,
 } from "@/components/primitives";
 
@@ -326,7 +327,7 @@ export default function TuitionPage() {
       {msg && <p className="text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {bulkOpen && (
-        <form onSubmit={submitBulk} className="space-y-3 border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4">
+        <form onSubmit={submitBulk} className="card space-y-3 p-5">
           <h3 className="font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
           <p className="text-xs text-[var(--ink-muted)]">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô. Ngày đóng mặc định hôm nay ({todayStr()}).</p>
           <textarea className="input min-h-[120px] font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
@@ -407,12 +408,12 @@ export default function TuitionPage() {
         <EmptyState title={err || "Không có dữ liệu."} />
       ) : (
         <>
-          <LedgerMetricStrip
+          <KpiGrid
             items={[
-              { label: "Phải thu tháng", value: fmt(filteredTotals.due), sub: `${filteredTotals.count} học sinh/lớp` },
-              { label: "Đã thu", value: fmt(filteredTotals.paid), sub: `${stats.totalCount} khoản đóng` },
-              { label: "Còn nợ", value: fmt(filteredTotals.debt) },
-              { label: "Tỷ lệ hoàn thành", value: completionRate },
+              { label: "Phải thu", value: formatVND(filteredTotals.due), sub: `${filteredTotals.count} học sinh/lớp` },
+              { label: "Đã thu", value: formatVND(filteredTotals.paid), sub: `${stats.totalCount} khoản đóng` },
+              { label: "Còn nợ", value: formatVND(filteredTotals.debt), tone: filteredTotals.debt > 0 ? "danger" : "default" },
+              { label: "Tỷ lệ thu", value: completionRate, tone: completionRate === "100%" ? "positive" : "default" },
             ]}
           />
 
@@ -430,6 +431,7 @@ export default function TuitionPage() {
           {filteredRows.length === 0 ? (
             <EmptyState title="Không có dòng nào khớp bộ lọc." />
           ) : (
+            <div className="card overflow-hidden">
             <DataTable>
               <THead>
                 <TR>
@@ -488,6 +490,7 @@ export default function TuitionPage() {
                 })}
               </tbody>
             </DataTable>
+            </div>
           )}
 
           <section className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
@@ -497,6 +500,7 @@ export default function TuitionPage() {
             {payments.length === 0 ? (
               <EmptyState title="Chưa có khoản đóng nào trong tháng." />
             ) : (
+              <div className="card overflow-hidden">
               <DataTable>
                 <THead>
                   <TR>
@@ -558,6 +562,7 @@ export default function TuitionPage() {
                   ))}
                 </tbody>
               </DataTable>
+              </div>
             )}
             <p className="text-xs text-[var(--ink-muted)]">Sửa/xóa khoản đóng sẽ tự tải lại thống kê phía trên. Lớp của khoản đóng lấy theo ghi danh; đổi lớp của khoản đóng thực hiện ở hồ sơ học sinh.</p>
           </section>

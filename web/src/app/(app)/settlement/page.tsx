@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   DataTable,
   FilterBar,
+  formatVND,
   InfoTip,
   LedgerMetricStrip,
   PageHeader,
@@ -21,8 +22,7 @@ import { EmptyState, Select } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 function fmtMoney(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "0đ";
-  return `${Math.round(n).toLocaleString("vi-VN")}đ`;
+  return formatVND(n);
 }
 
 interface StaffItem {
@@ -166,7 +166,7 @@ export default function SettlementPage() {
       </FilterBar>
 
       {error && (
-        <p role="alert" className="text-[13.5px] text-[var(--danger)]">
+        <p role="alert" className="text-[15px] text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -187,11 +187,11 @@ export default function SettlementPage() {
       {!loading && data && (
         <>
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+            <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
               {data.staffName || selectedStaff?.name} — Tháng {data.month}
             </h2>
             {isSelfOpened && (
-              <p className="mt-1 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+              <p className="mt-1 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
                 Lớp tự mở: trung tâm thu toàn bộ học phí và trả lương giáo viên.
                 Bảng dưới hiển thị lương giáo viên mà trung tâm trả (không phải đối
                 soát thu tiền giáo viên).
@@ -206,7 +206,8 @@ export default function SettlementPage() {
             />
           ) : (
             <>
-              <DataTable>
+              <div className="card overflow-hidden">
+                <DataTable>
                 <THead>
                   <TR>
                     <TH>Lớp</TH>
@@ -223,14 +224,14 @@ export default function SettlementPage() {
                     <TR key={r.classId}>
                       <TD>
                         <span className="font-medium">{r.className}</span>
-                        <span className="block text-xs text-[var(--ink-muted)]">{r.type}</span>
+                        <span className="block text-[13px] text-[var(--ink-muted)]">{r.type}</span>
                       </TD>
                       <TD align="right">{r.sessions}</TD>
                       <TD align="right">{fmtMoney(r.tuitionGross)}</TD>
                       <TD align="right">
                         {fmtMoney(r.mgmtFee)}
                         {typeof selectedStaff?.mgmtFeePercent === "number" && (
-                          <span className="block text-xs text-[var(--ink-muted)]">
+                          <span className="block text-[13px] text-[var(--ink-muted)]">
                             Phí {selectedStaff.mgmtFeePercent}%
                           </span>
                         )}
@@ -238,7 +239,7 @@ export default function SettlementPage() {
                       <TD align="right">{fmtMoney(r.roomCost)}</TD>
                       <TD align="right">
                         {fmtMoney(r.teacherSalary)}
-                        <span className="block text-xs text-[var(--ink-muted)]">
+                        <span className="block text-[13px] text-[var(--ink-muted)]">
                           Trợ giảng {fmtMoney(r.taSalary)}
                         </span>
                       </TD>
@@ -252,7 +253,7 @@ export default function SettlementPage() {
                         >
                           {fmtMoney(r.amountDue)}
                         </span>
-                        <span className="mt-0.5 flex items-center justify-end gap-1.5 text-xs text-[var(--ink-secondary)]">
+                        <span className="mt-0.5 flex items-center justify-end gap-1.5 text-[13px] text-[var(--ink-secondary)]">
                           {r.amountDue > 0 ? (
                             <>
                               <StatusDot tone="warning" /> Cần đóng
@@ -283,22 +284,25 @@ export default function SettlementPage() {
                   </TR>
                 </tbody>
               </DataTable>
-              <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+              </div>
+              <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
                 Lương tính cho mọi vai trò dạy: giáo viên chính, giáo viên phụ và
                 lớp tự mở. Phí quản lý 10% hoặc 12,5% theo giáo viên.
               </p>
             </>
           )}
 
+          <div className="card p-6">
           <LedgerMetricStrip
             items={[
-              { label: "Số dư tháng trước", value: fmtMoney(data.previousBalance), sub: "= số dư cuối (finalDue) của tháng trước." },
+              { label: "Số dư tháng trước", value: fmtMoney(data.previousBalance), sub: "= số dư cuối của tháng trước." },
               { label: "Cần đóng / hoàn lại tháng này", value: fmtMoney(totals.amountDue), sub: "Số âm nghĩa là trung tâm hoàn lại cho giáo viên." },
               { label: "Số dư cuối chuyển tháng sau", value: fmtMoney(data.finalDue), sub: "= số dư tháng trước + cần đóng tháng này." },
             ]}
           />
+          </div>
 
-          <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">
+          <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)]">
             Ghi chú: không tạm ứng cho giáo viên; số dư (dương hoặc âm) chuyển sang
             tháng sau. Tiền phòng trong đối soát đã gồm VAT 10%.
           </p>

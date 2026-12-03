@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, ConfirmDialog, EmptyState, formatMoney, toast } from "@/components/ui";
-import { PageHeader, StatusDot, TableSkeleton } from "@/components/primitives";
+import { apiFetch, ConfirmDialog, EmptyState, toast } from "@/components/ui";
+import { formatVND, PageHeader, StatusDot, TableSkeleton } from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,7 @@ function statusTone(status?: string | null): "positive" | "warning" | "danger" |
 
 function Row({ label, value, tabular }: { label: string; value: string; tabular?: boolean }) {
   return (
-    <div className="grid grid-cols-[160px_1fr] gap-2 border-b border-[var(--border-subtle)] py-2 text-[13.5px] leading-[1.45] last:border-0">
+    <div className="grid grid-cols-[160px_1fr] gap-2 border-b border-[var(--border-subtle)] py-2.5 text-[15px] leading-[1.45] last:border-0">
       <span className="text-[var(--ink-muted)]">{label}</span>
       <span className={`font-medium text-[var(--ink-primary)] ${tabular ? "tabular-nums" : ""}`}>{value}</span>
     </div>
@@ -44,8 +44,8 @@ function Row({ label, value, tabular }: { label: string; value: string; tabular?
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t border-[var(--border-subtle)] pt-4">
-      <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">{title}</h2>
+    <section>
+      <h2 className="mb-3 text-lg font-semibold text-[var(--ink-primary)]">{title}</h2>
       {children}
     </section>
   );
@@ -84,7 +84,7 @@ export default function StaffDetailPage() {
     return (
       <div className="space-y-4">
         <PageHeader title="Hồ sơ nhân sự" />
-        <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+        <div className="card p-6"><TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} /></div>
       </div>
     );
   }
@@ -95,7 +95,7 @@ export default function StaffDetailPage() {
         <EmptyState
           title="Không tìm thấy nhân sự này."
           action={
-            <Link href="/staff" className="text-[13.5px] font-medium text-[var(--ink-secondary)] underline">
+            <Link href="/staff" className="text-[15px] font-medium text-[var(--ink-secondary)] underline">
               Quay lại danh sách nhân sự
             </Link>
           }
@@ -147,14 +147,14 @@ export default function StaffDetailPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/staff" className="inline-block text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
+      <Link href="/staff" className="inline-block text-[15px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
         ← Danh sách nhân sự
       </Link>
 
       <PageHeader
         title={staff.name}
         info={
-          <span className="inline-flex items-center gap-2 text-[13.5px] text-[var(--ink-secondary)]">
+          <span className="inline-flex items-center gap-2 text-[15px] text-[var(--ink-secondary)]">
             <StatusDot tone={statusTone(staff.status)} />
             {staff.status || "—"}
           </span>
@@ -174,7 +174,7 @@ export default function StaffDetailPage() {
       />
 
       {!editing ? (
-        <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
+        <div className="card grid gap-x-10 gap-y-6 p-6 lg:grid-cols-2">
           <Section title="Thông tin cá nhân">
             <Row label="Vai trò" value={staff.role || "—"} />
             <Row label="Môn dạy" value={(staff.subjects || []).join(", ") || "—"} />
@@ -192,14 +192,14 @@ export default function StaffDetailPage() {
               <Row label="Tên chủ tài khoản" value={staff.bankHolder || "—"} />
             </Section>
             <Section title="Lương và phí quản lý">
-              <Row label="Lương / buổi" value={staff.salaryPerSession != null ? formatMoney(staff.salaryPerSession) : "—"} tabular />
+              <Row label="Lương / buổi" value={staff.salaryPerSession != null ? formatVND(staff.salaryPerSession) : "—"} tabular />
               <Row label="Phí quản lý (lớp liên kết)" value={staff.mgmtFeePercent != null ? `${staff.mgmtFeePercent}%` : "—"} tabular />
             </Section>
           </div>
         </div>
       ) : (
-        <form onSubmit={save} className="border-t border-[var(--border-subtle)] pt-4">
-          <h2 className="mb-4 text-[15px] font-semibold text-[var(--ink-primary)]">Sửa hồ sơ</h2>
+        <form onSubmit={save} className="card p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sửa hồ sơ</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label" htmlFor="e-name">Họ tên *</label>
@@ -248,7 +248,7 @@ export default function StaffDetailPage() {
               <input id="e-fee" type="number" min={0} max={100} step="0.5" className="input" value={form.mgmtFeePercent ?? ""} onChange={(e) => set("mgmtFeePercent", e.target.value ? Number(e.target.value) : null)} />
             </div>
           </div>
-          <h3 className="mb-3 mt-6 text-sm font-semibold text-[var(--ink-primary)]">Thông tin chuyển khoản</h3>
+          <h3 className="mb-3 mt-6 text-[15px] font-semibold text-[var(--ink-primary)]">Thông tin chuyển khoản</h3>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label className="label" htmlFor="e-bank-acc">Số tài khoản</label>

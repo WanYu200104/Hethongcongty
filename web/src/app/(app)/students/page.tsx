@@ -139,7 +139,7 @@ export default function StudentsPage() {
       />
 
       {showForm && (
-        <form onSubmit={createStudent} className="space-y-4 border-y border-[var(--border-subtle)] py-4">
+        <form onSubmit={createStudent} className="card space-y-4 p-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div><label className="label">Họ tên *</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
             <div><label className="label">Mã HS (để trống để tự sinh HS-0001…)</label><input className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="HS-0001" /></div>
@@ -167,7 +167,14 @@ export default function StudentsPage() {
       )}
 
       <FilterBar>
-        <input ref={searchRef} className="input max-w-xs" placeholder="Tìm theo tên / mã HS…  ( / )" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="relative w-[320px] max-w-full">
+          <input ref={searchRef} className="input pr-10" placeholder="Tìm theo tên / mã HS..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm theo tên hoặc mã học sinh" />
+          {!q && (
+            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-[var(--border-default)] bg-[var(--bg-panel)] px-1.5 py-0.5 text-[11px] leading-none text-[var(--ink-muted)]">
+              /
+            </kbd>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           <div className="w-[220px]">
             <Select
@@ -195,6 +202,7 @@ export default function StudentsPage() {
       ) : students.length === 0 ? (
         <EmptyState title="Không có học sinh nào." hint={q || classId || status ? "Thử đổi từ khóa tìm kiếm." : undefined} />
       ) : (
+        <div className="card overflow-hidden">
         <DataTable>
           <THead>
             <TR>
@@ -212,12 +220,12 @@ export default function StudentsPage() {
                 <TD className="tabular-nums">{s.code}</TD>
                 <TD>
                   <Link className="font-medium text-[var(--ink-primary)] hover:underline" href={`/students/${s.id}`}>{s.name}</Link>
-                  {s.phone && <div className="text-xs tabular-nums text-[var(--ink-muted)]">{s.phone}</div>}
+                  {s.phone && <div className="text-[13px] tabular-nums text-[var(--ink-muted)]">{s.phone}</div>}
                 </TD>
                 <TD>{s.school || "—"}</TD>
                 <TD>
                   <div>{s.parentName || "—"}</div>
-                  {s.parentPhone && <div className="text-xs tabular-nums text-[var(--ink-muted)]">{s.parentPhone}</div>}
+                  {s.parentPhone && <div className="text-[13px] tabular-nums text-[var(--ink-muted)]">{s.parentPhone}</div>}
                 </TD>
                 <TD>{(s.enrollments || []).map((e) => e.className).join(", ") || "—"}</TD>
                 <TD>
@@ -230,6 +238,7 @@ export default function StudentsPage() {
             ))}
           </tbody>
         </DataTable>
+        </div>
       )}
       <p className="text-xs tabular-nums text-[var(--ink-muted)]">Tổng: {students.length} học sinh. Bấm vào tên để mở hồ sơ (học phí, đóng tiền, hoàn phí, chuyển học phí, điểm danh).</p>
     </div>

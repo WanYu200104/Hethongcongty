@@ -478,10 +478,10 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
       {msg && <p className="border-l-2 border-[var(--dot-positive)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {/* Thông tin cá nhân */}
-      <section className="border-t border-[var(--border-subtle)] pt-4">
+      <section className="card p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Thông tin cá nhân</h2>
-          <button className="btn-ghost px-3 py-1 text-sm" onClick={() => setEditing((v) => !v)}>{editing ? "Đóng" : "Sửa"}</button>
+          <h2 className="text-[18px] font-semibold text-[var(--ink-primary)]">Thông tin cá nhân</h2>
+          <button className="btn-ghost px-3 text-sm" onClick={() => setEditing((v) => !v)}>{editing ? "Đóng" : "Sửa"}</button>
         </div>
         {editing ? (
           <form onSubmit={savePersonal} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -517,14 +517,14 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
         )}
 
         {/* Ghi danh theo lớp */}
-        <h3 className="mt-5 text-[15px] font-semibold text-[var(--ink-primary)]">Ghi danh theo lớp</h3>
+        <h3 className="mt-5 text-[18px] font-semibold text-[var(--ink-primary)]">Ghi danh theo lớp</h3>
         <div className="mt-2 space-y-2">
           {(data.enrollments || []).map((e) => {
             const locked = lockedEnrollments.has(e.id);
             const edit = statusEdits[e.id] ?? { status: e.status, endDate: e.endDate || "" };
             return (
               <div key={e.id} className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] py-3 text-[13.5px] leading-[1.45]">
-                <Link className="font-medium text-[var(--ink-primary)] underline" href={`/classes/${e.classId}`}>{e.className}</Link>
+                <Link className="font-medium text-[var(--ink-primary)] hover:text-[var(--accent)]" href={`/classes/${e.classId}`}>{e.className}</Link>
                 <span className="tabular-nums text-[var(--ink-secondary)]">Ngày bắt đầu: {e.startDate || "—"}</span>
                 <span className="tabular-nums text-[var(--ink-secondary)]">Ngày nghỉ/bảo lưu: {e.endDate || "—"}</span>
                 {locked && <span className="text-xs text-[var(--ink-muted)]">Đã chuyển học phí — khóa chuyển tiếp / bảo lưu / hoàn phí</span>}
@@ -547,16 +547,16 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                     onChange={(ev) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, endDate: ev.target.value } })}
                     title="Ngày nghỉ / ngày bảo lưu — cập nhật cùng lúc với trạng thái"
                   />
-                  <button className="btn-ghost px-2 py-1 text-xs" disabled={locked || !statusEdits[e.id]} onClick={() => saveEnrollmentStatus(e)}>Lưu trạng thái</button>
+                  <button className="btn-ghost px-3 text-sm" disabled={locked || !statusEdits[e.id]} onClick={() => saveEnrollmentStatus(e)}>Lưu trạng thái</button>
                 </div>
               </div>
             );
           })}
           {(data.enrollments || []).length === 0 && <p className="text-sm text-[var(--ink-muted)]">Chưa ghi danh lớp nào.</p>}
-          <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setEnrollOpen((v) => !v)}>Ghi danh lớp mới</button>
+          <button className="btn-ghost px-3 text-sm" onClick={() => setEnrollOpen((v) => !v)}>Ghi danh lớp mới</button>
         </div>
         {enrollOpen && (
-          <form onSubmit={submitEnroll} className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-[var(--bg-subtle)] p-3">
+          <form onSubmit={submitEnroll} className="card mt-3 flex flex-wrap items-end gap-3 p-4">
             <div><label className="label">Lớp</label>
               <div className="w-52">
                 <Select
@@ -595,14 +595,16 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
       {tab === "tuition" && (
         <div className="space-y-4">
-          <LedgerMetricStrip
-            items={[
-              { label: "Tổng cần đóng", value: fmt(totals.due) },
-              { label: "Đã đóng", value: fmt(totals.paid) },
-              { label: "Còn nợ", value: fmt(totals.debt) },
-              { label: "Đóng dư (chuyển tháng sau)", value: fmt(totals.surplus) },
-            ]}
-          />
+          <div className="card p-5">
+            <LedgerMetricStrip
+              items={[
+                { label: "Tổng cần đóng", value: fmt(totals.due) },
+                { label: "Đã đóng", value: fmt(totals.paid) },
+                { label: "Còn nợ", value: fmt(totals.debt) },
+                { label: "Đóng dư (chuyển tháng sau)", value: fmt(totals.surplus) },
+              ]}
+            />
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
@@ -616,8 +618,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Thu tiền */}
           {payOpen && (
-            <form onSubmit={submitPayment} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">{editPayId ? "Sửa khoản đóng" : "Thu tiền"}</h3>
+            <form onSubmit={submitPayment} className="card space-y-3 p-5">
+              <h3 className="text-[18px] font-semibold text-[var(--ink-primary)]">{editPayId ? "Sửa khoản đóng" : "Thu tiền"}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
                   <Select
@@ -646,8 +648,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Giảm giá */}
           {discOpen && (
-            <form onSubmit={submitDiscount} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Giảm giá</h3>
+            <form onSubmit={submitDiscount} className="card space-y-3 p-5">
+              <h3 className="text-[18px] font-semibold text-[var(--ink-primary)]">Giảm giá</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
                   <Select
@@ -676,7 +678,7 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                   <div className="flex items-center gap-2">
                     <VietnameseMonthPicker value={discEnd ? monthStrToValue(discEnd) : curMonthValue()} onChange={(v) => setDiscEnd(valueToMonthStr(v))} />
                     {discEnd && (
-                      <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setDiscEnd("")}>Không giới hạn</button>
+                      <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setDiscEnd("")}>Không giới hạn</button>
                     )}
                   </div>
                 </div>
@@ -687,8 +689,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Hoàn phí */}
           {refundOpen && (
-            <form onSubmit={submitRefund} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
+            <form onSubmit={submitRefund} className="card space-y-3 p-5">
+              <h3 className="text-[18px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label">Ghi danh (lớp)</label>
                   <Select
@@ -726,8 +728,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Chuyển học phí */}
           {transferOpen && (
-            <form onSubmit={submitTransfer} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">{editTransferId ? "Sửa khoản chuyển" : "Chuyển học phí"}</h3>
+            <form onSubmit={submitTransfer} className="card space-y-3 p-5">
+              <h3 className="text-[18px] font-semibold text-[var(--ink-primary)]">{editTransferId ? "Sửa khoản chuyển" : "Chuyển học phí"}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div><label className="label">Ghi danh nguồn</label>
                   <Select
@@ -798,8 +800,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Thêm học phí hàng loạt */}
           {bulkOpen && (
-            <form onSubmit={submitBulk} className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
+            <form onSubmit={submitBulk} className="card space-y-3 p-5">
+              <h3 className="text-[18px] font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
               <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô.</p>
               <textarea className="input h-auto min-h-[120px] py-2 font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
               <button className="btn-primary">Thêm hàng loạt</button>
@@ -808,8 +810,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           )}
 
           {/* Sổ học phí theo ghi danh */}
-          <section className="border-t border-[var(--border-subtle)] pt-4">
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Sổ học phí theo lớp</h3>
+          <section className="card p-5">
+            <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Sổ học phí theo lớp</h3>
             {(data.enrollments || []).map((e) => {
               const l = enrLedger(e);
               return (
@@ -852,8 +854,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           </section>
 
           {/* Lịch sử đóng tiền */}
-          <section className="border-t border-[var(--border-subtle)] pt-4">
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lịch sử đóng tiền</h3>
+          <section className="card p-5">
+            <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Lịch sử đóng tiền</h3>
             <DataTable>
               <THead>
                 <TR>
@@ -890,8 +892,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
           {/* Giảm giá */}
           {discounts.length > 0 && (
-            <section className="border-t border-[var(--border-subtle)] pt-4">
-              <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Giảm giá đang áp dụng</h3>
+            <section className="card p-5">
+              <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Giảm giá đang áp dụng</h3>
               <ul className="space-y-1 text-[13.5px] leading-[1.45]">
                 {discounts.map((d) => {
                   const enr = (data.enrollments || []).find((e) => e.id === d.enrollmentId);
@@ -907,8 +909,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           )}
 
           {/* Hoàn phí */}
-          <section className="border-t border-[var(--border-subtle)] pt-4">
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
+          <section className="card p-5">
+            <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Hoàn phí</h3>
             {(data.refunds || []).length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">Chưa có khoản hoàn phí nào.</p>
             ) : (
@@ -921,8 +923,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           </section>
 
           {/* Chuyển học phí */}
-          <section className="border-t border-[var(--border-subtle)] pt-4">
-            <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Chuyển học phí</h3>
+          <section className="card p-5">
+            <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Chuyển học phí</h3>
             {(data.transfers || []).length === 0 ? (
               <p className="text-sm text-[var(--ink-muted)]">Chưa có khoản chuyển nào.</p>
             ) : (
@@ -945,8 +947,8 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
       )}
 
       {tab === "attendance" && (
-        <section className="border-t border-[var(--border-subtle)] pt-4">
-          <h3 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Buổi học &amp; điểm danh</h3>
+        <section className="card p-5">
+          <h3 className="mb-2 text-[18px] font-semibold text-[var(--ink-primary)]">Buổi học &amp; điểm danh</h3>
           <p className="mb-3 text-xs leading-[1.45] text-[var(--ink-muted)]">Chỉ liệt kê buổi từ ngày bắt đầu học của học sinh. Vắng có phép/không phép vẫn tính tiền buổi đó; chỉ buổi trung tâm hủy/lễ mới không tính tiền.</p>
           {(data.attendance || []).length === 0 ? (
             <p className="text-sm text-[var(--ink-muted)]">Chưa có buổi học nào được ghi nhận.</p>

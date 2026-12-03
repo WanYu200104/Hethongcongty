@@ -185,7 +185,6 @@ export default function Sidebar({
   const isAdmin =
     username === "admin" || permissions.includes("accounts");
   const role = isAdmin ? "Quản trị viên" : "Nhân viên";
-  const shortRole = isAdmin ? "Quản trị" : "Nhân viên";
 
   /* Drawer mobile luôn hiển thị đầy đủ chữ dù sidebar đang thu gọn. */
   const showText = !collapsed || drawerOpen;
@@ -202,10 +201,10 @@ export default function Sidebar({
   };
 
   const linkClass = (active: boolean) =>
-    `flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] leading-5 transition-colors duration-150 ease-out ${focusRing} ${
+    `flex h-10 items-center gap-2.5 rounded-lg border px-3 text-[14.5px] leading-5 transition-colors duration-150 ease-out ${focusRing} ${
       active
-        ? "bg-[var(--bg-nav-active)] font-medium text-[var(--ink-primary)]"
-        : "font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+        ? "border-[var(--border-subtle)] bg-[var(--bg-panel)] font-semibold text-[var(--ink-primary)]"
+        : "border-transparent font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
     }`;
 
   const visibleGroups = NAV.map((g) => {
@@ -227,16 +226,16 @@ export default function Sidebar({
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex h-screen shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] transition-[width,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] md:sticky md:top-0 md:z-auto ${
           drawerOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        } ${collapsed ? "w-[228px] md:w-[68px]" : "w-[228px]"}`}
+        } ${collapsed ? "w-[252px] md:w-[68px]" : "w-[252px]"}`}
       >
-        {/* Header sidebar 52px: monogram Đ + tên hệ thống + nút thu gọn */}
-        <div className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-[var(--border-subtle)] px-3">
+        {/* Header sidebar 64px: monogram Đ + tên hệ thống + nút thu gọn */}
+        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-subtle)] px-3">
           {showText ? (
             <>
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[13px] font-bold text-white">
+              <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[15px] font-bold text-white">
                 Đ
               </div>
-              <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[var(--ink-primary)]">
+              <p className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[var(--ink-primary)]">
                 Đắc Thành
               </p>
               <button
@@ -255,7 +254,7 @@ export default function Sidebar({
               onClick={() => setCollapsed(false)}
               aria-label="Mở rộng sidebar"
               title="Mở rộng sidebar"
-              className={`mx-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[13px] font-bold text-white transition-colors duration-150 ease-out hover:bg-[var(--accent-hover)] ${focusRing}`}
+              className={`mx-auto flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-[15px] font-bold text-white transition-colors duration-150 ease-out hover:bg-[var(--accent-hover)] ${focusRing}`}
             >
               Đ
             </button>
@@ -269,7 +268,7 @@ export default function Sidebar({
                 <div className="mx-1 mb-4 border-t border-[var(--border-subtle)]" aria-hidden="true" />
               )}
               {showText && (
-                <p className="px-2.5 pb-1.5 text-[11px] font-medium leading-4 text-[var(--ink-muted)]">
+                <p className="px-2.5 pb-1.5 text-[12px] font-medium leading-4 text-[var(--ink-muted)]">
                   {g.title}
                 </p>
               )}
@@ -306,10 +305,10 @@ export default function Sidebar({
                     }}
                     title={g.accordion.title}
                     aria-expanded={settingsOpen}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] leading-5 transition-colors duration-150 ease-out ${focusRing} ${
+                    className={`flex h-10 w-full items-center gap-2.5 rounded-lg border px-3 text-[14.5px] leading-5 transition-colors duration-150 ease-out ${focusRing} ${
                       g.accItems.some((it) => isActive(it.href))
-                        ? "bg-[var(--bg-nav-active)] font-medium text-[var(--ink-primary)]"
-                        : "font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                        ? "border-[var(--border-subtle)] bg-[var(--bg-panel)] font-semibold text-[var(--ink-primary)]"
+                        : "border-transparent font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
                     } ${showText ? "justify-between" : "justify-center px-0"}`}
                   >
                     {showText ? (
@@ -417,7 +416,7 @@ export default function Sidebar({
                 <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--ink-secondary)]">
                   <span className="font-medium text-[var(--ink-primary)]">{username}</span>
                   {" · "}
-                  {shortRole}
+                  {role}
                 </span>
                 <Icon
                   d={ICONS.chevronUp}

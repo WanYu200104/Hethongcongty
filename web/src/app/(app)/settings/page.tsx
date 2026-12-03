@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { apiFetch, ConfirmDialog, EmptyState, formatMoney, Menu, Modal, Spinner, toast } from "@/components/ui";
+import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, Spinner, toast } from "@/components/ui";
 import {
   DataTable,
+  formatVND,
   PageHeader,
   THead,
   TH,
@@ -257,14 +258,14 @@ export default function SettingsPage() {
                   value={settings[f.key] ?? ""}
                   onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
                 />
-                {f.hint && <p className="mt-1 text-xs text-[var(--ink-muted)]">{f.hint}</p>}
+                {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
               </div>
             ))}
           </div>
         </SettingSection>
       ))}
 
-      <p className="py-4 text-xs leading-[1.45] text-[var(--ink-muted)]">
+      <p className="py-6 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
         Lương giáo viên theo buổi được đặt riêng trong hồ sơ từng nhân sự (mục Nhân
         sự bộ phận). Học phí/buổi của từng lớp được đặt trong trang lớp học; đổi
         học phí mặc định ở đây không làm đổi các lớp đã tạo.
@@ -293,6 +294,7 @@ export default function SettingsPage() {
         {holidays.length === 0 ? (
           <EmptyState title="Chưa có ngày nghỉ nào." />
         ) : (
+          <div className="card overflow-hidden">
           <DataTable>
             <THead>
               <TR>
@@ -322,6 +324,7 @@ export default function SettingsPage() {
               ))}
             </tbody>
           </DataTable>
+          </div>
         )}
       </SettingSection>
 
@@ -339,6 +342,7 @@ export default function SettingsPage() {
         {rooms.length === 0 ? (
           <EmptyState title="Chưa có phòng nào." />
         ) : (
+          <div className="card overflow-hidden">
           <DataTable>
             <THead>
               <TR>
@@ -353,7 +357,7 @@ export default function SettingsPage() {
                 <TR key={r.id}>
                   <TD className="font-medium">{r.name}</TD>
                   <TD>{r.gridLabel}</TD>
-                  <TD align="right">{formatMoney(r.defaultPrice)}</TD>
+                  <TD align="right">{formatVND(r.defaultPrice)}</TD>
                   <TD align="right">
                     <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                       <Menu
@@ -371,6 +375,7 @@ export default function SettingsPage() {
               ))}
             </tbody>
           </DataTable>
+          </div>
         )}
       </SettingSection>
 

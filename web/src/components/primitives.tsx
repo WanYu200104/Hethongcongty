@@ -95,7 +95,7 @@ export function VietnameseMonthPicker({
           type="button"
           aria-label="Tháng trước"
           onClick={() => onChange(shiftMonth(value, -1))}
-          className={`flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] ${TRANSITION_FAST} ${FOCUS_RING}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] ${TRANSITION_FAST} ${FOCUS_RING}`}
         >
           <Chevron direction="left" />
         </button>
@@ -107,7 +107,7 @@ export function VietnameseMonthPicker({
             setViewYear(value.year);
             setOpen((v) => !v);
           }}
-          className={`min-w-[8.5rem] rounded-md px-2 py-1.5 text-center text-[13.5px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] ${TRANSITION_FAST} ${FOCUS_RING}`}
+          className={`min-w-[8.5rem] rounded-md px-2 py-2 text-center text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] ${TRANSITION_FAST} ${FOCUS_RING}`}
         >
           Tháng {value.month}, {value.year}
         </button>
@@ -115,7 +115,7 @@ export function VietnameseMonthPicker({
           type="button"
           aria-label="Tháng sau"
           onClick={() => onChange(shiftMonth(value, 1))}
-          className={`flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] ${TRANSITION_FAST} ${FOCUS_RING}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] ${TRANSITION_FAST} ${FOCUS_RING}`}
         >
           <Chevron direction="right" />
         </button>
@@ -200,6 +200,53 @@ export function LedgerMetricStrip({ items }: { items: LedgerMetricItem[] }) {
   );
 }
 
+/* ---------- 3b. VND formatting + Executive KPI grid ---------- */
+
+/** Format a VND amount with a thin space before ₫, e.g. "142.842.500 ₫". */
+export function formatVND(n: number | null | undefined): string {
+  if (n == null || Number.isNaN(n)) return "0\u2009₫";
+  return `${Math.round(n).toLocaleString("vi-VN")}\u2009₫`;
+}
+
+export type KpiPanelItem = {
+  label: string;
+  value: string;
+  sub?: ReactNode;
+  tone?: "default" | "positive" | "danger";
+};
+
+/** Mercury/Ramp-style executive KPI grid: 4 spacious elevated panels. */
+export function KpiGrid({ items }: { items: KpiPanelItem[] }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {items.map((it) => (
+        <div
+          key={it.label}
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+        >
+          <div className="text-[13.5px] text-[var(--ink-muted)]">{it.label}</div>
+          <div className="mt-2 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
+            {it.value}
+          </div>
+          {it.sub && (
+            <div
+              className={`mt-2 text-[13px] leading-snug ${
+                it.tone === "positive"
+                  ? "text-[var(--semantic-positive)]"
+                  : it.tone === "danger"
+                    ? "text-[var(--semantic-danger)]"
+                    : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {it.sub}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- 4. StatusDot ---------- */
 export type StatusTone = "positive" | "warning" | "danger" | "neutral";
 
@@ -224,7 +271,7 @@ export function DataTable({
 }) {
   return (
     <div className={`overflow-x-auto ${className || ""}`}>
-      <table className="w-full border-collapse text-[13.5px] leading-[1.45] text-[var(--ink-primary)]">
+      <table className="w-full border-collapse text-[15px] leading-[1.4] text-[var(--ink-primary)]">
         {children}
       </table>
     </div>
@@ -302,7 +349,7 @@ export function TH({
     <th
       scope="col"
       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
-      className={`whitespace-nowrap px-3 py-2.5 text-xs font-medium tabular-nums text-[var(--ink-muted)] first:pl-0 last:pr-0 ${alignClass}`}
+      className={`whitespace-nowrap px-6 py-3 text-[12.5px] font-medium tabular-nums text-[var(--ink-muted)] first:pl-6 last:pr-6 ${alignClass}`}
     >
       {sortable ? (
         <button
@@ -330,7 +377,7 @@ export function TD({
 }) {
   return (
     <td
-      className={`px-3 py-3 align-top first:pl-0 last:pr-0 ${
+      className={`px-6 py-4 align-top first:pl-6 last:pr-6 ${
         align === "right" ? "text-right tabular-nums" : ""
       } ${className || ""}`}
     >
@@ -413,7 +460,7 @@ export function SlideOverDrawer({
         }`}
       />
       <aside
-        className={`absolute right-0 top-0 flex h-full w-[440px] max-w-[92vw] flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-transform duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`absolute right-0 top-0 flex h-full w-[460px] max-w-[92vw] flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-transform duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           visible ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -490,7 +537,7 @@ export function SlidingTabs({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.id)}
-            className={`whitespace-nowrap px-1 py-2 text-[13.5px] ${TRANSITION_FAST} ${FOCUS_RING} rounded-t ${
+            className={`whitespace-nowrap px-1 py-2 text-[14px] ${TRANSITION_FAST} ${FOCUS_RING} rounded-t ${
               active
                 ? "font-medium text-[var(--ink-primary)]"
                 : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -525,7 +572,7 @@ export function PageHeader({
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <div className="flex min-w-0 items-center gap-3">
-        <h1 className="truncate text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+        <h1 className="truncate text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--ink-primary)]">
           {title}
         </h1>
         {info}

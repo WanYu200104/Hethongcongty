@@ -24,8 +24,19 @@ const config: Config = {
         // New token contract (CSS vars in globals.css, light + dark parity)
         sidebar: "var(--bg-sidebar)",
         canvas: "var(--bg-canvas)",
+        // 3-tier surface elevation: canvas -> panel -> interactive
+        panel: "var(--bg-panel)",
+        panelHover: "var(--bg-panel-hover)",
+        input: "var(--bg-input)",
         subtle: "var(--bg-subtle)",
         navactive: "var(--bg-nav-active)",
+        // Semantic colors (per-mode values via CSS vars)
+        semantic: {
+          positive: "var(--semantic-positive)",
+          warning: "var(--semantic-warning)",
+          danger: "var(--semantic-danger)",
+          info: "var(--semantic-info)",
+        },
         // 4-step surface ladder (legacy alias, kept for existing pages)
         surface: {
           app: "var(--bg-app)",

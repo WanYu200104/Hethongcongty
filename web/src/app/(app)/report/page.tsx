@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   DataTable,
-  LedgerMetricStrip,
+  KpiGrid,
   PageHeader,
   TableSkeleton,
   THead,
@@ -11,6 +11,8 @@ import {
   TR,
   TD,
   VietnameseMonthPicker,
+  formatVND,
+  type KpiPanelItem,
   type MonthValue,
 } from "@/components/primitives";
 import { EmptyState, Menu as RowMenu } from "@/components/ui";
@@ -30,14 +32,25 @@ interface Expense {
   month?: string;
 }
 
+interface SelfOpenedSummary {
+  tuition?: number;
+  teacherCost?: number;
+  roomCost?: number;
+}
+
+interface LinkedSummary {
+  tuition?: number;
+  mgmtFee?: number;
+}
+
 interface ReportData {
   month: string;
   grossRevenue?: number;
   grossProfit?: number;
   commonCosts?: number;
   netProfit?: number;
-  selfOpened?: Record<string, unknown>;
-  linked?: Record<string, unknown>;
+  selfOpened?: SelfOpenedSummary;
+  linked?: LinkedSummary;
   byTeacher?: Record<string, unknown>[];
   byClass?: Record<string, unknown>[];
   expenses?: Expense[];
@@ -78,12 +91,75 @@ function csvEscape(v: string | number): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+interface LedgerRow {
+  label: string;
+  value: number;
+  /** Width % of the proportion bar under this row (0–100). Omit for no bar. */
+  barPct?: number;
+}
+
+function LedgerCard({
+  title,
+  badge,
+  rows,
+  footerLabel,
+  footerValue,
+}: {
+  title: string;
+  badge: string;
+  rows: LedgerRow[];
+  footerLabel: string;
+  footerValue: number;
+}) {
+  return (
+    <section className="card p-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">{title}</h2>
+        <span className="shrink-0 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[13px] font-medium tabular-nums text-[var(--ink-secondary)]">
+          {badge}
+        </span>
+      </div>
+      <div className="mt-2">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="border-b border-[var(--border-subtle)] py-3.5 last:border-b-0"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[15px] text-[var(--ink-secondary)]">{row.label}</span>
+              <span className="text-[15px] font-medium tabular-nums text-[var(--ink-primary)]">
+                {formatVND(row.value)}
+              </span>
+            </div>
+            {row.barPct !== undefined && (
+              <div
+                aria-hidden="true"
+                className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent)]"
+                  style={{ width: `${Math.min(100, Math.max(0, row.barPct))}%` }}
+                />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-[var(--border-default)] pt-4 text-[16px] font-semibold text-[var(--ink-primary)]">
+        <span>{footerLabel}</span>
+        <span className="tabular-nums">{formatVND(footerValue)}</span>
+      </div>
+    </section>
+  );
+}
+
 export default function ReportPage() {
   const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
+  const [basisOpen, setBasisOpen] = useState(false);
 
   // Form chi phí
   const [expName, setExpName] = useState("");
@@ -172,33 +248,33 @@ export default function ReportPage() {
   function exportCsv() {
     if (!data) return;
     const lines: (string | number)[][] = [];
-    lines.push(["Bao cao thang", data.month]);
+    lines.push(["Báo cáo tháng", data.month]);
     lines.push([]);
-    lines.push(["Chi tieu", "So tien (VND)"]);
-    lines.push(["Doanh thu (hoc phi phai thu)", data.grossRevenue ?? 0]);
-    lines.push(["Loi nhuan gop", data.grossProfit ?? 0]);
-    lines.push(["Chi phi chung", data.commonCosts ?? 0]);
-    lines.push(["Loi nhuan thuan", data.netProfit ?? 0]);
+    lines.push(["Chỉ tiêu", "Số tiền (VND)"]);
+    lines.push(["Doanh thu (học phí phải thu)", data.grossRevenue ?? 0]);
+    lines.push(["Lợi nhuận gộp", data.grossProfit ?? 0]);
+    lines.push(["Chi phí chung", data.commonCosts ?? 0]);
+    lines.push(["Lợi nhuận thuần", data.netProfit ?? 0]);
     lines.push([]);
-    lines.push(["Chi phi chung chi tiet"]);
-    lines.push(["Ten chi phi", "So tien (VND)", "Ghi chu"]);
+    lines.push(["Chi phí chung chi tiết"]);
+    lines.push(["Tên chi phí", "Số tiền (VND)", "Ghi chú"]);
     for (const e of data.expenses ?? []) {
       lines.push([e.name, e.amount, e.note ?? ""]);
     }
     lines.push([]);
-    lines.push(["Theo giao vien"]);
-    lines.push(["Giao vien", "Hoc phi phai thu", "Phi quan ly", "Luong"]);
+    lines.push(["Theo giáo viên"]);
+    lines.push(["Giáo viên", "Học phí phải thu", "Phí quản lý", "Lương"]);
     for (const r of data.byTeacher ?? []) {
       lines.push([
         cellVal(r, ["staffName", "teacherName", "name"]),
-        numVal(r, ["tuitionDue", "tuitionGross"]) ?? 0,
+        numVal(r, ["tuitionDue", "tuitionGross", "tuition"]) ?? 0,
         numVal(r, ["mgmtFee"]) ?? 0,
         numVal(r, ["teacherSalary", "salary"]) ?? 0,
       ]);
     }
     lines.push([]);
-    lines.push(["Theo lop"]);
-    lines.push(["Lop", "Hoc phi phai thu", "So buoi"]);
+    lines.push(["Theo lớp"]);
+    lines.push(["Lớp", "Học phí phải thu", "Số buổi"]);
     for (const r of data.byClass ?? []) {
       lines.push([
         cellVal(r, ["className", "name"]),
@@ -220,6 +296,50 @@ export default function ReportPage() {
   const byTeacher = data?.byTeacher ?? [];
   const byClass = data?.byClass ?? [];
 
+  const grossRevenue = data?.grossRevenue ?? 0;
+  const grossMargin =
+    grossRevenue > 0
+      ? ((data?.grossProfit ?? 0) / grossRevenue) * 100
+      : null;
+  const netMargin =
+    grossRevenue > 0
+      ? ((data?.netProfit ?? 0) / grossRevenue) * 100
+      : null;
+  const pct = (v: number | null) =>
+    v === null ? "—" : `${v.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`;
+
+  const kpiItems: KpiPanelItem[] = [
+    {
+      label: "Doanh thu phải thu",
+      value: formatVND(data?.grossRevenue),
+      sub: "Học phí phải thu trong tháng.",
+    },
+    {
+      label: "Lợi nhuận gộp",
+      value: formatVND(data?.grossProfit),
+      sub: grossMargin === null ? "—" : `Biên lợi nhuận gộp: ${pct(grossMargin)}`,
+      tone: grossMargin !== null && grossMargin > 0 ? "positive" : "default",
+    },
+    {
+      label: "Chi phí chung",
+      value: formatVND(data?.commonCosts),
+      sub: `${expenses.length} khoản chi phí trong tháng`,
+    },
+    {
+      label: "Lợi nhuận thuần",
+      value: formatVND(data?.netProfit),
+      sub: netMargin === null ? "—" : `Biên lợi nhuận thuần: ${pct(netMargin)}`,
+      tone: netMargin !== null && netMargin > 0 ? "positive" : "default",
+    },
+  ];
+
+  const selfTuition = data?.selfOpened?.tuition ?? 0;
+  const selfTeacherCost = data?.selfOpened?.teacherCost ?? 0;
+  const selfRoomCost = data?.selfOpened?.roomCost ?? 0;
+  const selfProfit = selfTuition - selfTeacherCost - selfRoomCost;
+  const linkedTuition = data?.linked?.tuition ?? 0;
+  const linkedMgmtFee = data?.linked?.mgmtFee ?? 0;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -234,17 +354,31 @@ export default function ReportPage() {
         }
       />
 
-      {/* Cảnh báo cơ sở tính — H4 */}
-      <div className="border-b border-[var(--border-subtle)] pb-4 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
-        <p className="font-medium text-[var(--ink-primary)]">Lưu ý về cơ sở tính</p>
-        <p className="mt-1">
-          Báo cáo trên web này tính theo <strong>HỌC PHÍ PHẢI THU</strong> (tổng học
-          phí các lớp phải đóng trong tháng, kể cả phần chưa thu). Báo cáo Word tháng
-          đã chốt tính theo <strong>tiền đã thu thật</strong> — vì vậy hai báo cáo
-          cùng một tháng sẽ cho con số khác nhau, đó là khác biệt về cơ sở tính chứ
-          không phải sai sót. Chi phí chung phải nhập đúng tháng — kiểm tra lại trước
-          khi chốt số.
-        </p>
+      {/* Cơ sở tính — banner thu gọn, mặc định đóng */}
+      <div className="card px-4 py-3 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+        <div className="flex items-start justify-between gap-3">
+          <p>
+            Số liệu tính theo học phí phải thu trong tháng (khác báo cáo Word theo thực thu).
+          </p>
+          <button
+            type="button"
+            aria-expanded={basisOpen}
+            onClick={() => setBasisOpen((v) => !v)}
+            className="shrink-0 rounded font-medium text-[var(--accent)] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+          >
+            {basisOpen ? "Thu gọn" : "Chi tiết"}
+          </button>
+        </div>
+        {basisOpen && (
+          <p className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+            Báo cáo trên web này tính theo <strong>HỌC PHÍ PHẢI THU</strong> (tổng học
+            phí các lớp phải đóng trong tháng, kể cả phần chưa thu). Báo cáo Word tháng
+            đã chốt tính theo <strong>tiền đã thu thật</strong> — vì vậy hai báo cáo
+            cùng một tháng sẽ cho con số khác nhau, đó là khác biệt về cơ sở tính chứ
+            không phải sai sót. Chi phí chung phải nhập đúng tháng — kiểm tra lại trước
+            khi chốt số.
+          </p>
+        )}
       </div>
 
       {error && (
@@ -262,35 +396,53 @@ export default function ReportPage() {
 
       {!loading && data && (
         <>
-          <LedgerMetricStrip
-            items={[
-              { label: "Doanh thu (phải thu)", value: fmtMoney(data.grossRevenue), sub: "Học phí phải thu trong tháng." },
-              { label: "Lợi nhuận gộp", value: fmtMoney(data.grossProfit), sub: "Doanh thu − lương GV/TA − tiền phòng tự mở." },
-              { label: "Chi phí chung", value: fmtMoney(data.commonCosts), sub: "Tổng các khoản chi phí chung của tháng." },
-              { label: "Lợi nhuận thuần", value: fmtMoney(data.netProfit), sub: "Lợi nhuận gộp − chi phí chung." },
-            ]}
-          />
+          <KpiGrid items={kpiItems} />
 
           {(data.selfOpened || data.linked) && (
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               {data.selfOpened && (
-                <section>
-                  <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lớp tự mở</h2>
-                  <SummaryObject obj={data.selfOpened} />
-                </section>
+                <LedgerCard
+                  title="Lớp tự mở"
+                  badge={formatVND(selfProfit)}
+                  rows={[
+                    { label: "Học phí ghi nhận", value: selfTuition },
+                    {
+                      label: "Chi phí giảng dạy (GV & Trợ giảng)",
+                      value: selfTeacherCost,
+                      barPct: selfTuition > 0 ? (selfTeacherCost / selfTuition) * 100 : 0,
+                    },
+                    {
+                      label: "Chi phí thuê / vận hành phòng",
+                      value: selfRoomCost,
+                      barPct: selfTuition > 0 ? (selfRoomCost / selfTuition) * 100 : 0,
+                    },
+                  ]}
+                  footerLabel="Lợi nhuận mảng"
+                  footerValue={selfProfit}
+                />
               )}
               {data.linked && (
-                <section>
-                  <h2 className="mb-2 text-[15px] font-semibold text-[var(--ink-primary)]">Lớp liên kết</h2>
-                  <SummaryObject obj={data.linked} />
-                </section>
+                <LedgerCard
+                  title="Lớp liên kết"
+                  badge={formatVND(linkedMgmtFee)}
+                  rows={[
+                    { label: "Học phí ghi nhận", value: linkedTuition },
+                    {
+                      label: "Phí quản lý lớp liên kết",
+                      value: linkedMgmtFee,
+                      barPct: linkedTuition > 0 ? (linkedMgmtFee / linkedTuition) * 100 : 0,
+                    },
+                  ]}
+                  footerLabel="Phí quản lý giữ lại"
+                  footerValue={linkedMgmtFee}
+                />
               )}
             </div>
           )}
 
           {/* Chi phí chung */}
-          <section>
-            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">
+          <section className="card p-6">
+            <h2 className="mb-4 text-[18px] font-semibold text-[var(--ink-primary)]">
               Chi phí chung tháng {parseMonth(month).month}/{parseMonth(month).year}
             </h2>
             <div className="mb-4 grid gap-3 md:grid-cols-[2fr_1fr_2fr_auto]">
@@ -327,10 +479,12 @@ export default function ReportPage() {
               </div>
             </div>
             {expenses.length === 0 ? (
-              <EmptyState
-                title="Chưa nhập chi phí chung nào cho tháng này"
-                hint="Lợi nhuận thuần đang bằng lợi nhuận gộp. Nhập đủ chi phí của đúng tháng trước khi chốt."
-              />
+              <div className="rounded-xl border border-dashed border-[var(--border-default)]">
+                <EmptyState
+                  title="Chưa nhập chi phí chung nào cho tháng này"
+                  hint="Lợi nhuận thuần đang bằng lợi nhuận gộp. Nhập đủ chi phí của đúng tháng trước khi chốt."
+                />
+              </div>
             ) : (
               <DataTable>
                 <THead>
@@ -375,7 +529,7 @@ export default function ReportPage() {
 
           {/* Chi tiết theo giáo viên */}
           <section>
-            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Chi tiết theo giáo viên</h2>
+            <h2 className="mb-3 text-[18px] font-semibold text-[var(--ink-primary)]">Chi tiết theo giáo viên</h2>
             {byTeacher.length === 0 ? (
               <EmptyState title="Chưa có dữ liệu." />
             ) : (
@@ -392,7 +546,7 @@ export default function ReportPage() {
                   {byTeacher.map((r, i) => (
                     <TR key={i}>
                       <TD className="font-medium">{cellVal(r, ["staffName", "teacherName", "name"])}</TD>
-                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</TD>
+                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross", "tuition"]))}</TD>
                       <TD align="right">{fmtMoney(numVal(r, ["mgmtFee"]))}</TD>
                       <TD align="right">{fmtMoney(numVal(r, ["teacherSalary", "salary"]))}</TD>
                     </TR>
@@ -404,7 +558,7 @@ export default function ReportPage() {
 
           {/* Chi tiết theo lớp */}
           <section>
-            <h2 className="mb-3 text-[15px] font-semibold text-[var(--ink-primary)]">Chi tiết theo lớp</h2>
+            <h2 className="mb-3 text-[18px] font-semibold text-[var(--ink-primary)]">Chi tiết theo lớp</h2>
             {byClass.length === 0 ? (
               <EmptyState title="Chưa có dữ liệu." />
             ) : (
@@ -431,25 +585,5 @@ export default function ReportPage() {
         </>
       )}
     </div>
-  );
-}
-
-function SummaryObject({ obj }: { obj: Record<string, unknown> }) {
-  const entries = Object.entries(obj);
-  if (entries.length === 0) return <EmptyState title="Chưa có dữ liệu." />;
-  return (
-    <dl className="text-[13.5px] leading-[1.45]">
-      {entries.map(([k, v]) => (
-        <div
-          key={k}
-          className="flex justify-between gap-2 border-b border-[var(--border-subtle)] py-2 last:border-b-0"
-        >
-          <dt className="text-[var(--ink-secondary)]">{k}</dt>
-          <dd className="font-medium tabular-nums text-[var(--ink-primary)]">
-            {typeof v === "number" ? fmtMoney(v) : String(v)}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }

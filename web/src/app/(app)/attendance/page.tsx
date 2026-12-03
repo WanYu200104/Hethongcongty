@@ -237,7 +237,7 @@ export default function AttendancePage() {
               type="button"
               aria-label="Ngày trước"
               onClick={() => setDate(shiftDate(date, -1))}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               <Chevron direction="left" />
             </button>
@@ -245,7 +245,7 @@ export default function AttendancePage() {
               type="button"
               onClick={() => setDate(todayISO())}
               title="Về hôm nay"
-              className="min-w-[8rem] rounded-md px-2 py-1.5 text-center text-[13.5px] font-medium tabular-nums text-[var(--ink-primary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className="min-w-[8rem] rounded-md px-2 py-2.5 text-center text-[14px] font-medium tabular-nums text-[var(--ink-primary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               {stepperLabel(date)}
             </button>
@@ -253,7 +253,7 @@ export default function AttendancePage() {
               type="button"
               aria-label="Ngày sau"
               onClick={() => setDate(shiftDate(date, 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               <Chevron direction="right" />
             </button>
@@ -316,7 +316,7 @@ export default function AttendancePage() {
         )
       ) : (
         <>
-          <ul className="divide-y divide-[var(--border-subtle)]">
+          <ul className="card divide-y divide-[var(--border-subtle)] overflow-hidden">
             {students.map((s) => {
               const mark = marks[s.enrollmentId];
               return (
@@ -325,9 +325,9 @@ export default function AttendancePage() {
                   tabIndex={0}
                   onFocus={() => setActiveEnrollment(s.enrollmentId)}
                   onClick={() => setActiveEnrollment(s.enrollmentId)}
-                  className="flex flex-wrap items-center justify-between gap-3 py-2.5 focus-visible:outline-none"
+                  className="flex min-h-[60px] flex-wrap items-center justify-between gap-3 px-6 py-4 focus-visible:outline-none"
                 >
-                  <span className="min-w-0 font-medium text-[var(--ink-primary)]">{s.name}</span>
+                  <span className="min-w-0 text-[15px] font-medium text-[var(--ink-primary)]">{s.name}</span>
                   <span className="flex flex-wrap items-center gap-2">
                     <span
                       role="group"
@@ -343,7 +343,7 @@ export default function AttendancePage() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => setMark(s.enrollmentId, seg.id)}
-                            className={`px-3 py-1.5 text-[13px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                            className={`px-4 py-2.5 text-[14px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
                               active
                                 ? danger
                                   ? "bg-[var(--danger)] font-medium text-white"
@@ -361,7 +361,7 @@ export default function AttendancePage() {
                       type="button"
                       aria-pressed={mark === "online"}
                       onClick={() => setMark(s.enrollmentId, "online")}
-                      className={`px-2 py-1.5 text-[13px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                      className={`px-3 py-2.5 text-[14px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
                         mark === "online"
                           ? "font-medium text-[var(--ink-primary)] underline"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -384,6 +384,24 @@ export default function AttendancePage() {
               Giáo viên / trợ giảng chỉ thấy các lớp của mình. Phím 1/2/3 chấm nhanh cho dòng đang chọn.
             </span>
           </div>
+          {dirty && (
+            <div className="sticky bottom-4 z-20">
+              <div className="card flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <p className="text-[13.5px] tabular-nums text-[var(--ink-secondary)]">
+                  Đã chấm {markedCount}/{students.length} học sinh
+                  {!allMarked && " — cần chấm đủ mới lưu được"}
+                </p>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={!canSave}
+                  onClick={save}
+                >
+                  {saving ? "Đang lưu…" : "Lưu điểm danh"}
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
