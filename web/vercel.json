@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npx prisma migrate deploy && npm run build","env":{"NODE_ENV":"production"},"framework":"nextjs","installCommand":"npm install"}

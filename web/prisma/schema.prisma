@@ -1,0 +1,283 @@
+// Prisma schema — Hệ thống quản lý trung tâm đào tạo (Công ty TNHH Đào tạo Đắc Thành)
+// PostgreSQL. Xem API_CONTRACT.md để biết shape/qui tắc dùng các bảng này.
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  passwordSalt String
+  staffId      Int?
+  staff        Staff?    @relation(fields: [staffId], references: [id])
+  permissions  Json      @default("[]")
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+
+  @@map("accounts")
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique
+  accountId  Int
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@map("sessions")
+}
+
+model Staff {
+  id               Int      @id @default(autoincrement())
+  name             String
+  role             String   @default("Giáo viên")
+  subjects         Json     @default("[]")
+  cccd             String?
+  email            String?
+  phone            String?
+  bankAccount      String?
+  bankName         String?
+  bankHolder       String?
+  startDate        DateTime?
+  status           String   @default("Đang làm việc")
+  salaryPerSession Int      @default(0)
+  mgmtFeePercent   Float?
+  note             String?
+  accounts         Account[]
+  classTeachers    ClassTeacher[]
+  staffAttendance  StaffAttendance[]
+
+  @@map("staff")
+}
+
+model Room {
+  id           Int         @id @default(autoincrement())
+  name         String
+  gridLabel    String
+  defaultPrice Int         @default(0)
+  slots        ClassSlot[]
+
+  @@map("rooms")
+}
+
+model Class {
+  id                      Int                 @id @default(autoincrement())
+  name                    String
+  subject                 String
+  grade                   Int
+  type                    String              @default("Liên kết")
+  defaultTuitionPerSession Int                @default(300000)
+  slots                   ClassSlot[]
+  teachers                ClassTeacher[]
+  monthSettings           ClassMonthSetting[]
+  enrollments             Enrollment[]
+  holidays                Holiday[]
+
+  @@map("classes")
+}
+
+model ClassSlot {
+  id        Int       @id @default(autoincrement())
+  classId   Int
+  class     Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String
+  endTime   String
+  roomId    Int
+  room      Room      @relation(fields: [roomId], references: [id])
+
+  @@map("class_slots")
+}
+
+model ClassTeacher {
+  id               Int   @id @default(autoincrement())
+  classId          Int
+  class            Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  staffId          Int
+  staff            Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  role             String @default("GV chính")
+  salaryPerSession Int    @default(0)
+
+  @@unique([classId, staffId])
+  @@map("class_teachers")
+}
+
+model ClassMonthSetting {
+  id              Int   @id @default(autoincrement())
+  classId         Int
+  class           Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  month           String
+  pricePerSession Int
+
+  @@unique([classId, month])
+  @@map("class_month_settings")
+}
+
+model Student {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  name        String
+  school      String?
+  phone       String?
+  parentName  String?
+  parentPhone String?
+  address     String?
+  status      String       @default("Đang học")
+  enrollments Enrollment[]
+
+  @@map("students")
+}
+
+model Enrollment {
+  id                Int                 @id @default(autoincrement())
+  studentId         Int
+  student           Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId           Int
+  class             Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
+  startDate         DateTime?
+  endDate           DateTime?
+  status            String              @default("Đang học")
+  note              String?
+  payments          Payment[]
+  refunds           Refund[]
+  discounts         Discount[]
+  transfersOut      TuitionTransfer[]   @relation("TransferSource")
+  transfersIn       TuitionTransfer[]   @relation("TransferTarget")
+  attendance        StudentAttendance[]
+
+  @@map("enrollments")
+}
+
+model Payment {
+  id           Int        @id @default(autoincrement())
+  enrollmentId Int
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  amount       Int
+  date         DateTime
+  method       String
+  note         String?
+
+  @@map("payments")
+}
+
+model Refund {
+  id           Int        @id @default(autoincrement())
+  enrollmentId Int
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  month        String
+  amount       Int
+  date         DateTime
+  reason       String?
+  sessionsUsed Int        @default(0)
+
+  @@map("refunds")
+}
+
+model Discount {
+  id           Int        @id @default(autoincrement())
+  enrollmentId Int
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  kind         String
+  value        Int
+  reason       String?
+  startMonth   String
+  endMonth     String?
+
+  @@map("discounts")
+}
+
+model TuitionTransfer {
+  id                 Int         @id @default(autoincrement())
+  sourceEnrollmentId Int
+  sourceEnrollment   Enrollment  @relation("TransferSource", fields: [sourceEnrollmentId], references: [id], onDelete: Cascade)
+  targetEnrollmentId Int?
+  targetEnrollment   Enrollment? @relation("TransferTarget", fields: [targetEnrollmentId], references: [id], onDelete: SetNull)
+  targetClassId      Int?
+  targetStudentId    Int?
+  targetType         String
+  amount             Int
+  date               DateTime
+  note               String?
+
+  @@map("tuition_transfers")
+}
+
+model StudentAttendance {
+  id           Int        @id @default(autoincrement())
+  enrollmentId Int
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  date         DateTime
+  status       String
+
+  @@unique([enrollmentId, date])
+  @@map("student_attendance")
+}
+
+model SessionOverride {
+  id                  Int      @id @default(autoincrement())
+  classSessionId      Int
+  date                DateTime
+  kind                String
+  roomId              Int?
+  teacherId           Int?
+  note                String?
+  applyToFollowingWeeks Boolean @default(false)
+
+  @@map("session_overrides")
+}
+
+model Holiday {
+  id      Int       @id @default(autoincrement())
+  date    DateTime
+  name    String
+  classId Int?
+  class   Class?    @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@map("holidays")
+}
+
+model StaffAttendance {
+  id      Int      @id @default(autoincrement())
+  staffId Int
+  staff   Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date    DateTime
+  status  String
+
+  @@unique([staffId, date])
+  @@map("staff_attendance")
+}
+
+model Expense {
+  id     Int    @id @default(autoincrement())
+  month  String
+  name   String
+  amount Int
+  note   String?
+
+  @@map("expenses")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@map("audit_log")
+}

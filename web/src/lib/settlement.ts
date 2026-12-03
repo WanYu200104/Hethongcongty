@@ -1,0 +1,165 @@
+import { prisma } from "./prisma";
+import { buildLedger } from "./ledger";
+import { generateSessions } from "./ledger";
+import { getSettingNum } from "./settings";
+import { addMonths } from "./auth";
+
+export type SettlementRow = {
+  classId: number;
+  className: string;
+  type: string;
+  sessions: number;
+  tuitionGross: number;
+  mgmtFee: number;
+  roomCost: number;
+  teacherSalary: number;
+  taSalary: number;
+  amountDue: number;
+};
+
+export type SettlementResult = {
+  staffId: number;
+  staffName: string;
+  month: string;
+  rows: SettlementRow[];
+  totals: {
+    tuitionGross: number;
+    mgmtFee: number;
+    roomCost: number;
+    teacherSalary: number;
+    taSalary: number;
+    amountDue: number;
+  };
+  previousBalance: number;
+  finalDue: number;
+};
+
+async function computeMonthRows(staffId: number, month: string): Promise<SettlementRow[]> {
+  const [staff, vatTeacher, mgmtDefault] = await Promise.all([
+    prisma.staff.findUnique({ where: { id: staffId } }),
+    getSettingNum("vatTeacher"),
+    getSettingNum("mgmtFeeDefault"),
+  ]);
+  if (!staff) return [];
+
+  const myClasses = await prisma.classTeacher.findMany({
+    where: { staffId },
+    include: {
+      class: {
+        include: {
+          slots: true,
+          teachers: { include: { staff: true } },
+          enrollments: {
+            include: { class: { include: { slots: true } } },
+          },
+        },
+      },
+    },
+  });
+
+  const rows: SettlementRow[] = [];
+  for (const ct of myClasses) {
+    const cls = ct.class;
+    // Buổi đã diễn ra trong tháng (không hủy, không lễ) — dùng để tính lương + tiền phòng.
+    const sessions = await generateSessions(cls, month);
+    const held = sessions.filter((s) => !s.isCancelled);
+    const sessionCount = held.length;
+
+    // Học phí phải thu của lớp trong tháng (tổng due của mọi ghi danh, sau giảm giá).
+    let tuitionGross = 0;
+    for (const enr of cls.enrollments) {
+      const ledger = await buildLedger(enr as never, [month]);
+      tuitionGross += ledger.months[0]?.due ?? 0;
+    }
+
+    // Tiền phòng (đã gồm VAT vatTeacher): buổi offline, không hủy, không Vp.
+    // Vp được xác định ở acceptance; ở đây dùng giá phòng buổi (Vp tính 0) —
+    // để đồng bộ, buổi có phòng Văn phòng (Phòng 4 - VP, giá 0) vốn đã 0đ.
+    let roomBeforeVat = 0;
+    for (const s of held) {
+      if (s.isOnline) continue;
+      roomBeforeVat += s.price;
+    }
+    const roomCost = Math.round((roomBeforeVat * (100 + vatTeacher)) / 100);
+
+    // Phí quản lý: lớp tự mở = 0; lớp liên kết theo % của GV chính (fallback: của
+    // chính nhân sự này, rồi default).
+    let mgmtFee = 0;
+    if (cls.type !== "Tự mở") {
+      const mainTeacher = cls.teachers.find((t) => t.role === "GV chính");
+      const pct = mainTeacher?.staff.mgmtFeePercent ?? staff.mgmtFeePercent ?? mgmtDefault;
+      mgmtFee = Math.round((tuitionGross * pct) / 100);
+    }
+
+    // Lương của chính nhân sự này ở lớp này (mọi vai trò dạy: GV chính, GV phụ,
+    // Trợ giảng, lớp tự mở — lỗi H3).
+    const teacherSalary = sessionCount * ct.salaryPerSession;
+
+    // Lương trợ giảng của lớp (trừ chính mình nếu mình là trợ giảng ở lớp này,
+    // tránh đếm trùng với teacherSalary).
+    let taSalary = 0;
+    for (const t of cls.teachers) {
+      if (t.role !== "Trợ giảng") continue;
+      if (t.staffId === staffId) continue;
+      taSalary += sessionCount * t.salaryPerSession;
+    }
+
+    const amountDue = tuitionGross - mgmtFee - roomCost - teacherSalary - taSalary;
+    rows.push({
+      classId: cls.id,
+      className: cls.name,
+      type: cls.type,
+      sessions: sessionCount,
+      tuitionGross,
+      mgmtFee,
+      roomCost,
+      teacherSalary,
+      taSalary,
+      amountDue,
+    });
+  }
+  return rows;
+}
+
+function sumRows(rows: SettlementRow[]) {
+  return {
+    tuitionGross: rows.reduce((s, r) => s + r.tuitionGross, 0),
+    mgmtFee: rows.reduce((s, r) => s + r.mgmtFee, 0),
+    roomCost: rows.reduce((s, r) => s + r.roomCost, 0),
+    teacherSalary: rows.reduce((s, r) => s + r.teacherSalary, 0),
+    taSalary: rows.reduce((s, r) => s + r.taSalary, 0),
+    amountDue: rows.reduce((s, r) => s + r.amountDue, 0),
+  };
+}
+
+/**
+ * Đối soát tháng của một nhân sự. previousBalance = finalDue tháng trước,
+ * tính bằng cách cộng dồn từ tháng 2026-06 (tháng sớm nhất có dữ liệu).
+ */
+export async function computeSettlement(staffId: number, month: string): Promise<SettlementResult> {
+  const staff = await prisma.staff.findUnique({ where: { id: staffId } });
+  const rows = await computeMonthRows(staffId, month);
+  const totals = sumRows(rows);
+
+  let previousBalance = 0;
+  const startMonth = "2026-06";
+  if (month > startMonth) {
+    let cur = startMonth;
+    let balance = 0;
+    while (cur < month) {
+      const r = await computeMonthRows(staffId, cur);
+      balance += sumRows(r).amountDue;
+      cur = addMonths(cur, 1);
+    }
+    previousBalance = balance;
+  }
+  return {
+    staffId,
+    staffName: staff?.name ?? "",
+    month,
+    rows,
+    totals,
+    previousBalance,
+    finalDue: previousBalance + totals.amountDue,
+  };
+}
