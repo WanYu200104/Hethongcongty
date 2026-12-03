@@ -1,0 +1,3071 @@
+[
+  {
+    "origId": 1,
+    "studentCode": "HS-0044",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 2,
+    "studentCode": "HS-0130",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 3,
+    "studentCode": "HS-0076",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 4,
+    "studentCode": "HS-0264",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4"
+  },
+  {
+    "origId": 5,
+    "studentCode": "HS-0275",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4"
+  },
+  {
+    "origId": 6,
+    "studentCode": "HS-0051",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 7,
+    "studentCode": "HS-0067",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 8,
+    "studentCode": "HS-0051",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-04-24",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4"
+  },
+  {
+    "origId": 9,
+    "studentCode": "HS-0051",
+    "className": "Anh văn 9 chuyên A",
+    "amount": 1200000,
+    "date": "2026-04-26",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4"
+  },
+  {
+    "origId": 11,
+    "studentCode": "HS-0097",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-04",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 12,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 13,
+    "studentCode": "HS-0067",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 14,
+    "studentCode": "HS-0044",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-05-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 15,
+    "studentCode": "HS-0263",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-06",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 16,
+    "studentCode": "HS-0203",
+    "className": "Toán 6 nâng cao",
+    "amount": 2700000,
+    "date": "2026-05-09",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5. Được Nguyễn Hoàng Minh Hân chuyển học phí 2tr7"
+  },
+  {
+    "origId": 17,
+    "studentCode": "HS-0209",
+    "className": "Toán 7",
+    "amount": 300000,
+    "date": "2026-05-09",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 18,
+    "studentCode": "HS-0220",
+    "className": "Toán 8",
+    "amount": 4200000,
+    "date": "2026-05-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 19,
+    "studentCode": "HS-0179",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-05-13",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 21,
+    "studentCode": "HS-0203",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-15",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 22,
+    "studentCode": "HS-0252",
+    "className": "Toán 9 nâng cao",
+    "amount": 5000000,
+    "date": "2026-05-15",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 23,
+    "studentCode": "HS-0092",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 24,
+    "studentCode": "HS-0173",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 25,
+    "studentCode": "HS-0245",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 26,
+    "studentCode": "HS-0154",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-05-19",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 27,
+    "studentCode": "HS-0153",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-05-20",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 28,
+    "studentCode": "HS-0278",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-20",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 29,
+    "studentCode": "HS-0190",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-05-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 30,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 31,
+    "studentCode": "HS-0052",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5"
+  },
+  {
+    "origId": 32,
+    "studentCode": "HS-0004",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-05-23",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 33,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-23",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 34,
+    "studentCode": "HS-0223",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 35,
+    "studentCode": "HS-0226",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 36,
+    "studentCode": "HS-0039",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 38,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 42,
+    "studentCode": "HS-0039",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 49,
+    "studentCode": "HS-0249",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-02",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 50,
+    "studentCode": "HS-0017",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 51,
+    "studentCode": "HS-0241",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 52,
+    "studentCode": "HS-0246",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 53,
+    "studentCode": "HS-0097",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 54,
+    "studentCode": "HS-0008",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 55,
+    "studentCode": "HS-0234",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 56,
+    "studentCode": "HS-0237",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 57,
+    "studentCode": "HS-0243",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 58,
+    "studentCode": "HS-0253",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 59,
+    "studentCode": "HS-0243",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 60,
+    "studentCode": "HS-0178",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-07",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 61,
+    "studentCode": "HS-0171",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 62,
+    "studentCode": "HS-0177",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 63,
+    "studentCode": "HS-0188",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 64,
+    "studentCode": "HS-0189",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 65,
+    "studentCode": "HS-0194",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 66,
+    "studentCode": "HS-0236",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 67,
+    "studentCode": "HS-0053",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 68,
+    "studentCode": "HS-0250",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 69,
+    "studentCode": "HS-0294",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 70,
+    "studentCode": "HS-0244",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-09",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 71,
+    "studentCode": "HS-0001",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-11",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 72,
+    "studentCode": "HS-0018",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-11",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 73,
+    "studentCode": "HS-0045",
+    "className": "Toán 9",
+    "amount": 2700000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 74,
+    "studentCode": "HS-0235",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 75,
+    "studentCode": "HS-0248",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 76,
+    "studentCode": "HS-0045",
+    "className": "Toán 9 nâng cao",
+    "amount": 300000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 77,
+    "studentCode": "HS-0272",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 78,
+    "studentCode": "HS-0286",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 79,
+    "studentCode": "HS-0296",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 80,
+    "studentCode": "HS-0174",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-15",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 81,
+    "studentCode": "HS-0181",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-15",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 82,
+    "studentCode": "HS-0002",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 83,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 84,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 85,
+    "studentCode": "HS-0158",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 86,
+    "studentCode": "HS-0125",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 87,
+    "studentCode": "HS-0003",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 88,
+    "studentCode": "HS-0041",
+    "className": "Anh văn 9",
+    "amount": 750000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 89,
+    "studentCode": "HS-0041",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 750000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 90,
+    "studentCode": "HS-0162",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-06-18",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 91,
+    "studentCode": "HS-0198",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-18",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 92,
+    "studentCode": "HS-0228",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-18",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 93,
+    "studentCode": "HS-0005",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 94,
+    "studentCode": "HS-0015",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 95,
+    "studentCode": "HS-0134",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 96,
+    "studentCode": "HS-0040",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 97,
+    "studentCode": "HS-0012",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 98,
+    "studentCode": "HS-0014",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 99,
+    "studentCode": "HS-0210",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 100,
+    "studentCode": "HS-0127",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-23",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 101,
+    "studentCode": "HS-0007",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 102,
+    "studentCode": "HS-0011",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 103,
+    "studentCode": "HS-0184",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 104,
+    "studentCode": "HS-0191",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 105,
+    "studentCode": "HS-0196",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 106,
+    "studentCode": "HS-0083",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-06-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 107,
+    "studentCode": "HS-0214",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 108,
+    "studentCode": "HS-0293",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 109,
+    "studentCode": "HS-0301",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 110,
+    "studentCode": "HS-0045",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 750000,
+    "date": "2026-06-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 111,
+    "studentCode": "HS-0133",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 112,
+    "studentCode": "HS-0142",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 113,
+    "studentCode": "HS-0167",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 114,
+    "studentCode": "HS-0204",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 115,
+    "studentCode": "HS-0212",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 116,
+    "studentCode": "HS-0225",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 117,
+    "studentCode": "HS-0042",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 118,
+    "studentCode": "HS-0287",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-07-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 119,
+    "studentCode": "HS-0010",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-07-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 120,
+    "studentCode": "HS-0176",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-06",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 121,
+    "studentCode": "HS-0242",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-07-06",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 122,
+    "studentCode": "HS-0049",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 123,
+    "studentCode": "HS-0137",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 124,
+    "studentCode": "HS-0152",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 125,
+    "studentCode": "HS-0163",
+    "className": "Toán 11B",
+    "amount": 1500000,
+    "date": "2026-07-08",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 126,
+    "studentCode": "HS-0168",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 127,
+    "studentCode": "HS-0186",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Thầy/Cô",
+    "note": ""
+  },
+  {
+    "origId": 128,
+    "studentCode": "HS-0224",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 129,
+    "studentCode": "HS-0073",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Thầy/Cô",
+    "note": ""
+  },
+  {
+    "origId": 130,
+    "studentCode": "HS-0049",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-07-09",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 131,
+    "studentCode": "HS-0147",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-07-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 132,
+    "studentCode": "HS-0172",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 133,
+    "studentCode": "HS-0202",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 134,
+    "studentCode": "HS-0132",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-15",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 135,
+    "studentCode": "HS-0166",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-15",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 136,
+    "studentCode": "HS-0185",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-15",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 137,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 138,
+    "studentCode": "HS-0128",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 140,
+    "studentCode": "HS-0218",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-07-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 141,
+    "studentCode": "HS-0200",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 142,
+    "studentCode": "HS-0045",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 143,
+    "studentCode": "HS-0127",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 2250000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 144,
+    "studentCode": "HS-0045",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 145,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 146,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 147,
+    "studentCode": "HS-0134",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 148,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 149,
+    "studentCode": "HS-0221",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-22",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 150,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-23",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 151,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 152,
+    "studentCode": "HS-0067",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 153,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 154,
+    "studentCode": "HS-0041",
+    "className": "Anh văn 9",
+    "amount": 2250000,
+    "date": "2026-07-29",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 155,
+    "studentCode": "HS-0148",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-08-05",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 156,
+    "studentCode": "HS-0164",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-08-05",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 157,
+    "studentCode": "HS-0140",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-08-06",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 158,
+    "studentCode": "HS-0232",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-06",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 159,
+    "studentCode": "HS-0046",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-06",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 160,
+    "studentCode": "HS-0128",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-07",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 161,
+    "studentCode": "HS-0129",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 162,
+    "studentCode": "HS-0150",
+    "className": "Toán 10",
+    "amount": 1500000,
+    "date": "2026-08-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 164,
+    "studentCode": "HS-0156",
+    "className": "Toán 11A",
+    "amount": 1500000,
+    "date": "2026-08-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 165,
+    "studentCode": "HS-0043",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 166,
+    "studentCode": "HS-0044",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 167,
+    "studentCode": "HS-0130",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 168,
+    "studentCode": "HS-0251",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 169,
+    "studentCode": "HS-0067",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 170,
+    "studentCode": "HS-0097",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 171,
+    "studentCode": "HS-0253",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 172,
+    "studentCode": "HS-0076",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 173,
+    "studentCode": "HS-0132",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-12",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 174,
+    "studentCode": "HS-0219",
+    "className": "Toán 8",
+    "amount": 300000,
+    "date": "2026-08-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 175,
+    "studentCode": "HS-0159",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-08-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 176,
+    "studentCode": "HS-0199",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 177,
+    "studentCode": "HS-0245",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 178,
+    "studentCode": "HS-0039",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 179,
+    "studentCode": "HS-0294",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 180,
+    "studentCode": "HS-0248",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-18",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 181,
+    "studentCode": "HS-0249",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-18",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 182,
+    "studentCode": "HS-0139",
+    "className": "Toán 10",
+    "amount": 2000000,
+    "date": "2026-08-19",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 183,
+    "studentCode": "HS-0228",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 184,
+    "studentCode": "HS-0236",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 185,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 186,
+    "studentCode": "HS-0092",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 187,
+    "studentCode": "HS-0137",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 188,
+    "studentCode": "HS-0143",
+    "className": "Toán 10",
+    "amount": 4200000,
+    "date": "2026-08-21",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 189,
+    "studentCode": "HS-0014",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 190,
+    "studentCode": "HS-0083",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 191,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 192,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 193,
+    "studentCode": "HS-0053",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 194,
+    "studentCode": "HS-0157",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 195,
+    "studentCode": "HS-0189",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 196,
+    "studentCode": "HS-0241",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 197,
+    "studentCode": "HS-0126",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 198,
+    "studentCode": "HS-0295",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 199,
+    "studentCode": "HS-0156",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 200,
+    "studentCode": "HS-0134",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 201,
+    "studentCode": "HS-0051",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Thầy/Cô",
+    "note": ""
+  },
+  {
+    "origId": 202,
+    "studentCode": "HS-0244",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 203,
+    "studentCode": "HS-0246",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 204,
+    "studentCode": "HS-0125",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 205,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 206,
+    "studentCode": "HS-0002",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 207,
+    "studentCode": "HS-0005",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 208,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 209,
+    "studentCode": "HS-0067",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 210,
+    "studentCode": "HS-0166",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 211,
+    "studentCode": "HS-0178",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 212,
+    "studentCode": "HS-0188",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 213,
+    "studentCode": "HS-0243",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 214,
+    "studentCode": "HS-0251",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 216,
+    "studentCode": "HS-0150",
+    "className": "Toán 10",
+    "amount": 1500000,
+    "date": "2026-08-28",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 217,
+    "studentCode": "HS-0089",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 218,
+    "studentCode": "HS-0299",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 219,
+    "studentCode": "HS-0242",
+    "className": "Toán 9",
+    "amount": 1500000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 220,
+    "studentCode": "HS-0007",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 221,
+    "studentCode": "HS-0208",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 222,
+    "studentCode": "HS-0232",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 223,
+    "studentCode": "HS-0003",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 224,
+    "studentCode": "HS-0001",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 225,
+    "studentCode": "HS-0136",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 226,
+    "studentCode": "HS-0011",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 227,
+    "studentCode": "HS-0013",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 228,
+    "studentCode": "HS-0015",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 229,
+    "studentCode": "HS-0262",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 230,
+    "studentCode": "HS-0298",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 231,
+    "studentCode": "HS-0181",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-09-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 232,
+    "studentCode": "HS-0216",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-09-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 233,
+    "studentCode": "HS-0008",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-08",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 234,
+    "studentCode": "HS-0012",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 235,
+    "studentCode": "HS-0255",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-10",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 236,
+    "studentCode": "HS-0128",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 237,
+    "studentCode": "HS-0105",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-12",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 238,
+    "studentCode": "HS-0040",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-14",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 239,
+    "studentCode": "HS-0224",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-15",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 240,
+    "studentCode": "HS-0234",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-09-15",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 241,
+    "studentCode": "HS-0217",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-09-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 242,
+    "studentCode": "HS-0137",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 243,
+    "studentCode": "HS-0067",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-18",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 244,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-20",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 245,
+    "studentCode": "HS-0247",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 246,
+    "studentCode": "HS-0089",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 247,
+    "studentCode": "HS-0138",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 248,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 249,
+    "studentCode": "HS-0134",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-23",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 250,
+    "studentCode": "HS-0142",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-09-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 251,
+    "studentCode": "HS-0154",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-09-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 252,
+    "studentCode": "HS-0226",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 253,
+    "studentCode": "HS-0004",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 254,
+    "studentCode": "HS-0017",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 255,
+    "studentCode": "HS-0044",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 256,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-25",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 257,
+    "studentCode": "HS-0047",
+    "className": "Anh văn 9",
+    "amount": 1500000,
+    "date": "2026-09-28",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 258,
+    "studentCode": "HS-0018",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-29",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 259,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-29",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 260,
+    "studentCode": "HS-0041",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-30",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 261,
+    "studentCode": "HS-0132",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-30",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 262,
+    "studentCode": "HS-0162",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-09-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 263,
+    "studentCode": "HS-0215",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-10-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 264,
+    "studentCode": "HS-0233",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 265,
+    "studentCode": "HS-0010",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-02",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 266,
+    "studentCode": "HS-0136",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-02",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 267,
+    "studentCode": "HS-0046",
+    "className": "Văn 9 (1)",
+    "amount": 1800000,
+    "date": "2026-10-04",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 268,
+    "studentCode": "HS-0159",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-10-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 269,
+    "studentCode": "HS-0239",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-05",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 270,
+    "studentCode": "HS-0105",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-07",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 271,
+    "studentCode": "HS-0164",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-10-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 272,
+    "studentCode": "HS-0220",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-10-07",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 273,
+    "studentCode": "HS-0128",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-09",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 274,
+    "studentCode": "HS-0106",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 275,
+    "studentCode": "HS-0046",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 276,
+    "studentCode": "HS-0046",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-12",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 277,
+    "studentCode": "HS-0189",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-10-12",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 278,
+    "studentCode": "HS-0133",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-13",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 279,
+    "studentCode": "HS-0139",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 280,
+    "studentCode": "HS-0141",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 281,
+    "studentCode": "HS-0150",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 282,
+    "studentCode": "HS-0045",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-17",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 283,
+    "studentCode": "HS-0048",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-19",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 284,
+    "studentCode": "HS-0043",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 285,
+    "studentCode": "HS-0131",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 286,
+    "studentCode": "HS-0138",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-21",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 288,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 289,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 290,
+    "studentCode": "HS-0134",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 291,
+    "studentCode": "HS-0137",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 292,
+    "studentCode": "HS-0009",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 293,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 294,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-27",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 295,
+    "studentCode": "HS-0132",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 296,
+    "studentCode": "HS-0067",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-10-28",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 297,
+    "studentCode": "HS-0006",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 298,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-30",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 299,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-30",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 301,
+    "studentCode": "HS-0249",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 302,
+    "studentCode": "HS-0044",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 303,
+    "studentCode": "HS-0130",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 304,
+    "studentCode": "HS-0067",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 305,
+    "studentCode": "HS-0076",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 306,
+    "studentCode": "HS-0053",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 307,
+    "studentCode": "HS-0140",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 308,
+    "studentCode": "HS-0234",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 309,
+    "studentCode": "HS-0167",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 310,
+    "studentCode": "HS-0243",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 311,
+    "studentCode": "HS-0251",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 312,
+    "studentCode": "HS-0097",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 313,
+    "studentCode": "HS-0253",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 314,
+    "studentCode": "HS-0243",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV"
+  },
+  {
+    "origId": 315,
+    "studentCode": "HS-0244",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-05",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 316,
+    "studentCode": "HS-0041",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": "Tên trong Sheets: Lê Hoàng Nguyên Nam (biến thể tên của Lê Nguyễn Hoàng Nam)"
+  },
+  {
+    "origId": 317,
+    "studentCode": "HS-0236",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-11-05",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 318,
+    "studentCode": "HS-0035",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-16",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 319,
+    "studentCode": "HS-0233",
+    "className": "Văn 9 (1)",
+    "amount": 3600000,
+    "date": "2026-10-01",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV"
+  },
+  {
+    "origId": 320,
+    "studentCode": "HS-0313",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-11-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 321,
+    "studentCode": "HS-0133",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-13",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 322,
+    "studentCode": "HS-0105",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-02",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 323,
+    "studentCode": "HS-0128",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-10",
+    "method": "Chuyển khoản",
+    "note": ""
+  },
+  {
+    "origId": 324,
+    "studentCode": "HS-0228",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 325,
+    "studentCode": "HS-0047",
+    "className": "Anh văn 9",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 328,
+    "studentCode": "HS-0143",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-11-13",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 329,
+    "studentCode": "HS-0162",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 330,
+    "studentCode": "HS-0319",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 331,
+    "studentCode": "HS-0316",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-11-09",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 332,
+    "studentCode": "HS-0317",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-11-09",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 333,
+    "studentCode": "HS-0321",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-11-01",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV"
+  },
+  {
+    "origId": 334,
+    "studentCode": "HS-0322",
+    "className": "Văn 9 (1)",
+    "amount": 3900000,
+    "date": "2026-11-08",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV"
+  },
+  {
+    "origId": 335,
+    "studentCode": "HS-0083",
+    "className": "Anh văn 9 chuyên B",
+    "amount": 1500000,
+    "date": "2026-10-11",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV"
+  },
+  {
+    "origId": 347,
+    "studentCode": "HS-0053",
+    "className": "Văn 9 (2)",
+    "amount": 900000,
+    "date": "2026-04-26",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4"
+  },
+  {
+    "origId": 393,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-23",
+    "method": "Chuyển khoản",
+    "note": "23/10 mới đóng do PH quên bấm xác nhận chuyển khoản"
+  },
+  {
+    "origId": 402,
+    "studentCode": "HS-0053",
+    "className": "Văn 9 (1)",
+    "amount": 2100000,
+    "date": "2026-07-04",
+    "method": "Chuyển khoản",
+    "note": "chuyển từ Văn 9 (2)"
+  },
+  {
+    "origId": 626,
+    "studentCode": "HS-0205",
+    "className": "Toán 6 nâng cao",
+    "amount": 1800000,
+    "date": "2026-11-01",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 660,
+    "studentCode": "HS-0241",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-11-19",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 661,
+    "studentCode": "HS-0005",
+    "className": "Anh văn 12",
+    "amount": 600000,
+    "date": "2026-11-19",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 662,
+    "studentCode": "HS-0013",
+    "className": "Anh văn 12",
+    "amount": 600000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 663,
+    "studentCode": "HS-0106",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 664,
+    "studentCode": "HS-0044",
+    "className": "Anh văn 9",
+    "amount": 300000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 665,
+    "studentCode": "HS-0043",
+    "className": "Anh văn 9",
+    "amount": 300000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 666,
+    "studentCode": "HS-0137",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 667,
+    "studentCode": "HS-0130",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 668,
+    "studentCode": "HS-0017",
+    "className": "Anh văn 12",
+    "amount": 600000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 669,
+    "studentCode": "HS-0015",
+    "className": "Anh văn 12",
+    "amount": 600000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 670,
+    "studentCode": "HS-0136",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-20",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 671,
+    "studentCode": "HS-0124",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-11-22",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 672,
+    "studentCode": "HS-0007",
+    "className": "Anh văn 12",
+    "amount": 600000,
+    "date": "2026-11-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 673,
+    "studentCode": "HS-0116",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-11-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 674,
+    "studentCode": "HS-0126",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-11-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 675,
+    "studentCode": "HS-0138",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 750000,
+    "date": "2026-11-25",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 676,
+    "studentCode": "HS-0164",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-11-19",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 677,
+    "studentCode": "HS-0168",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-11-23",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 678,
+    "studentCode": "HS-0166",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-11-27",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 679,
+    "studentCode": "HS-0205",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-09",
+    "method": "Tiền mặt",
+    "note": ""
+  },
+  {
+    "origId": 680,
+    "studentCode": "HS-0205",
+    "className": "Toán 6 nâng cao",
+    "amount": 2700000,
+    "date": "2026-08-12",
+    "method": "Chuyển khoản",
+    "note": "Được Tống Tuấn Kiệt chuyển 2tr7"
+  }
+]

@@ -1,8 +1,11 @@
-// Seed — CHỈ cấu trúc (settings, phòng, nhân sự, lớp, ngày lễ, tài khoản admin).
-// KHÔNG seed học sinh / ghi danh / tiền / điểm danh (dữ liệu thật nhập sau).
-// Idempotent: chạy lại không trùng lặp (upsert theo unique key).
+// Seed — cấu trúc (settings, phòng, nhân sự, lớp, ngày lễ, tài khoản admin)
+// + dữ liệu thật (seed-data.ts: học sinh / ghi danh / tiền / điểm danh / overrides
+// + tài khoản phannguyendangkhoa), đọc từ prisma/data/data-*.json.
+// Idempotent: chạy lại không trùng lặp (upsert theo unique key / id).
+// Cuối seed-data.ts có assertions — lệch mốc dữ liệu thật thì seed dừng lại.
 import { PrismaClient } from "@prisma/client";
 import crypto from "crypto";
+import { seedRealData } from "./seed-data";
 
 const prisma = new PrismaClient();
 
@@ -28,11 +31,11 @@ const SETTINGS: Record<string, string> = {
 };
 
 const ROOMS = [
-  { name: "Hội trường", gridLabel: "Hội trường", defaultPrice: 1100000 },
+  { name: "Hội trường", gridLabel: "P.80", defaultPrice: 1100000 },
   { name: "Phòng 5", gridLabel: "P.40", defaultPrice: 600000 },
   { name: "Phòng 6", gridLabel: "P.40", defaultPrice: 600000 },
   { name: "Phòng 4", gridLabel: "P.20", defaultPrice: 400000 },
-  { name: "Phòng 4 - VP", gridLabel: "Văn phòng", defaultPrice: 0 },
+  { name: "Phòng 4 - VP", gridLabel: "P.20", defaultPrice: 0 },
 ];
 
 type StaffSeed = {
@@ -58,8 +61,11 @@ const STAFF: StaffSeed[] = [
   { name: "Phạm Hà Kim Ngân", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null },
 ];
 
-// Lưu ý: phòng của AV9A / AV9B / AV12 / Toán 9 / Toán 9NC / Toán 10 là suy luận
-// hợp lý từ dữ liệu nghiệm thu; người dùng chỉnh được ở Thiết lập lớp.
+// Phòng / lịch / giáo viên của 18 lớp lấy theo dữ liệu thật từ artifact gốc
+// (đọc ngày 2026-12-03, xem prisma/data/data-master.json). Giá phòng theo slot:
+// chỉ Anh văn 9 chuyên A khác giá mặc định của phòng — Hội trường 800.000đ
+// thay vì 1.100.000đ (đối chiếu data-master.json: 17/18 slot còn lại bằng đúng
+// room.defaultPrice nên để price null = dùng giá mặc định của phòng).
 // Thứ: 0=CN .. 6=T7.
 type ClassSeed = {
   name: string;
@@ -71,36 +77,37 @@ type ClassSeed = {
   startTime: string;
   endTime: string;
   room: string;
+  price?: number;
   teachers: { name: string; role: string; salary: number }[];
 };
 
 const CLASSES: ClassSeed[] = [
-  { name: "Toán 7", subject: "Toán", grade: 7, type: "Liên kết", tuition: 300000, weekday: 5, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Lê Thị Bích Đào", role: "Trợ giảng", salary: 375000 }] },
+  { name: "Toán 7", subject: "Toán", grade: 7, type: "Liên kết", tuition: 300000, weekday: 5, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1000000 }, { name: "Phan Lê Phi Lâm", role: "GV phụ", salary: 1000000 }, { name: "Phạm Hà Kim Ngân", role: "Trợ giảng", salary: 375000 }] },
   { name: "Toán 8", subject: "Toán", grade: 8, type: "Liên kết", tuition: 300000, weekday: 4, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
-  { name: "Toán 9", subject: "Toán", grade: 9, type: "Liên kết", tuition: 300000, weekday: 4, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
-  { name: "Toán 10", subject: "Toán", grade: 10, type: "Liên kết", tuition: 300000, weekday: 5, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }] },
+  { name: "Toán 9", subject: "Toán", grade: 9, type: "Liên kết", tuition: 300000, weekday: 4, startTime: "17:30", endTime: "20:00", room: "Phòng 5", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
+  { name: "Toán 10", subject: "Toán", grade: 10, type: "Liên kết", tuition: 300000, weekday: 5, startTime: "17:30", endTime: "20:30", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Lê Thị Bích Đào", role: "Trợ giảng", salary: 375000 }] },
   { name: "Toán 11A", subject: "Toán", grade: 11, type: "Liên kết", tuition: 300000, weekday: 1, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Lê Thị Bích Đào", role: "Trợ giảng", salary: 375000 }] },
-  { name: "Toán 11B", subject: "Toán", grade: 11, type: "Liên kết", tuition: 300000, weekday: 3, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }] },
-  { name: "Toán 12", subject: "Toán", grade: 12, type: "Liên kết", tuition: 300000, weekday: 1, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Lê Thị Bích Đào", role: "Trợ giảng", salary: 375000 }] },
-  { name: "Toán 6 NC", subject: "Toán", grade: 6, type: "Liên kết", tuition: 300000, weekday: 0, startTime: "13:30", endTime: "16:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }] },
-  { name: "Toán 8 NC", subject: "Toán", grade: 8, type: "Liên kết", tuition: 300000, weekday: 3, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
-  { name: "Toán 9 NC", subject: "Toán", grade: 9, type: "Liên kết", tuition: 300000, weekday: 2, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 2000000 }, { name: "Phan Lê Phi Lâm", role: "GV chính", salary: 2000000 }] },
+  { name: "Toán 11B", subject: "Toán", grade: 11, type: "Liên kết", tuition: 300000, weekday: 3, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
+  { name: "Toán 12", subject: "Toán", grade: 12, type: "Liên kết", tuition: 300000, weekday: 1, startTime: "17:30", endTime: "20:00", room: "Phòng 6", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Lê Thị Bích Đào", role: "Trợ giảng", salary: 375000 }] },
+  { name: "Toán 6 nâng cao", subject: "Toán", grade: 6, type: "Liên kết", tuition: 300000, weekday: 0, startTime: "13:30", endTime: "16:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }] },
+  { name: "Toán 8 nâng cao", subject: "Toán", grade: 8, type: "Liên kết", tuition: 300000, weekday: 3, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 1500000 }, { name: "Phan Lê Phi Lâm", role: "Trợ giảng", salary: 375000 }] },
+  { name: "Toán 9 nâng cao", subject: "Toán", grade: 9, type: "Liên kết", tuition: 300000, weekday: 2, startTime: "17:30", endTime: "20:00", room: "Phòng 5", teachers: [{ name: "Nguyễn Chí Trung", role: "GV chính", salary: 2000000 }, { name: "Phan Lê Phi Lâm", role: "GV chính", salary: 2000000 }, { name: "Phan Nguyễn Đăng Khoa", role: "Trợ giảng", salary: 375000 }] },
   { name: "Văn 9 (1)", subject: "Văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 0, startTime: "13:30", endTime: "16:00", room: "Hội trường", teachers: [{ name: "Đoàn Thị Hải Lý", role: "GV chính", salary: 1000000 }] },
   { name: "Văn 9 (2)", subject: "Văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 0, startTime: "16:30", endTime: "19:00", room: "Phòng 5", teachers: [{ name: "Đoàn Thị Hải Lý", role: "GV chính", salary: 1000000 }] },
   { name: "Anh văn 8 chuyên", subject: "Anh văn", grade: 8, type: "Liên kết", tuition: 300000, weekday: 2, startTime: "17:35", endTime: "19:35", room: "Phòng 6", teachers: [{ name: "Nguyễn Tuấn Anh", role: "GV chính", salary: 1500000 }] },
-  { name: "Anh văn 9 chuyên A", subject: "Anh văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 1, startTime: "17:35", endTime: "19:35", room: "Phòng 5", teachers: [{ name: "Nguyễn Tuấn Anh", role: "GV chính", salary: 1500000 }] },
-  { name: "Anh văn 9 chuyên B", subject: "Anh văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 4, startTime: "17:35", endTime: "19:35", room: "Phòng 6", teachers: [{ name: "Nguyễn Tuấn Anh", role: "GV chính", salary: 1500000 }] },
+  { name: "Anh văn 9 chuyên A", subject: "Anh văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 1, startTime: "17:35", endTime: "19:35", room: "Hội trường", price: 800000, teachers: [{ name: "Nguyễn Tuấn Anh", role: "GV chính", salary: 1500000 }] },
+  { name: "Anh văn 9 chuyên B", subject: "Anh văn", grade: 9, type: "Liên kết", tuition: 300000, weekday: 4, startTime: "17:35", endTime: "19:35", room: "Hội trường", teachers: [{ name: "Nguyễn Tuấn Anh", role: "GV chính", salary: 1500000 }] },
   { name: "Anh văn 9 chuyên C", subject: "Anh văn", grade: 9, type: "Tự mở", tuition: 375000, weekday: 3, startTime: "17:30", endTime: "20:30", room: "Phòng 4", teachers: [{ name: "Nguyễn Thị Thanh Tâm", role: "GV chính", salary: 2000000 }] },
   { name: "Anh văn 9", subject: "Anh văn", grade: 9, type: "Tự mở", tuition: 300000, weekday: 1, startTime: "17:30", endTime: "20:00", room: "Phòng 4", teachers: [{ name: "Nguyễn Thị Thanh Tâm", role: "GV chính", salary: 2000000 }] },
   { name: "Anh văn 12", subject: "Anh văn", grade: 12, type: "Tự mở", tuition: 300000, weekday: 0, startTime: "13:30", endTime: "16:00", room: "Phòng 5", teachers: [{ name: "Nguyễn Thị Thanh Tâm", role: "GV chính", salary: 2000000 }] },
 ];
 
 const HOLIDAYS = [
-  { date: "2026-08-31", name: "Nghỉ lễ" },
-  { date: "2026-09-01", name: "Nghỉ lễ" },
+  { date: "2026-08-31", name: "Nghỉ toàn trung tâm" },
+  { date: "2026-09-01", name: "Nghỉ toàn trung tâm" },
   { date: "2026-09-02", name: "Quốc khánh" },
-  { date: "2026-11-20", name: "Nghỉ lễ" },
-  { date: "2026-11-24", name: "Nghỉ lễ" },
+  { date: "2026-11-20", name: "Nghỉ toàn trung tâm" },
+  { date: "2026-11-24", name: "Nghỉ toàn trung tâm" },
 ];
 
 const ALL_PERMISSIONS = ["classes", "tuitionStats", "attendance", "acceptance", "staff", "staffAttendance", "report", "settlement", "settings", "accounts"];
@@ -150,10 +157,10 @@ async function main() {
     if (slot) {
       await prisma.classSlot.update({
         where: { id: slot.id },
-        data: { weekday: c.weekday, startTime: c.startTime, endTime: c.endTime, roomId },
+        data: { weekday: c.weekday, startTime: c.startTime, endTime: c.endTime, roomId, price: c.price ?? null },
       });
     } else {
-      await prisma.classSlot.create({ data: { classId: cls.id, weekday: c.weekday, startTime: c.startTime, endTime: c.endTime, roomId } });
+      await prisma.classSlot.create({ data: { classId: cls.id, weekday: c.weekday, startTime: c.startTime, endTime: c.endTime, roomId, price: c.price ?? null } });
     }
     for (const t of c.teachers) {
       const staffId = staffByName.get(t.name)!;
@@ -185,6 +192,10 @@ async function main() {
       },
     });
   }
+  // Dữ liệu thật (324 HS / 378 ghi danh / 341 khoản / 3.105 điểm danh / 12 overrides
+  // + tài khoản phannguyendangkhoa) — xem prisma/seed-data.ts. Chạy sau phần cấu trúc
+  // vì cần classes/rooms/staff/holidays/admin đã có sẵn.
+  await seedRealData(prisma);
   console.log("Seed xong: settings, rooms, staff, classes, holidays, admin.");
 }
 

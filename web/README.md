@@ -48,10 +48,24 @@ npm run prisma:seed          # seed cấu trúc (xem dưới)
 npm run dev                  # http://localhost:3000
 ```
 
-Seed chỉ tạo cấu trúc, **không có học sinh/ghi danh/tiền thật**:
-tài khoản admin, 18 lớp + thời khóa biểu + phòng + giáo viên, 5 phòng,
-14 settings, 11 nhân sự, 5 ngày nghỉ mẫu. Học sinh và học phí nhập mới
-trong hệ thống.
+Seed tạo cấu trúc **và toàn bộ dữ liệu thật** (đọc ngày 2026-12-03 từ hệ
+thống gốc, lưu ở `prisma/data/data-*.json`): tài khoản admin +
+phannguyendangkhoa, 18 lớp + thời khóa biểu + phòng + giáo viên, 5 phòng,
+14 settings, 11 nhân sự, 5 ngày nghỉ, và:
+
+| Dữ liệu | Số lượng |
+|---|---|
+| Học sinh | 324 (id gốc 1–325, thiếu 213) |
+| Ghi danh | 378 |
+| Khoản đóng | 341 — tổng **858.175.000đ** (Chuyển khoản 513.950.000đ, Tiền mặt 335.225.000đ, Thầy/Cô 9.000.000đ) |
+| Điểm danh | 3.105 dấu (present / unexcused) |
+| Session overrides | 12 |
+| Lớp / nhân sự / ngày nghỉ | 18 / 11 / 5 |
+
+Seed lại: `npm run prisma:seed` (idempotent — chạy lại không trùng).
+Cuối seed có assertions đếm lại từng mốc trên; lệch mốc nào seed dừng
+và báo lỗi. Kiểm tra dữ liệu gốc không cần DB:
+`node prisma/data/verify-data.mjs` (35 mốc, phải ALL PASS).
 
 ### Tài khoản mặc định
 
@@ -60,6 +74,13 @@ trong hệ thống.
   (mặc định `Dt@ChangeMe2026!` nếu không đặt).
 - **Đổi mật khẩu ngay sau lần đăng nhập đầu tiên** (mục Quản lý tài khoản →
   "Đổi mật khẩu của tôi").
+- **Tên đăng nhập:** `phannguyendangkhoa` (trợ giảng Phan Nguyễn Đăng Khoa,
+  quyền điểm danh + nghiệm thu phòng) — mật khẩu `SEED_KHOA_PASSWORD`
+  (mặc định `Khoa@ChangeMe2026!` nếu không đặt), **cũng bắt buộc đổi sau
+  lần đăng nhập đầu**.
+- Hash mật khẩu thật của hệ gốc **không** được copy sang: cả 2 tài khoản
+  trên đều tạo lại với mật khẩu mặc định mới. Mật khẩu admin gốc trong
+  hệ Muse không bị đổi; không có dữ liệu nào ghi ngược lại hệ gốc.
 
 ## Deploy
 
@@ -109,7 +130,20 @@ web/
   prisma/
     schema.prisma            # 21 bảng (PostgreSQL)
     seed.ts                  # seed cấu trúc (idempotent)
+    seed-data.ts             # seed dữ liệu thật (324 HS / 378 ghi danh /
+                             #   341 khoản / 3.105 điểm danh / 12 overrides,
+                             #   + tài khoản phannguyendangkhoa; có assertions)
+    data/
+      data-students.json     # 324 học sinh + 378 ghi danh
+      data-payments.json     # 341 khoản đóng (858.175.000đ)
+      data-attendance.json   # 3.105 dấu điểm danh
+      data-overrides.json    # 12 overrides
+      data-master.json       # 18 lớp + slot + giáo viên, 5 phòng,
+                             #   settings, 11 nhân sự, 5 ngày nghỉ
+      verify-data.mjs        # kiểm tra 35 mốc dữ liệu (không cần DB)
     migrations/0001_init/    # migration khởi tạo
+    migrations/20261203150000_slot_price_nullable_override/
+                             # ClassSlot.price + SessionOverride.classSessionId nullable
   src/
     app/
       login/                 # trang đăng nhập
@@ -140,4 +174,43 @@ web/
   **không trừ buổi Vp** — khớp cách tính của hệ thống gốc (đối soát = B1 ×
   1,1; Vp chỉ là cách phân bổ tiền văn phòng trong hóa đơn B5).
 - **Báo cáo tháng** tính theo học phí **phải thu** (ghi rõ trong UI).
-- Không có dữ liệu học sinh/tiền thật trong repo — chỉ seed cấu trúc.
+- **Dữ liệu thật đã có trong repo** (`prisma/data/data-*.json`, seed bằng
+  `npm run prisma:seed`); mã HS dùng không gian mã backup (HS-0001…HS-0325,
+  thiếu HS-0213) chứ không phải mã tự sinh của hệ mới.
+
+## Trường hợp đặc biệt trong dữ liệu thật (giữ nguyên trạng, không tự sửa)
+
+- **Trịnh Khiết Tường (HS-0036, Anh văn 8 chuyên):** end_date gốc trong
+  Sheets là chuỗi `'Con GV'` (lỗi dữ liệu) — đã lưu endDate NULL và giữ
+  nguyên ghi chú trong note của ghi danh.
+- **Trịnh Quỳnh Chi (HS-0193, Toán 12):** trạng thái Bảo lưu nhưng không
+  có ngày bảo lưu trong bất kỳ nguồn nào — endDate NULL (sổ học phí tính
+  0 buổi mọi tháng theo đúng quy tắc E1).
+- **Nguyễn Mạnh Huy (HS-0089):** 3 ghi danh (AV9C, Văn 9 (2), AV9B).
+  **Châu Anh Khôi (HS-0053):** 4 ghi danh (Toán 9NC, Văn 9 (1), Văn 9 (2),
+  AV9A). **Toán 12 có 30 học sinh** (không phải 28 như mốc cũ).
+- **Override id=2 (AV12 hủy 30/08):** `classSessionId` NULL — dòng riêng,
+  không gộp với id=1; schema đã cho phép NULL và nghiệm thu liệt kê nó
+  là orphan. Các override khác giữ id gốc
+  (1, 2, 3, 4, 5, 8, 9, 10, 11, 13, 14, 15 — không đánh lại 1–12).
+- **Anh văn 9 chuyên A:** slot dùng Hội trường giá **800.000đ/buổi** thay
+  vì giá mặc định 1.100.000đ — lưu ở `ClassSlot.price` (null = dùng
+  `room.defaultPrice`); đây là slot duy nhất trong 18 lớp khác giá mặc
+  định. Tiền phòng theo buổi tính bằng `slot.price ?? room.defaultPrice`
+  (xem `src/lib/ledger.ts`).
+- Tài khoản `phannguyendangkhoa` trong hệ gốc có quyền
+  `studentAttendance`; hệ mới không có key này nên map sang
+  `attendance` + `acceptance`.
+
+## Lưu ý về migration mới (chưa chạy thử với DB sống)
+
+Migration `20261203150000_slot_price_nullable_override` (thêm
+`class_slots.price`, cho `session_overrides.classSessionId` thành NULL)
+được viết tay và đối chiếu bằng `prisma migrate diff` giữa schema cũ →
+schema mới (khớp đúng 2 câu ALTER), nhưng **chưa chạy thử với database
+Postgres sống** (sandbox không có Postgres). Khi deploy: chạy
+`npx prisma migrate deploy` rồi `npm run prisma:seed`; assertions cuối
+seed sẽ kiểm chứng đủ các mốc dữ liệu thật, lệch mốc nào seed dừng lại.
+Tương tự, `npm run build` đã chạy thành công trong sandbox nhưng seed
+thật chưa từng chạy với DB sống — lần deploy đầu tiên là lần kiểm chứng
+thật sự của seed.

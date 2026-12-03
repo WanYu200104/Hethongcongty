@@ -93,6 +93,9 @@ model ClassSlot {
   endTime   String
   roomId    Int
   room      Room      @relation(fields: [roomId], references: [id])
+  // Giá phòng riêng của slot (đồng/buổi). NULL = dùng room.defaultPrice.
+  // Chỉ Anh văn 9 chuyên A khác giá mặc định: Hội trường 800.000đ thay vì 1.100.000đ.
+  price     Int?
 
   @@map("class_slots")
 }
@@ -222,8 +225,10 @@ model StudentAttendance {
 }
 
 model SessionOverride {
-  id                  Int      @id @default(autoincrement())
-  classSessionId      Int
+  id                  Int       @id @default(autoincrement())
+  // Nullable: override gốc id=2 (AV12 hủy 30/08) có classSessionId NULL
+  // (dòng riêng, không gộp với id=1) — giữ NULL nguyên trạng, tính là orphan.
+  classSessionId      Int?
   date                DateTime
   kind                String
   roomId              Int?

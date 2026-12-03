@@ -8,6 +8,8 @@ export type SlotLike = {
   startTime: string;
   endTime: string;
   roomId: number;
+  // Giá phòng riêng của slot; null/undefined = dùng room.defaultPrice.
+  price?: number | null;
 };
 
 export type SessionOccurrence = {
@@ -34,7 +36,7 @@ export type ClassLike = {
 };
 
 type OverrideRow = {
-  classSessionId: number;
+  classSessionId: number | null;
   date: Date;
   kind: string;
   roomId: number | null;
@@ -110,6 +112,9 @@ export async function generateSessions(
       const sub = ovs.find((o) => o.kind === "substitute" && o.teacherId != null);
       const roomId = roomChange?.roomId ?? slot.roomId;
       const room = roomById.get(roomId);
+      // Giá phòng buổi này: đổi phòng => giá mặc định của phòng mới;
+      // không đổi => giá riêng của slot (nếu có), else giá mặc định của phòng.
+      const price = roomChange ? room?.defaultPrice ?? 0 : slot.price ?? room?.defaultPrice ?? 0;
       sessions.push({
         date: dateStr,
         weekday,
@@ -118,7 +123,7 @@ export async function generateSessions(
         roomId,
         roomName: room?.name ?? "",
         roomLabel: room?.gridLabel ?? "",
-        price: room?.defaultPrice ?? 0,
+        price,
         isCancelled,
         isHoliday,
         isOnline,
@@ -137,6 +142,9 @@ export async function generateSessions(
     if (!slot) continue;
     const roomId = o.roomId ?? slot.roomId;
     const room = roomById.get(roomId);
+    // Buổi bù/thêm: đổi phòng (roomId riêng) => giá mặc định phòng đó;
+    // không đổi => giá riêng của slot, else giá mặc định của phòng.
+    const price = o.roomId != null ? room?.defaultPrice ?? 0 : slot.price ?? room?.defaultPrice ?? 0;
     sessions.push({
       date: dateStr,
       weekday: parseDate(dateStr)!.getUTCDay(),
@@ -145,7 +153,7 @@ export async function generateSessions(
       roomId,
       roomName: room?.name ?? "",
       roomLabel: room?.gridLabel ?? "",
-      price: room?.defaultPrice ?? 0,
+      price,
       isCancelled: false,
       isHoliday: holidayDates.has(dateStr),
       isOnline: false,

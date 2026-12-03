@@ -1,0 +1,6860 @@
+[
+  {
+    "origId": 1,
+    "code": "HS-0001",
+    "name": "Diệp Thuỳ Bảo Hân",
+    "school": "THPT Bùi Thị Xuân",
+    "phone": "0915904141",
+    "parentName": "Diệp Tấn Cường",
+    "parentPhone": "0918330761",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 2,
+    "code": "HS-0002",
+    "name": "Dương Vũ Quỳnh Anh",
+    "school": "THPT Bùi Thị Xuân",
+    "phone": "0914818565",
+    "parentName": "Vũ Thị Vân Anh",
+    "parentPhone": "0946019595",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 3,
+    "code": "HS-0003",
+    "name": "Hoàng An Hiên",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0902759193",
+    "parentName": "Cung Thị Hồng Giao",
+    "parentPhone": "0909251347",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 4,
+    "code": "HS-0004",
+    "name": "Huỳnh Hương Vạn Hạnh",
+    "school": "THPT Marie Curie",
+    "phone": "0889501109",
+    "parentName": "Bùi Thị Giáng Hương",
+    "parentPhone": "0913933190",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 12",
+        "startDate": "2026-11-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 5,
+    "code": "HS-0005",
+    "name": "Lê Nguyễn Hà My",
+    "school": "THPT Gia Định",
+    "phone": "0909502275",
+    "parentName": "Nguyễn Thị Thanh Hà",
+    "parentPhone": "0935100576",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 6,
+    "code": "HS-0006",
+    "name": "Nguyễn Công Hào",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0906031209",
+    "parentName": "Trần Thị Hạnh Nhân",
+    "parentPhone": "0918001840",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-10-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 7,
+    "code": "HS-0007",
+    "name": "Nguyễn Ngọc Khánh Linh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0916767865",
+    "parentName": "Nguyễn Trần Hoàng Dung",
+    "parentPhone": "0938001638",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 8,
+    "code": "HS-0008",
+    "name": "Nguyễn Phát Đạt",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0981220859",
+    "parentName": "Nguyễn Thị Hoàng Cúc",
+    "parentPhone": "0905044170",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 9,
+    "code": "HS-0009",
+    "name": "Nguyễn Trường Vũ",
+    "school": "THPT Long Thới",
+    "phone": "0368417300",
+    "parentName": "Nguyễn Thị Hằng",
+    "parentPhone": "0966521401",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-11-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 10,
+    "code": "HS-0010",
+    "name": "Phan Nguyễn Hải Anh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0903669268",
+    "parentName": "Nguyễn Minh Đức",
+    "parentPhone": "0901993636",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-07-12",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 11,
+    "code": "HS-0011",
+    "name": "Trương Bảo Nguyên",
+    "school": "THCS-THPT Trần Đại Nghĩa",
+    "phone": "0764762929",
+    "parentName": "Phạm Thị Minh Loan",
+    "parentPhone": "0909675988",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-28",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 12,
+    "code": "HS-0012",
+    "name": "Trần Huỳnh Mỹ Phúc",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0858272707",
+    "parentName": "Huỳnh Thị Mộng Tuyền",
+    "parentPhone": "0913442103",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 13,
+    "code": "HS-0013",
+    "name": "Trần Lê Yến Nhi",
+    "school": "THPT Chuyên Lê Hồng Phong",
+    "phone": "0912629492",
+    "parentName": "Trần Minh Cường",
+    "parentPhone": "0913159991",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-09-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 14,
+    "code": "HS-0014",
+    "name": "Trần Nguyễn Minh Khang",
+    "school": "THCS-THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Liên hệ qua cô Tâm",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 15,
+    "code": "HS-0015",
+    "name": "Võ Ngọc Huy",
+    "school": "THPT Võ Thị Sáu",
+    "phone": "0901608233",
+    "parentName": "Võ Yến Nhi",
+    "parentPhone": "0903641785",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 16,
+    "code": "HS-0016",
+    "name": "Vũ Hoàng Danh",
+    "school": "THPT Nguyễn Thượng Hiền",
+    "phone": "0932610257",
+    "parentName": "Vũ Thị Kim Thoa",
+    "parentPhone": "0765441329",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-08-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 17,
+    "code": "HS-0017",
+    "name": "Đặng Thái Bảo Khanh",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0763240125",
+    "parentName": "Đoàn Thị Thanh Trà",
+    "parentPhone": "0913383852",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 18,
+    "code": "HS-0018",
+    "name": "Đỗ Quang Huy",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0943983198",
+    "parentName": "Nguyễn Linh Hương",
+    "parentPhone": "0919969916",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 12",
+        "startDate": "2026-08-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 19,
+    "code": "HS-0019",
+    "name": "Hoàng Đăng Gia Tín",
+    "school": "Trung học THSG",
+    "phone": "0825288013",
+    "parentName": "Đặng Thị Hậu Hà",
+    "parentPhone": "0918603273",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 20,
+    "code": "HS-0020",
+    "name": "Hà Phúc An",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Lê Thị Mỹ Nhung",
+    "parentPhone": "0917593368",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 21,
+    "code": "HS-0021",
+    "name": "Hồ Khôi Minh Thy",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0849594797",
+    "parentName": "Châu Phương Thảo",
+    "parentPhone": "0909000836",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 22,
+    "code": "HS-0022",
+    "name": "Lê Phúc Nguyên",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Phạm Thị Thanh Nga",
+    "parentPhone": "0908071282",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 23,
+    "code": "HS-0023",
+    "name": "Lê Thiên Kim",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Nguyễn Phương Quỳnh",
+    "parentPhone": "0936227371",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 24,
+    "code": "HS-0024",
+    "name": "Lê Xuân Bách",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0364046289",
+    "parentName": "Hồ Thị Mười",
+    "parentPhone": "0918501625",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 25,
+    "code": "HS-0025",
+    "name": "Lương Ngọc Gia Hân",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Mai Xuân Nhật Vy",
+    "parentPhone": "0908017397",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 26,
+    "code": "HS-0026",
+    "name": "Nguyễn Lưu Thành Tân",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Nguyễn Thị Quyên",
+    "parentPhone": "0903685190",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 27,
+    "code": "HS-0027",
+    "name": "Nguyễn Minh Đức",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Nguyễn Thị Lan Hương",
+    "parentPhone": "0908292011",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 28,
+    "code": "HS-0028",
+    "name": "Nguyễn Tạ An Bình",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0819839639",
+    "parentName": "Tạ Thị Thanh Hoa",
+    "parentPhone": "0824070799",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 29,
+    "code": "HS-0029",
+    "name": "Nguyễn Võ Gia My",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "",
+    "parentName": "Võ Thị Thanh Phương",
+    "parentPhone": "0909358559",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 30,
+    "code": "HS-0030",
+    "name": "Nguyễn Văn Khánh",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Nguyễn Trung Kiên",
+    "parentPhone": "0909525515",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 31,
+    "code": "HS-0031",
+    "name": "Nguyễn Ý Mai",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0869354350",
+    "parentName": "Nguyễn Ngọc Hân",
+    "parentPhone": "0973200620",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 32,
+    "code": "HS-0032",
+    "name": "Nguyễn Đỗ Ngọc Khánh",
+    "school": "Trung học THSG",
+    "phone": "0789324369",
+    "parentName": "Đỗ Thị Dung",
+    "parentPhone": "0907789520",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 33,
+    "code": "HS-0033",
+    "name": "Nguyễn Đức Thanh",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "",
+    "parentName": "Đào Lê Phương Nga",
+    "parentPhone": "0833171728",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 34,
+    "code": "HS-0034",
+    "name": "Ngô Phương Nhiên",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0902372609",
+    "parentName": "Trần Khánh Phương",
+    "parentPhone": "0960584041",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 35,
+    "code": "HS-0035",
+    "name": "Phạm Tuấn Kiệt",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0901292541",
+    "parentName": "Lê Thị Lộc",
+    "parentPhone": "0976272416",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-22",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 36,
+    "code": "HS-0036",
+    "name": "Trịnh Khiết Tường",
+    "school": "THCS Thực hành Sài Gòn",
+    "phone": "0902999432",
+    "parentName": "Trịnh Đình Thảo",
+    "parentPhone": "0903385838",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học; end_date gốc là chuỗi 'Con GV' (lỗi Sheets)"
+      }
+    ]
+  },
+  {
+    "origId": 37,
+    "code": "HS-0037",
+    "name": "Vũ Đức Nam",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Phạm Thị Hồng Tư",
+    "parentPhone": "090319905",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 38,
+    "code": "HS-0038",
+    "name": "Đặng Phước Bảo Ngân",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0903522269",
+    "parentName": "Hồ Thị Thu Thảo",
+    "parentPhone": "0903522269",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 8 chuyên",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 39,
+    "code": "HS-0039",
+    "name": "Hoàng Nam Khánh",
+    "school": "THCS Huỳnh Khương Ninh",
+    "phone": "0989256008",
+    "parentName": "Nguyễn Thị Mai Hương",
+    "parentPhone": "0989256008",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-06",
+        "endDate": "2026-09-14",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 40,
+    "code": "HS-0040",
+    "name": "Hoàng Trần Gia Bảo",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-09-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 41,
+    "code": "HS-0041",
+    "name": "Lê Hoàng Nguyễn Nam",
+    "school": "THCS Chi Lăng",
+    "phone": "0903442454",
+    "parentName": "Lê Hoàng Lâm",
+    "parentPhone": "0903937372",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": "2026-06-25",
+        "status": "Chuyển lớp",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 42,
+    "code": "HS-0042",
+    "name": "Nguyễn Lê Khánh Vy",
+    "school": "Royal School",
+    "phone": "0975452926",
+    "parentName": "Lê Thị Thanh Tâm",
+    "parentPhone": "0938330886",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-06",
+        "endDate": "2026-09-28",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 43,
+    "code": "HS-0043",
+    "name": "Nguyễn Minh Vũ",
+    "school": "THCS Lương Định Của",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "0908032008",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-08-10",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 44,
+    "code": "HS-0044",
+    "name": "Nguyễn Ngọc Anh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0903372107",
+    "parentName": "Lê Vũ Bảo Ngọc",
+    "parentPhone": "0908148567",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 45,
+    "code": "HS-0045",
+    "name": "Nguyễn Thanh Thảo Vy",
+    "school": "THPT Lương Thế Vinh",
+    "phone": "0908187566",
+    "parentName": "Trương Thị Thanh Mỹ",
+    "parentPhone": "0909625569",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": "2026-07-16",
+        "status": "Chuyển lớp",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-20",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-18",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-16",
+        "endDate": "2026-06-16",
+        "status": "Chuyển lớp",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 46,
+    "code": "HS-0046",
+    "name": "Phạm Quỳnh Anh",
+    "school": "THCS Bình An",
+    "phone": "",
+    "parentName": "Nguyễn Thị Thu Trang",
+    "parentPhone": "0978833509",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-10-12",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9",
+        "startDate": "2026-08-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-10-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 47,
+    "code": "HS-0047",
+    "name": "Trịnh Hà Kim Thư",
+    "school": "THCS Cát Lái",
+    "phone": "0815642652",
+    "parentName": "Trần Thị Trang",
+    "parentPhone": "0918557678",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-09-28",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 48,
+    "code": "HS-0048",
+    "name": "Võ Phan Mỹ Hà",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0903716354",
+    "parentName": "Phan Thị Hồng Xuân",
+    "parentPhone": "0909727688",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-10-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 49,
+    "code": "HS-0049",
+    "name": "Đặng Vũ Khánh Linh",
+    "school": "THCS Đức Trí",
+    "phone": "",
+    "parentName": "Vũ Thị Hà Giang",
+    "parentPhone": "0764167313",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-07-06",
+        "endDate": "2026-07-06",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Toán 9",
+        "startDate": "2026-07-09",
+        "endDate": "2026-07-09",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 50,
+    "code": "HS-0050",
+    "name": "Bùi Mai Khanh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0766667070",
+    "parentName": "Bùi Phú Nhân",
+    "parentPhone": "0919149976",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 51,
+    "code": "HS-0051",
+    "name": "Bùi Minh Trí",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Bùi Xuân Dũng",
+    "parentPhone": "0985793385",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 52,
+    "code": "HS-0052",
+    "name": "Bùi Ngọc Khánh Vân",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0853944494",
+    "parentName": "Đỗ Thị Như Ý",
+    "parentPhone": "0918426265",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 53,
+    "code": "HS-0053",
+    "name": "Châu Anh Khôi",
+    "school": "THCS Thực hành Sài Gòn",
+    "phone": "0909485178",
+    "parentName": "Châu Hữu Tín",
+    "parentPhone": "0909566274",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-05",
+        "endDate": "2026-11-29",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-07-04",
+        "status": "Chuyển lớp",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 54,
+    "code": "HS-0054",
+    "name": "Hoàng Lan Chi",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0968652405",
+    "parentName": "Vy Quỳnh Lan",
+    "parentPhone": "0963790312",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 55,
+    "code": "HS-0055",
+    "name": "Hoàng Nguyễn Vương Minh",
+    "school": "THCS Ngô Sĩ Liên",
+    "phone": "0933812288",
+    "parentName": "Nguyễn Thị Thanh Vy",
+    "parentPhone": "0988311176",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 56,
+    "code": "HS-0056",
+    "name": "Huỳnh Hoàng Long",
+    "school": "Thực hành Sài Gòn",
+    "phone": "0908944142",
+    "parentName": "Trương Thị Minh Tuyết",
+    "parentPhone": "0909941142",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 57,
+    "code": "HS-0057",
+    "name": "Huỳnh Nhật Quang",
+    "school": "Trung học Thực hành Sài Gòn",
+    "phone": "0932369868",
+    "parentName": "Lê Thị Hoàng Oanh",
+    "parentPhone": "0932369868",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-07-05",
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 58,
+    "code": "HS-0058",
+    "name": "Hồ Lương Bảo Minh",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0773081012",
+    "parentName": "Lương Thị Diễm",
+    "parentPhone": "0909824009",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 59,
+    "code": "HS-0059",
+    "name": "Lê Phạm Thanh Nguyên",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0985629347",
+    "parentName": "Lê Huỳnh Quang",
+    "parentPhone": "0908622507",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 60,
+    "code": "HS-0060",
+    "name": "Lê Quang Tân",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0931411447",
+    "parentName": "Lê Quang Tùng",
+    "parentPhone": "0909922285",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 61,
+    "code": "HS-0061",
+    "name": "Lê Trần Khanh Linh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0363440536",
+    "parentName": "Trần Thị Ý Nhi",
+    "parentPhone": "0983474053",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 62,
+    "code": "HS-0062",
+    "name": "Nguyễn Huỳnh Phương Linh",
+    "school": "THPT Trần Đại Nghĩa",
+    "phone": "0357991173",
+    "parentName": "Huỳnh Thị Hoàng Ly",
+    "parentPhone": "0918693264",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 63,
+    "code": "HS-0063",
+    "name": "Nguyễn Kiều Quân",
+    "school": "THCS Nguyễn Du",
+    "phone": "0559467621",
+    "parentName": "Lại Trường Hà Vi",
+    "parentPhone": "0903624590",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 64,
+    "code": "HS-0064",
+    "name": "Nguyễn Nam Phương",
+    "school": "Huỳnh Khương Ninh",
+    "phone": "0365676950",
+    "parentName": "Tạ Huyền Thương",
+    "parentPhone": "0939246767",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 65,
+    "code": "HS-0065",
+    "name": "Nguyễn Nguyên Trúc",
+    "school": "Thực hành Sài Gòn",
+    "phone": "0938366598",
+    "parentName": "Đinh Trần Thanh Nguyên",
+    "parentPhone": "0903098984",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 66,
+    "code": "HS-0066",
+    "name": "Phan Anh",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0904775173",
+    "parentName": "Nguyễn Thị Kim Thanh",
+    "parentPhone": "0988003338",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 67,
+    "code": "HS-0067",
+    "name": "Phạm Băng Băng",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0707698123",
+    "parentName": "Nguyễn Thị Bích Vân",
+    "parentPhone": "0909610111",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": "2026-10-28",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 68,
+    "code": "HS-0068",
+    "name": "Phạm Thùy Dương",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0898281115",
+    "parentName": "Phạm Ngọc Ánh",
+    "parentPhone": "0932033840",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 69,
+    "code": "HS-0069",
+    "name": "Trương Nhật Thùy Anh",
+    "school": "TH – THCS PennSchool",
+    "phone": "0929655556",
+    "parentName": "Trần Thị Thanh Thủy",
+    "parentPhone": "0918250287",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 70,
+    "code": "HS-0070",
+    "name": "Trần Lý Khôi Nguyên",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Lý Ngọc Diệp",
+    "parentPhone": "0916040860",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 71,
+    "code": "HS-0071",
+    "name": "Trần Nguyên Khoa",
+    "school": "THCS Nguyễn Gia Thiều",
+    "phone": "0768782970",
+    "parentName": "Trần Khôi Nguyên",
+    "parentPhone": "0903344913",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 72,
+    "code": "HS-0072",
+    "name": "Trần Ngọc Phương Thảo",
+    "school": "THCS Hoàng Hoa Thám",
+    "phone": "0988450088",
+    "parentName": "Dương Thị Bích Ngọc",
+    "parentPhone": "0988450088",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 73,
+    "code": "HS-0073",
+    "name": "Võ Minh Tâm",
+    "school": "THCS Nguyễn Du",
+    "phone": "0941627356",
+    "parentName": "Đỗ Thị Thúy",
+    "parentPhone": "0945656465",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 74,
+    "code": "HS-0074",
+    "name": "Vũ Nguyên Bình",
+    "school": "THCS Hoa Lư",
+    "phone": "0937106778",
+    "parentName": "An",
+    "parentPhone": "0937106778",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 75,
+    "code": "HS-0075",
+    "name": "Vưu Nghị Dũng",
+    "school": "THCS Nguyễn Văn Trỗi",
+    "phone": "0918325306",
+    "parentName": "Đoàn Thị Cát Phi",
+    "parentPhone": "0918325306",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 76,
+    "code": "HS-0076",
+    "name": "Vương Hà Anh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0832005622",
+    "parentName": "Vũ Thị Hồng Lê",
+    "parentPhone": "0908558119",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 77,
+    "code": "HS-0077",
+    "name": "Vương Vũ Anh",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0832005722",
+    "parentName": "Vũ Thị Hồng Lê",
+    "parentPhone": "0908558119",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 78,
+    "code": "HS-0078",
+    "name": "Đặng Quốc Thắng",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0918149392",
+    "parentName": "Nguyễn Thị Thoa",
+    "parentPhone": "0918149392",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên A",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 79,
+    "code": "HS-0079",
+    "name": "Dương Quế Chi",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0707378866",
+    "parentName": "Dương Hồng Quang",
+    "parentPhone": "0916209468",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 80,
+    "code": "HS-0080",
+    "name": "Huỳnh Vũ Minh Châu",
+    "school": "Hiệp Phú",
+    "phone": "0383232478",
+    "parentName": "Huỳnh Quang Anh",
+    "parentPhone": "0935030919",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 81,
+    "code": "HS-0081",
+    "name": "Lâm Tú Quỳnh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0767310188",
+    "parentName": "Trần Hồng Châu",
+    "parentPhone": "0778938353",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 82,
+    "code": "HS-0082",
+    "name": "Lê Bảo Ngọc",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0901245210",
+    "parentName": "Nguyễn Thị Bảy",
+    "parentPhone": "0907054760",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 83,
+    "code": "HS-0083",
+    "name": "Lưu Hoàng Bảo Châu",
+    "school": "Trường Trần Đại Nghĩa",
+    "phone": "0933209685",
+    "parentName": "Nguyễn Thị Thanh Hương (mẹ)",
+    "parentPhone": "0908441844",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-07-01",
+        "endDate": "2026-09-02",
+        "status": "Đã nghỉ",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 84,
+    "code": "HS-0084",
+    "name": "Nguyễn Bảo Khánh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "Không có",
+    "parentName": "Châu Thị Thủy Tiên",
+    "parentPhone": "0948415200",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 85,
+    "code": "HS-0085",
+    "name": "Nguyễn Bảo Minh Châu",
+    "school": "Trần Đại Nghĩa",
+    "phone": "84842071729 (*)",
+    "parentName": "Bùi Thị Xuân Hiền",
+    "parentPhone": "09383904181 (*)",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 86,
+    "code": "HS-0086",
+    "name": "Nguyễn Gia Hân",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0333798380",
+    "parentName": "Huỳnh Kim Yến",
+    "parentPhone": "0909804949",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 87,
+    "code": "HS-0087",
+    "name": "Nguyễn Hữu Nhật Vương",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0934042876",
+    "parentName": "Phạm Thị Huyền Trang",
+    "parentPhone": "0901914357 (**)",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 88,
+    "code": "HS-0088",
+    "name": "Nguyễn Khoa Nam Anh",
+    "school": "THCS Nguyễn Gia Thiều",
+    "phone": "0909548889",
+    "parentName": "Nguyễn Thùy Lan Anh (mẹ)",
+    "parentPhone": "0909692468",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 89,
+    "code": "HS-0089",
+    "name": "Nguyễn Mạnh Huy",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0907138927",
+    "parentName": "Nguyễn Lan Anh",
+    "parentPhone": "0902038237",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-09-23",
+        "endDate": "2026-09-30",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-09-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 90,
+    "code": "HS-0090",
+    "name": "Nguyễn Ngọc Vân Giang",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0702040712",
+    "parentName": "Trần Thị Anh Thư",
+    "parentPhone": "0908657002",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 91,
+    "code": "HS-0091",
+    "name": "Nguyễn Phước Duy Long",
+    "school": "THCS Phạm Văn Trị (?)",
+    "phone": "Không nhớ",
+    "parentName": "Nguyễn Thị Thu Mai",
+    "parentPhone": "0918490666",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 92,
+    "code": "HS-0092",
+    "name": "Nguyễn Quang Hưng",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0766736248",
+    "parentName": "Nguyễn Thị Thu Hiền",
+    "parentPhone": "0943151569",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": "2026-09-09",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 93,
+    "code": "HS-0093",
+    "name": "Nguyễn Đăng Tùng Khang",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0387112222",
+    "parentName": "Nguyễn Thế Phương Ngọc",
+    "parentPhone": "0968604068",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 94,
+    "code": "HS-0094",
+    "name": "Nhâm Ngọc Hải Lam",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0971641732",
+    "parentName": "Nguyễn Ngọc Hiền",
+    "parentPhone": "0908852472",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 95,
+    "code": "HS-0095",
+    "name": "Phan Trần Thảo Nguyên",
+    "school": "Trung học Thực hành Sài Gòn",
+    "phone": "0964825541",
+    "parentName": "Trần Phương Dung",
+    "parentPhone": "0907970887",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 96,
+    "code": "HS-0096",
+    "name": "Phạm Diệp Phúc An",
+    "school": "THCS Võ Trường Toản",
+    "phone": "0903342898",
+    "parentName": "Diệp Ngọc Quế",
+    "parentPhone": "0908321498",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 97,
+    "code": "HS-0097",
+    "name": "Phạm Hà Phương",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0889358395",
+    "parentName": "Võ Thị Bích Ngọc",
+    "parentPhone": "0985939888",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 98,
+    "code": "HS-0098",
+    "name": "Phạm Khánh Duy",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0827914962",
+    "parentName": "Phạm Thị Long Khánh",
+    "parentPhone": "0793422768",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-09-29",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 99,
+    "code": "HS-0099",
+    "name": "Phạm Mỹ Hảo Châu",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0332348675",
+    "parentName": "Ng. Thị Hằng",
+    "parentPhone": "0787644168",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 100,
+    "code": "HS-0100",
+    "name": "Trương Hải Khôi",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0354810412",
+    "parentName": "Vũ Thị Thuận",
+    "parentPhone": "0977830634",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 101,
+    "code": "HS-0101",
+    "name": "Trương Mai Khanh",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0899080076",
+    "parentName": "Trần Thị Bích Hạnh",
+    "parentPhone": "0909580895",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 102,
+    "code": "HS-0102",
+    "name": "Trương Tú Nghi",
+    "school": "Trần Đại Nghĩa",
+    "phone": "0906986245",
+    "parentName": "Đoàn Thị Đào Tiên",
+    "parentPhone": "0901428333",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 103,
+    "code": "HS-0103",
+    "name": "Trần Hoàng Bách",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0934070648",
+    "parentName": "Trần Thanh Vũ (ba)",
+    "parentPhone": "0902030648",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 104,
+    "code": "HS-0104",
+    "name": "Trần Huệ Lam",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0976474980",
+    "parentName": "Đoàn Nữ Bảo Oanh",
+    "parentPhone": "0988705779",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 105,
+    "code": "HS-0105",
+    "name": "Trần Khả Ái",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0937308608",
+    "parentName": "Trần Thụy Huệ An (mẹ)",
+    "parentPhone": "0937688166",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-09-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 106,
+    "code": "HS-0106",
+    "name": "Trần Mẫn Nhi",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0909944884",
+    "parentName": "Trần Văn Nhân",
+    "parentPhone": "0916515158",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-10-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 107,
+    "code": "HS-0107",
+    "name": "Trần Nguyễn Duy Anh",
+    "school": "Trần Đại Nghĩa",
+    "phone": "—",
+    "parentName": "Nguyễn Thị Kim Oanh (mẹ)",
+    "parentPhone": "0908444044",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 108,
+    "code": "HS-0108",
+    "name": "Trần Ngọc Gia Khanh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0919111607",
+    "parentName": "Vũ Thị Hồng Hiếu",
+    "parentPhone": "0901770779",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 109,
+    "code": "HS-0109",
+    "name": "Trần Nhật Bảo Khánh",
+    "school": "Trần Đại Nghĩa",
+    "phone": "Không có",
+    "parentName": "Trần Danh Sỹ",
+    "parentPhone": "0983141177",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 110,
+    "code": "HS-0110",
+    "name": "Trần Thùy Minh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0916415368",
+    "parentName": "Trần Đức Hoàng",
+    "parentPhone": "0913843850",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 111,
+    "code": "HS-0111",
+    "name": "Trần Tuấn Hải",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0768660442",
+    "parentName": "Lưu Tuyết Nhung",
+    "parentPhone": "0988342689",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 112,
+    "code": "HS-0112",
+    "name": "Trần Tuệ Lam",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0989705779",
+    "parentName": "Oanh Ton",
+    "parentPhone": "0989705779",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": null,
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 113,
+    "code": "HS-0113",
+    "name": "Trịnh Ngọc Gia Hân",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0909537649",
+    "parentName": "Nguyễn Thị Kim Hồng",
+    "parentPhone": "0909295268",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 114,
+    "code": "HS-0114",
+    "name": "Tạ Minh Anh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0934022755",
+    "parentName": "Trần Hải Minh (mẹ)",
+    "parentPhone": "0908533698",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-07-05",
+        "status": "Đã nghỉ",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 115,
+    "code": "HS-0115",
+    "name": "Võ Ngọc Thiên Thanh",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0792629390",
+    "parentName": "Võ Hùng Thuật",
+    "parentPhone": "0918276390",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 116,
+    "code": "HS-0116",
+    "name": "Võ Thu Trang",
+    "school": "Thực hành Sài Gòn",
+    "phone": "0928471397",
+    "parentName": "Lý Thị Nguyệt Thu",
+    "parentPhone": "0908699986",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 117,
+    "code": "HS-0117",
+    "name": "Võ Tạ Trần Liên",
+    "school": "THCS Nguyễn Du",
+    "phone": "0868610786",
+    "parentName": "Trần Thị Kim Tuyết (mẹ)",
+    "parentPhone": "0971975258",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 118,
+    "code": "HS-0118",
+    "name": "Vũ Bảo Trân",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0827258379",
+    "parentName": "Nguyễn Hữu Mai Khanh",
+    "parentPhone": "0913124800",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 119,
+    "code": "HS-0119",
+    "name": "Vũ Lê Hà Giang",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0909272405",
+    "parentName": "Vũ Văn Hà (ba)",
+    "parentPhone": "0903604805",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 120,
+    "code": "HS-0120",
+    "name": "Đàm Hạo Nguyên",
+    "school": "Trường Thực hành Sài Gòn",
+    "phone": "0392121022",
+    "parentName": "Võ Thị Như Quỳnh (mẹ)",
+    "parentPhone": "0983262916",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 121,
+    "code": "HS-0121",
+    "name": "Đào Lê Minh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0333909005",
+    "parentName": "Lê Thị Thảo Yến",
+    "parentPhone": "0983477899",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 122,
+    "code": "HS-0122",
+    "name": "Đặng Minh Quân",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0988941567",
+    "parentName": "Trần Huyền Trang",
+    "parentPhone": "0932394567",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 123,
+    "code": "HS-0123",
+    "name": "Đỗ Hoàng Chiêu Anh",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0902701802",
+    "parentName": "Phạm Phương Thanh",
+    "parentPhone": "0988390055",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên B",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 124,
+    "code": "HS-0124",
+    "name": "Dương Đỗ Mỹ Linh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0996900168",
+    "parentName": "Đỗ Bùi Ánh Nguyệt",
+    "parentPhone": "0938430990",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 125,
+    "code": "HS-0125",
+    "name": "Hoàng Mạc Nguyên",
+    "school": "Song ngữ Horizon",
+    "phone": "0933307613",
+    "parentName": "Mạc Thị Thu Anh",
+    "parentPhone": "0934256223",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 126,
+    "code": "HS-0126",
+    "name": "Lê Huỳnh Bảo Châu",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0879667998",
+    "parentName": "Lê Minh Truyền",
+    "parentPhone": "0937933339",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 127,
+    "code": "HS-0127",
+    "name": "Lê Nguyễn Linh Ân",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0902856012",
+    "parentName": "Nguyễn Thị Thu Loan",
+    "parentPhone": "0909795677",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-24",
+        "endDate": "2026-09-02",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 128,
+    "code": "HS-0128",
+    "name": "Nguyễn Hoàng Bách",
+    "school": "THCS Quang Trung",
+    "phone": "",
+    "parentName": "Vương Thị Thủy Lê",
+    "parentPhone": "0983195108",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-07-15",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 129,
+    "code": "HS-0129",
+    "name": "Nguyễn Ngọc Băng Nhi",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "0938992308",
+    "parentName": "Phan Huỳnh Anh",
+    "parentPhone": "0938945065",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-08-05",
+        "endDate": "2026-09-02",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 130,
+    "code": "HS-0130",
+    "name": "Nguyễn Ngọc Diệp",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0907882538",
+    "parentName": "Trần Thị Ngọc Châu",
+    "parentPhone": "0907882538",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 131,
+    "code": "HS-0131",
+    "name": "Nguyễn Thùy Dương",
+    "school": "THCS Lương Định Của",
+    "phone": "",
+    "parentName": "Nguyễn Văn Kiên",
+    "parentPhone": "0913674568",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-10-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 132,
+    "code": "HS-0132",
+    "name": "Nguyễn Đông Tuệ",
+    "school": "Lý thánh tông",
+    "phone": "0908889771",
+    "parentName": "Bạch kim ngân",
+    "parentPhone": "0908889771",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-07-15",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 133,
+    "code": "HS-0133",
+    "name": "Quách Việt Hùng",
+    "school": "Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Quách Đại Lộc",
+    "parentPhone": "0786663767",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-09-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 134,
+    "code": "HS-0134",
+    "name": "Trương Gia Bình",
+    "school": "Trần Văn Ơn",
+    "phone": "0934609740",
+    "parentName": "Đặng Hồng Phương",
+    "parentPhone": "0785567051",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 135,
+    "code": "HS-0135",
+    "name": "Trương Minh Quân",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0867385815",
+    "parentName": "Lê Thị Tuyền",
+    "parentPhone": "0937690037",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-06-17",
+        "endDate": "2026-08-05",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 136,
+    "code": "HS-0136",
+    "name": "Trần Phong Gia Nhi",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-09-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 137,
+    "code": "HS-0137",
+    "name": "Tống Anh Quân",
+    "school": "THCS LÊ QUÝ ĐÔN",
+    "phone": "0981234675",
+    "parentName": "LÊ THỊ THÙY CHÂU",
+    "parentPhone": "0939919199",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-07-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 138,
+    "code": "HS-0138",
+    "name": "Võ Ngọc Thủy Tiên",
+    "school": "Trương Công Định",
+    "phone": "",
+    "parentName": "Nguyễn Thị Bích Phượng",
+    "parentPhone": "0908939212",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-09-23",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 139,
+    "code": "HS-0139",
+    "name": "Hồ Phúc Thiên",
+    "school": "THCS-THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Trương Thị Thẩm",
+    "parentPhone": "0907978319",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-08-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 140,
+    "code": "HS-0140",
+    "name": "Lê Thuận Phong",
+    "school": "THCS Huỳnh Khương Ninh",
+    "phone": "0901805530",
+    "parentName": "Lý Phụng Tào",
+    "parentPhone": "0909831688",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 141,
+    "code": "HS-0141",
+    "name": "Nguyễn Bình Minh",
+    "school": "BIS",
+    "phone": "",
+    "parentName": "Nguyễn Thị Khánh Hoà",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 142,
+    "code": "HS-0142",
+    "name": "Nguyễn Bảo Ngọc",
+    "school": "THPT Trần Đại Nghĩa",
+    "phone": "0385537913",
+    "parentName": "Trần Thị Thoa",
+    "parentPhone": "0922363689",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-09-25",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 143,
+    "code": "HS-0143",
+    "name": "Nguyễn Gia Bảo",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-08-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 144,
+    "code": "HS-0144",
+    "name": "Nguyễn Gia Huy",
+    "school": "THTH Sài Gòn",
+    "phone": "",
+    "parentName": "Nguyễn Anh Tuấn",
+    "parentPhone": "0903842685",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-09-18",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 145,
+    "code": "HS-0145",
+    "name": "Nguyễn Hoàng Minh Huy",
+    "school": "THPT Nguyễn Thị Minh Khai",
+    "phone": "",
+    "parentName": "Nguyễn Thị Thu Hương",
+    "parentPhone": "0977674665",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-09-18",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 146,
+    "code": "HS-0146",
+    "name": "Nguyễn Hoàng Thanh Hà",
+    "school": "THCS-THPT Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Hoàng Thị Quế",
+    "parentPhone": "0903624417",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 147,
+    "code": "HS-0147",
+    "name": "Nguyễn Đức Hải",
+    "school": "Trường THPT Nguyễn Hữu Thọ",
+    "phone": "0907090405",
+    "parentName": "Nguyễn Đức Cường",
+    "parentPhone": "0937181885",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 148,
+    "code": "HS-0148",
+    "name": "Trần Trung Kiên",
+    "school": "THPT Bùi Thị Xuân",
+    "phone": "",
+    "parentName": "Huỳnh Thị Phương Thảo",
+    "parentPhone": "0903663693",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-31",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 149,
+    "code": "HS-0149",
+    "name": "Tưởng Như An",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-09-11",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 150,
+    "code": "HS-0150",
+    "name": "Võ Phúc Toàn",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "0793778371",
+    "parentName": "Võ Xuân Hằng",
+    "parentPhone": "0944666841",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 151,
+    "code": "HS-0151",
+    "name": "Võ Thanh Thảo Nguyên",
+    "school": "Tiểu học - THCS-THPT Nam Sài Gòn",
+    "phone": "",
+    "parentName": "Trần Thị Hoa Lựu",
+    "parentPhone": "0933130930",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-10-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 152,
+    "code": "HS-0152",
+    "name": "Đặng Vũ Nam Dương",
+    "school": "THPT Tân Phong",
+    "phone": "",
+    "parentName": "Đặng Văn Dũng",
+    "parentPhone": "0904188324",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 10",
+        "startDate": "2026-07-24",
+        "endDate": "2026-07-24",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 153,
+    "code": "HS-0153",
+    "name": "Hoàng Bảo Lâm",
+    "school": "THPT Chuyên Lê Hồng Phong",
+    "phone": "0989458357",
+    "parentName": "Nguyễn Thị Phương Loan",
+    "parentPhone": "0813605050",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 154,
+    "code": "HS-0154",
+    "name": "Lê Hoàng Long",
+    "school": "THPT Chuyên Lê Hồng Phong",
+    "phone": "0886836709",
+    "parentName": "Lê Huy Hoàng",
+    "parentPhone": "0918425747",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 155,
+    "code": "HS-0155",
+    "name": "Nguyễn Hà Như",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0363944750",
+    "parentName": "",
+    "parentPhone": "0904134135",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 156,
+    "code": "HS-0156",
+    "name": "Nguyễn Phương Linh",
+    "school": "THPT Trưng Vương",
+    "phone": "0988545412",
+    "parentName": "Bùi Thị Minh Trang",
+    "parentPhone": "0988545412",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-08-10",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-08-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 157,
+    "code": "HS-0157",
+    "name": "Nguyễn Đình Lộc",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0974976416",
+    "parentName": "",
+    "parentPhone": "0976738048",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 158,
+    "code": "HS-0158",
+    "name": "Phan Minh Thiên Ân",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0869339461",
+    "parentName": "Nguyễn Hồ Thiên Trúc",
+    "parentPhone": "0907338379",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 159,
+    "code": "HS-0159",
+    "name": "Phạm Nguyên Nhật",
+    "school": "THPT Phú Nhuận",
+    "phone": "0373576863",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-13",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 160,
+    "code": "HS-0160",
+    "name": "Trần Gia Hân",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0946671511",
+    "parentName": "",
+    "parentPhone": "0918834585",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 161,
+    "code": "HS-0161",
+    "name": "Vũ Thành Liêm",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0909422998",
+    "parentName": "",
+    "parentPhone": "0902901809",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 162,
+    "code": "HS-0162",
+    "name": "Bùi Minh Hà",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0868422577",
+    "parentName": "Phạm Thị Ngọc Dung",
+    "parentPhone": "0936592222",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 163,
+    "code": "HS-0163",
+    "name": "Nguyễn Phan Minh Sơn",
+    "school": "THPT Marie Curie",
+    "phone": "0373122231",
+    "parentName": "Nguyễn Thị Lam",
+    "parentPhone": "0933290664",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 164,
+    "code": "HS-0164",
+    "name": "Nguyễn Phạm Anh Thy",
+    "school": "THPT Lê Qúy Đôn",
+    "phone": "0867227934",
+    "parentName": "Phạm Thị Thu Hiền",
+    "parentPhone": "0985003463",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 165,
+    "code": "HS-0165",
+    "name": "Nguyễn Đức Ngọc Anh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Đỗ Thị Thu Hương",
+    "parentPhone": "0937655689",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-15",
+        "endDate": "2026-10-14",
+        "status": "Chuyển lớp",
+        "note": ""
+      },
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-10-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 166,
+    "code": "HS-0166",
+    "name": "Ngô Huỳnh Khánh Thy",
+    "school": "THPT Chuyên Lê Hồng Phong",
+    "phone": "0702377110",
+    "parentName": "Ngô Huỳnh Khánh Đoan",
+    "parentPhone": "0907535681",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 167,
+    "code": "HS-0167",
+    "name": "Phạm Thị Hạnh Nhi",
+    "school": "THCS-THPT Trần Đại Nghĩa",
+    "phone": "0777894089",
+    "parentName": "Nguyễn Thị Mai Hương",
+    "parentPhone": "0903596387",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 168,
+    "code": "HS-0168",
+    "name": "Trần Thuận Thiên",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0855999679",
+    "parentName": "Nguyễn Thị Thu Phương",
+    "parentPhone": "0888684555",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 169,
+    "code": "HS-0169",
+    "name": "Võ Hồng Chi Mai",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0969686063",
+    "parentName": "Lê Thị Minh Nguyệt",
+    "parentPhone": "0909731238",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-29",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 170,
+    "code": "HS-0170",
+    "name": "Vũ Trọng Đức Phát",
+    "school": "Vas",
+    "phone": "0983339868",
+    "parentName": "Nguyễn Thị Lệ Chi",
+    "parentPhone": "0933398588",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-07-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 171,
+    "code": "HS-0171",
+    "name": "Bùi Duy Thịnh",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0834218069",
+    "parentName": "Nguyễn Thị Liêm",
+    "parentPhone": "0903125246",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 172,
+    "code": "HS-0172",
+    "name": "Hoàng Nguyễn Minh Khoa",
+    "school": "THPT Lê Qúy Đôn",
+    "phone": "0903653369",
+    "parentName": "Nguyễn Thị Diễm Châu",
+    "parentPhone": "0903043367",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 173,
+    "code": "HS-0173",
+    "name": "Huỳnh Hải Đăng",
+    "school": "THPT Trương Vĩnh Ký",
+    "phone": "0938579217",
+    "parentName": "Lê Thị Hồng Nhung",
+    "parentPhone": "0909660982",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 174,
+    "code": "HS-0174",
+    "name": "Huỳnh Ngọc Trân",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0899262366",
+    "parentName": "Nguyễn Thị Ngọc Quyên",
+    "parentPhone": "0938872136",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 175,
+    "code": "HS-0175",
+    "name": "Hồ Ngọc Hiếu",
+    "school": "THPT Marie Curie",
+    "phone": "0932073687",
+    "parentName": "",
+    "parentPhone": "0914607968",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-08-03",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 176,
+    "code": "HS-0176",
+    "name": "Lê Minh Khôi",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 177,
+    "code": "HS-0177",
+    "name": "Nguyễn Chí Nhân",
+    "school": "THPT Bùi Thị Xuân",
+    "phone": "0789900707",
+    "parentName": "Nguyễn Thị Thuý Nga",
+    "parentPhone": "0907049351",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 178,
+    "code": "HS-0178",
+    "name": "Nguyễn Duy Khôi",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Nguyễn Thị Thanh Vân",
+    "parentPhone": "0903107801",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 179,
+    "code": "HS-0179",
+    "name": "Nguyễn Lê Uyên Trang",
+    "school": "THPT Marie Curie",
+    "phone": "0387771381",
+    "parentName": "Lê Thị Mỹ Uyên",
+    "parentPhone": "0906601877",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 180,
+    "code": "HS-0180",
+    "name": "Nguyễn Lưu Khánh Vân",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-08-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 181,
+    "code": "HS-0181",
+    "name": "Nguyễn Ngọc Bảo Trân",
+    "school": "THPT Hùng Vương",
+    "phone": "0767050109",
+    "parentName": "",
+    "parentPhone": "0908110720",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-15",
+        "endDate": "2026-11-09",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 182,
+    "code": "HS-0182",
+    "name": "Nguyễn Ngọc Châu Anh",
+    "school": "THPT Gia Đinh",
+    "phone": "0922005577",
+    "parentName": "Nguyễn Sỹ Dũng",
+    "parentPhone": "0913001579",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 183,
+    "code": "HS-0183",
+    "name": "Nguyễn Phương Anh",
+    "school": "THPT Marie Curie",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 184,
+    "code": "HS-0184",
+    "name": "Nguyễn Phạm Thúy Uyên",
+    "school": "Phổ thông năng khiếu",
+    "phone": "0903805000",
+    "parentName": "Phạm Thị Thanh Thúy",
+    "parentPhone": "0908340635",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 185,
+    "code": "HS-0185",
+    "name": "Nguyễn Thành Nam",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0911190607",
+    "parentName": "Nguyễn Thị Thu Hiền",
+    "parentPhone": "0913179333",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 186,
+    "code": "HS-0186",
+    "name": "Nguyễn Thị Thanh Mai",
+    "school": "THPT Nguyễn Hữu Huân",
+    "phone": "0586287008",
+    "parentName": "Nguyễn Tuấn Anh",
+    "parentPhone": "0983680314",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": "2026-10-26",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 187,
+    "code": "HS-0187",
+    "name": "Phan Nguyên Khánh",
+    "school": "THCS – THPT Trần Đại Nghĩa",
+    "phone": "0989697439",
+    "parentName": "",
+    "parentPhone": "0984855855",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-07-13",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 188,
+    "code": "HS-0188",
+    "name": "Phan Nguyễn Uyên Phương",
+    "school": "THPT Trần Khai Nguyên",
+    "phone": "0888772388",
+    "parentName": "",
+    "parentPhone": "0888335199",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 189,
+    "code": "HS-0189",
+    "name": "Phạm Ngọc Quang Minh",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0707544118",
+    "parentName": "Phạm Lê Bảo Ngọc",
+    "parentPhone": "0937153328",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 190,
+    "code": "HS-0190",
+    "name": "Quý Bảo Tín",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0767378426",
+    "parentName": "Võ Thị Kim Oanh",
+    "parentPhone": "0365822529",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 191,
+    "code": "HS-0191",
+    "name": "Sử Ngọc Gia Bảo",
+    "school": "THPT Hoàng Hoa Thám",
+    "phone": "0931928139",
+    "parentName": "Nguyễn Lê Minh Phương",
+    "parentPhone": "0908487947",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-15",
+        "endDate": "2026-10-19",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 192,
+    "code": "HS-0192",
+    "name": "Thái Trần Thanh Mai",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0359638750",
+    "parentName": "Thái Quang Minh",
+    "parentPhone": "0908730212",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-07-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 193,
+    "code": "HS-0193",
+    "name": "Trịnh Quỳnh Chi",
+    "school": "THPT Marie Curie",
+    "phone": "0328219033",
+    "parentName": "Vũ Thị Ngọc",
+    "parentPhone": "0966587233",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Bảo lưu",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 194,
+    "code": "HS-0194",
+    "name": "Tống Quốc Minh Trị",
+    "school": "THPT chuyên Trần Đại Nghĩa",
+    "phone": "0358280587",
+    "parentName": "Phan Quốc Hương Thư",
+    "parentPhone": "0788500511",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 195,
+    "code": "HS-0195",
+    "name": "Võ Anh Kiệt",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0934446770",
+    "parentName": "Đỗ Thị Hoài Thu",
+    "parentPhone": "0934417268",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 196,
+    "code": "HS-0196",
+    "name": "Văn Xuân Khánh",
+    "school": "THCS - THPT Trần Đại Nghĩa",
+    "phone": "0931757851",
+    "parentName": "Vương Thị Thúy Liên",
+    "parentPhone": "0918350558",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-06-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 197,
+    "code": "HS-0197",
+    "name": "Đỗ Nguyễn Ngọc Nhi",
+    "school": "THPT Bùi Thị Xuân",
+    "phone": "0704122108",
+    "parentName": "",
+    "parentPhone": "0902628393",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 12",
+        "startDate": "2026-07-06",
+        "endDate": "2026-10-05",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 198,
+    "code": "HS-0198",
+    "name": "Hồ Xuân Lộc",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 199,
+    "code": "HS-0199",
+    "name": "Lê Bảo Tiên",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "0907200006",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": "2026-10-04",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 200,
+    "code": "HS-0200",
+    "name": "Lê Nhựt Anh",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 201,
+    "code": "HS-0201",
+    "name": "Lý Minh Khang",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-09",
+        "endDate": "2026-09-27",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 202,
+    "code": "HS-0202",
+    "name": "Nguyễn Hoàng Gia Bảo",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": "2026-10-11",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 203,
+    "code": "HS-0203",
+    "name": "Nguyễn Hoàng Minh An",
+    "school": "THCS Colette",
+    "phone": "0906625808",
+    "parentName": "Hoàng Thị Lê Phương",
+    "parentPhone": "0906625808",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": "2026-10-18",
+        "status": "Đã nghỉ",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 204,
+    "code": "HS-0204",
+    "name": "Phạm Hải Đăng",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 205,
+    "code": "HS-0205",
+    "name": "Tống An Nhiên",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-08-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 206,
+    "code": "HS-0206",
+    "name": "Vũ Hoàng Ngọc Chi",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 6 nâng cao",
+        "startDate": "2026-09-13",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 207,
+    "code": "HS-0207",
+    "name": "Huy Phúc",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 208,
+    "code": "HS-0208",
+    "name": "Lê Khắc Chu Linh",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-09-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 209,
+    "code": "HS-0209",
+    "name": "Nguyễn Hoàng Minh Hân",
+    "school": "THCS Colette",
+    "phone": "0906625808",
+    "parentName": "Hoàng Thị Lê Phương",
+    "parentPhone": "0906625808",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-07-24",
+        "endDate": "2026-07-24",
+        "status": "Đã nghỉ",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 210,
+    "code": "HS-0210",
+    "name": "Nguyễn Trần Huy Phúc",
+    "school": "THCS Nguyễn Hữu Thọ",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "0905998109",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 211,
+    "code": "HS-0211",
+    "name": "Phạm Phúc Thịnh",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-08-28",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 212,
+    "code": "HS-0212",
+    "name": "Phạm Quốc Minh",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 7",
+        "startDate": "2026-07-24",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 214,
+    "code": "HS-0214",
+    "name": "Nguyễn Hoàng Anh Khoa",
+    "school": "THCS Lý Thánh Tông",
+    "phone": "0383904050",
+    "parentName": "",
+    "parentPhone": "0908127111",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 215,
+    "code": "HS-0215",
+    "name": "Nguyễn Ngọc Bảo Châu",
+    "school": "THCS Hai Bà Trưng",
+    "phone": "",
+    "parentName": "Đỗ Thị Kim Oanh",
+    "parentPhone": "0946487997",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-10-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 216,
+    "code": "HS-0216",
+    "name": "Phạm Chí Bảo",
+    "school": "THCS Linh Đông",
+    "phone": "",
+    "parentName": "Phạm Thái Quốc Hiếu",
+    "parentPhone": "0909223922",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-09-10",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 217,
+    "code": "HS-0217",
+    "name": "Phạm Hoàng Bảo Nghi",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0917720020",
+    "parentName": "Nguyễn Thị Minh Nguyệt",
+    "parentPhone": "0903960498",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-09-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 218,
+    "code": "HS-0218",
+    "name": "Trương Khải Tường",
+    "school": "THCS Bạch Đằng",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 219,
+    "code": "HS-0219",
+    "name": "Tống Tuấn Kiệt",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-08-13",
+        "endDate": "2026-08-13",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 220,
+    "code": "HS-0220",
+    "name": "Tống Đức Minh Huy",
+    "school": "THCS Trung Sơn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 221,
+    "code": "HS-0221",
+    "name": "Lê Đoan Trinh",
+    "school": "Trung học Thực hành Sài Gòn",
+    "phone": "0909929830",
+    "parentName": "Trần Lê Ni",
+    "parentPhone": "0913150858",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 222,
+    "code": "HS-0222",
+    "name": "Lý Ánh Dương",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-15",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 223,
+    "code": "HS-0223",
+    "name": "Nguyền Quỳnh Gia Hy",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 224,
+    "code": "HS-0224",
+    "name": "Ngô Đình Anh Khôi",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0963279797",
+    "parentName": "Võ Thị Huyền Vân",
+    "parentPhone": "0963279797",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 225,
+    "code": "HS-0225",
+    "name": "Phạm Kỳ Nam",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-08",
+        "endDate": "2026-09-16",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 226,
+    "code": "HS-0226",
+    "name": "Phạm Phú Ngọc Châu",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-07-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": "Trạng thái trong Google Sheets: Chưa học"
+      }
+    ]
+  },
+  {
+    "origId": 227,
+    "code": "HS-0227",
+    "name": "Vũ Minh Trí",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-09-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 228,
+    "code": "HS-0228",
+    "name": "Bùi Ngọc Hân",
+    "school": "THCS Đức Trí",
+    "phone": "",
+    "parentName": "Phạm Thị Ngọc Dung",
+    "parentPhone": "0936592222",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-18",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 229,
+    "code": "HS-0229",
+    "name": "Lương Trần Khả Lâm",
+    "school": "THCS Phong Phú",
+    "phone": "",
+    "parentName": "Trần Thị Kim Ngân",
+    "parentPhone": "0912060784",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-09-10",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 230,
+    "code": "HS-0230",
+    "name": "Lại Kim Kỳ Nam",
+    "school": "THCS Huỳnh Khương Ninh",
+    "phone": "0986073973",
+    "parentName": "",
+    "parentPhone": "0909898388",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-07-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 231,
+    "code": "HS-0231",
+    "name": "Nguyễn Hoàng Nam",
+    "school": "THCS Phan Tây Hồ",
+    "phone": "0941900577",
+    "parentName": "",
+    "parentPhone": "0932504704",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-07-30",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-07-28",
+        "endDate": "2026-08-04",
+        "status": "Chuyển lớp",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 232,
+    "code": "HS-0232",
+    "name": "Nguyễn Hoàng Phúc An",
+    "school": "THCS Huỳnh Khương Ninh",
+    "phone": "0933780373",
+    "parentName": "Nguyễn Hồng Phúc",
+    "parentPhone": "0909704622",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-25",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 233,
+    "code": "HS-0233",
+    "name": "Nguyễn Phúc Duy",
+    "school": "THCS Minh Đức",
+    "phone": "",
+    "parentName": "Nguyễn Thị Thu Thuỷ",
+    "parentPhone": "0773156087",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-10-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-10-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 234,
+    "code": "HS-0234",
+    "name": "Nguyễn Thanh Phong",
+    "school": "THCS Điện Biên",
+    "phone": "0933165888",
+    "parentName": "",
+    "parentPhone": "0908527222",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 235,
+    "code": "HS-0235",
+    "name": "Nguyễn Vũ Gia Huy",
+    "school": "THCS Nguyễn Du",
+    "phone": "",
+    "parentName": "Yến",
+    "parentPhone": "0933118039",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 236,
+    "code": "HS-0236",
+    "name": "Nguyễn Đan Thư",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "0365038081",
+    "parentName": "Nguyễn Thị Ánh Tuyết",
+    "parentPhone": "0989044988",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-11",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 237,
+    "code": "HS-0237",
+    "name": "Ngô Trần Nhật Vương",
+    "school": "THCS Nguyễn Du",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "0907398655",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 238,
+    "code": "HS-0238",
+    "name": "Phạm Minh Hoàng",
+    "school": "Vinschool",
+    "phone": "",
+    "parentName": "Phạm Công Bằng",
+    "parentPhone": "0933160422",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-08-27",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": "2026-11-29",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 239,
+    "code": "HS-0239",
+    "name": "Phạm Tấn Thành",
+    "school": "THCS Ngô Sĩ Liên",
+    "phone": "",
+    "parentName": "Trần Quỳnh Tiên",
+    "parentPhone": "0969396863",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-10-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 240,
+    "code": "HS-0240",
+    "name": "Trần Bùi Bảo Anh",
+    "school": "THTH Sài Gòn",
+    "phone": "",
+    "parentName": "Bùi Thu Hiền",
+    "parentPhone": "0902863789",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-10-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 241,
+    "code": "HS-0241",
+    "name": "Trần Thế Vinh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "Lý Mỹ Ngọc",
+    "parentPhone": "0913786628",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-06-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 242,
+    "code": "HS-0242",
+    "name": "Đặng Hoàng Gia An",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9",
+        "startDate": "2026-07-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 243,
+    "code": "HS-0243",
+    "name": "Hoàng Gia Bảo",
+    "school": "THCS Ba Đình",
+    "phone": "",
+    "parentName": "Hoàng Văn Hưng",
+    "parentPhone": "0922222832",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 244,
+    "code": "HS-0244",
+    "name": "Hồ Xuân Hòa",
+    "school": "THCS Bạch Đằng",
+    "phone": "0907309145",
+    "parentName": "Hồ Hoàn Kiếm",
+    "parentPhone": "0906969225",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 245,
+    "code": "HS-0245",
+    "name": "Lê Bảo Trân",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0767345666",
+    "parentName": "Lương Mỹ Trinh",
+    "parentPhone": "0907200006",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": "2026-10-13",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 246,
+    "code": "HS-0246",
+    "name": "Lê Hoàng Khải",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0765612711",
+    "parentName": "Lê Hoàng Tuấn Anh",
+    "parentPhone": "0938993684",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 247,
+    "code": "HS-0247",
+    "name": "Nguyễn Lan Phương",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-09-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 248,
+    "code": "HS-0248",
+    "name": "Nguyễn Lê Hải Thiên",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "0948560866",
+    "parentName": "",
+    "parentPhone": "0918059936",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-16",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 249,
+    "code": "HS-0249",
+    "name": "Nguyễn Minh Quân",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0777140612",
+    "parentName": "Nguyễn Ngọc Hưng",
+    "parentPhone": "0908394248",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 250,
+    "code": "HS-0250",
+    "name": "Nguyễn Ngọc An Hạnh",
+    "school": "THCS Phạm Hữu Lầu",
+    "phone": "0397580612",
+    "parentName": "Võ Thị Hồng Dung",
+    "parentPhone": "0983061376",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": "2026-06-30",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 251,
+    "code": "HS-0251",
+    "name": "Nguyễn Quang Trường Thịnh",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "0827877525",
+    "parentName": "Nguyễn Quang Nam Thắng",
+    "parentPhone": "0909877525",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 252,
+    "code": "HS-0252",
+    "name": "Nhữ Anh Nhật Minh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0944725755",
+    "parentName": "",
+    "parentPhone": "0948807979",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 253,
+    "code": "HS-0253",
+    "name": "Phạm Ngọc Hân",
+    "school": "THCS Nguyễn Hữu Thọ",
+    "phone": "0339282827",
+    "parentName": "Phạm Văn Tiệp",
+    "parentPhone": "0909856689",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-06-02",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 254,
+    "code": "HS-0254",
+    "name": "Trần Mai Ngọc Vân",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-08-11",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 255,
+    "code": "HS-0255",
+    "name": "Trần Việt Quân",
+    "school": "THCS Trần Văn Ơn",
+    "phone": "0394603825",
+    "parentName": "",
+    "parentPhone": "0988581590",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-08-04",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 256,
+    "code": "HS-0256",
+    "name": "Cao Ngọc Khánh Vân",
+    "school": "Nguyễn Hữu Thọ",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 257,
+    "code": "HS-0257",
+    "name": "Châu Hoàng Nam Khánh",
+    "school": "THCS Huỳnh Khương Ninh",
+    "phone": "0989256008",
+    "parentName": "Nguyễn Thị Mai Hương",
+    "parentPhone": "0989256008",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 258,
+    "code": "HS-0258",
+    "name": "Hoa Kiến Huy",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 259,
+    "code": "HS-0259",
+    "name": "Lâm Thị Mỹ Hoa",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 260,
+    "code": "HS-0260",
+    "name": "Lê Đăng Quang",
+    "school": "CHƯA BIẾT TRƯỜNG",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 261,
+    "code": "HS-0261",
+    "name": "Nguyễn Bảo Huy",
+    "school": "CẦU KIỆU",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      },
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-07-19",
+        "status": "Chuyển lớp",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 262,
+    "code": "HS-0262",
+    "name": "Nguyễn Bảo Quan",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-09-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 263,
+    "code": "HS-0263",
+    "name": "Nguyễn Hoàng Minh",
+    "school": "THCS Lê Quý Đôn",
+    "phone": "",
+    "parentName": "Hiền",
+    "parentPhone": "983625527",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 264,
+    "code": "HS-0264",
+    "name": "Nguyễn Hoàng Nhật Thiên",
+    "school": "THCS Nguyễn Du",
+    "phone": "0919353779",
+    "parentName": "Phạm Thị Mai Thi",
+    "parentPhone": "0919353779",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 265,
+    "code": "HS-0265",
+    "name": "Nguyễn Kiều Khánh Vân",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 266,
+    "code": "HS-0266",
+    "name": "Nguyễn Minh Khuê",
+    "school": "thuc hanh sai gòn 9A2",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 267,
+    "code": "HS-0267",
+    "name": "Nguyễn Ngọc Bích",
+    "school": "Trần Văn Ơn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 268,
+    "code": "HS-0268",
+    "name": "Nguyễn Ngọc Quỳnh Trâm",
+    "school": "LTV",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 269,
+    "code": "HS-0269",
+    "name": "Nguyễn Trần Nam Luân",
+    "school": "Trần Đại Nghĩa",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-11-29",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 270,
+    "code": "HS-0270",
+    "name": "Ngô Minh Bảo Ngọc",
+    "school": "Huỳnh Khương Ninh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 271,
+    "code": "HS-0271",
+    "name": "Phan Nguyễn Anh Thơ",
+    "school": "THSG",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 272,
+    "code": "HS-0272",
+    "name": "Phạm Hồ Ngọc Vy",
+    "school": "THCS Hà Huy Tập",
+    "phone": "0786794431",
+    "parentName": "Hồ Thị Trong",
+    "parentPhone": "0938686576",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 273,
+    "code": "HS-0273",
+    "name": "Trần Bảo Hân",
+    "school": "THPT Lương Thế Vinh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 274,
+    "code": "HS-0274",
+    "name": "Trần Hoàng Quyên",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 275,
+    "code": "HS-0275",
+    "name": "Trần Ngọc Thịnh",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0918181205",
+    "parentName": "Phan Thị Kim Phụng",
+    "parentPhone": "0918181205",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 276,
+    "code": "HS-0276",
+    "name": "Trần Thục Uyên",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Chuyển lớp",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 277,
+    "code": "HS-0277",
+    "name": "Vũ Thuỵ Hân",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-07-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 278,
+    "code": "HS-0278",
+    "name": "Vưu Bảo Trân",
+    "school": "THCS Nguyễn Văn Tố",
+    "phone": "",
+    "parentName": "Vưu Thanh Tùng",
+    "parentPhone": "0919695005",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 279,
+    "code": "HS-0279",
+    "name": "Đoàn Huỳnh Nam Phương",
+    "school": "Huỳnh Khương Ninh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 280,
+    "code": "HS-0280",
+    "name": "Đào Khánh Linh",
+    "school": "THCS Linh Trung",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 281,
+    "code": "HS-0281",
+    "name": "Đào Quang Hưng",
+    "school": "HKN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 282,
+    "code": "HS-0282",
+    "name": "Đỗ huy kim Phương",
+    "school": "điện biên quận bình thạnh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 283,
+    "code": "HS-0283",
+    "name": "Bùi Nguyễn Minh Thư",
+    "school": "CHÁNH HƯNG",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 284,
+    "code": "HS-0284",
+    "name": "Châu Huỳnh Bảo Ngọc",
+    "school": "NGUYỄN VĂN TỐ",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 285,
+    "code": "HS-0285",
+    "name": "Huỳnh Ngọc Phương Linh",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 286,
+    "code": "HS-0286",
+    "name": "Hồ Nguyễn Đăng Khôi",
+    "school": "PTCS Tân Bình",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 287,
+    "code": "HS-0287",
+    "name": "Lê Hoàng Kim Ngân",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-07-05",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 288,
+    "code": "HS-0288",
+    "name": "Lê Nam Hoàng",
+    "school": "VÕ TRƯỜNG TOẢN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 289,
+    "code": "HS-0289",
+    "name": "Lê Nam Tiến",
+    "school": "HOÀNG VĂN THỤ",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 290,
+    "code": "HS-0290",
+    "name": "Mai Cát Thy",
+    "school": "wellspring saigon",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 291,
+    "code": "HS-0291",
+    "name": "Ng Vũ Hoàng Lan",
+    "school": "TRẦN Q TUẤN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 292,
+    "code": "HS-0292",
+    "name": "Nguyễn Bách Tùng Chi",
+    "school": "VÕ TRƯỜNG TOẢN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 293,
+    "code": "HS-0293",
+    "name": "Nguyễn Hà Phương Lan",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-28",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 294,
+    "code": "HS-0294",
+    "name": "Nguyễn Lâm Phụng Nhi",
+    "school": "Thcs Nguyễn Du",
+    "phone": "0888026912",
+    "parentName": "Lâm Tiểu Oanh",
+    "parentPhone": "0917705805",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 295,
+    "code": "HS-0295",
+    "name": "Nguyễn Phan Hy",
+    "school": "NGÔ SĨ LIÊN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 296,
+    "code": "HS-0296",
+    "name": "Nguyễn Phúc Gia Hưng",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 297,
+    "code": "HS-0297",
+    "name": "Nguyễn Thanh Hải",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 298,
+    "code": "HS-0298",
+    "name": "Nguyễn Thanh Thảo",
+    "school": "THCS Nguyễn Du",
+    "phone": "0934567405",
+    "parentName": "Nguyễn Thị Bé Thơ",
+    "parentPhone": "0906242636",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-09-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 299,
+    "code": "HS-0299",
+    "name": "Nguyễn Thái Thiên Bảo",
+    "school": "ĐỒNG KHỞI",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-09-06",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 300,
+    "code": "HS-0300",
+    "name": "Nguyễn Tiến Minh",
+    "school": "TRẦN HUY TẬP",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 301,
+    "code": "HS-0301",
+    "name": "Nguyễn Văn Thắng",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-28",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 302,
+    "code": "HS-0302",
+    "name": "Ngô Hoàng Việt Hà",
+    "school": "ĐIỆN BIÊN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 303,
+    "code": "HS-0303",
+    "name": "Phan Bảo Ngân",
+    "school": "LTV-9A10",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 304,
+    "code": "HS-0304",
+    "name": "Phan Nhật Tân",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 305,
+    "code": "HS-0305",
+    "name": "Phạm Túc",
+    "school": "GIỒNG ÔNG TỐ",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 306,
+    "code": "HS-0306",
+    "name": "Phạm Vũ Bảo Nhi",
+    "school": "Lương Thế Vinh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 307,
+    "code": "HS-0307",
+    "name": "Trần Nam Hoàng",
+    "school": "LQD",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 308,
+    "code": "HS-0308",
+    "name": "Trần Đoàn Giang Nguyên.",
+    "school": "Nguyễn Văn Luôn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 309,
+    "code": "HS-0309",
+    "name": "Tạ Chi Anh",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": "2026-07-05",
+        "status": "Đã nghỉ",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 310,
+    "code": "HS-0310",
+    "name": "Võ Gia Khang",
+    "school": "CMT8",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 311,
+    "code": "HS-0311",
+    "name": "Đinh Gia Bảo Hân",
+    "school": "TDN",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 312,
+    "code": "HS-0312",
+    "name": "Đặng Trúc Vy",
+    "school": "Lương Thế Vinh",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (2)",
+        "startDate": "2026-06-14",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 313,
+    "code": "HS-0313",
+    "name": "Phan Hồng Anh",
+    "school": "THPT Chuyên Lê Hồng Phong",
+    "phone": "0901335025",
+    "parentName": "Nguyễn Thị Anh Phương",
+    "parentPhone": "0933389658",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 12",
+        "startDate": "2026-11-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 314,
+    "code": "HS-0314",
+    "name": "Phạm Ngọc Minh Thư",
+    "school": "THCS Phan Sào Nam",
+    "phone": "0934377302",
+    "parentName": "Phạm Tiến Thụy",
+    "parentPhone": "0931310497",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 8 nâng cao",
+        "startDate": "2026-09-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 315,
+    "code": "HS-0315",
+    "name": "Lê Hoàng Anh Tuấn",
+    "school": "THPT Gia Định",
+    "phone": "0378873878",
+    "parentName": "Lê Thị Hằng",
+    "parentPhone": "0938350168",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-10-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 316,
+    "code": "HS-0316",
+    "name": "Bùi Bảo Châu",
+    "school": "THCS Võ Trường Toản",
+    "phone": "0708984412",
+    "parentName": "Lưu Thị Bảo Hà",
+    "parentPhone": "0903151206",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-11-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 317,
+    "code": "HS-0317",
+    "name": "Lê Huỳnh Phương An",
+    "school": "THPT Chuyên Trần Đại Nghĩa",
+    "phone": "0359270712",
+    "parentName": "Lê Trung Hoàng Phúc",
+    "parentPhone": "0962594419",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9",
+        "startDate": "2026-11-09",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 318,
+    "code": "HS-0318",
+    "name": "Lê Hoàng Nam",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "0703807220",
+    "parentName": "Trần Thị Nhã Uyên",
+    "parentPhone": "0906073349",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11B",
+        "startDate": "2026-10-21",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 319,
+    "code": "HS-0319",
+    "name": "Đỗ Nguyễn Tuấn Minh",
+    "school": "THCS Lê Thành Công",
+    "phone": "0974000292",
+    "parentName": "Nguyễn Thị Gấm",
+    "parentPhone": "0976332587",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Anh văn 9 chuyên C",
+        "startDate": "2026-11-11",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 320,
+    "code": "HS-0320",
+    "name": "Nguyễn Cao Phát",
+    "school": "THPT Marie Curie",
+    "phone": "0936773377",
+    "parentName": "Nguyễn Thị Diệu Linh",
+    "parentPhone": "0967766996",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 11A",
+        "startDate": "2026-10-19",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 321,
+    "code": "HS-0321",
+    "name": "Vũ Quang Minh Khôi",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-11-01",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 322,
+    "code": "HS-0322",
+    "name": "Trần Ngọc Mai Khôi",
+    "school": "",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Văn 9 (1)",
+        "startDate": "2026-11-08",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 323,
+    "code": "HS-0323",
+    "name": "Nguyễn Võ Thành Nguyên",
+    "school": "THPT Lê Quý Đôn",
+    "phone": "",
+    "parentName": "",
+    "parentPhone": "",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-09-29",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 324,
+    "code": "HS-0324",
+    "name": "Ngô Cao Quỳnh Lam",
+    "school": "THCS Thực Hành Sài Gòn",
+    "phone": "0965353232",
+    "parentName": "Ngô Khôn Toàn",
+    "parentPhone": "0903108299",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-11-10",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "origId": 325,
+    "code": "HS-0325",
+    "name": "Nguyễn Gia Hân",
+    "school": "THCS Hà Huy Tập",
+    "phone": "0397806346",
+    "parentName": "Phạm Thị Hồng",
+    "parentPhone": "0989622641",
+    "address": "",
+    "status": "Đang học",
+    "enrollments": [
+      {
+        "className": "Toán 9 nâng cao",
+        "startDate": "2026-11-17",
+        "endDate": null,
+        "status": "Đang học",
+        "note": ""
+      }
+    ]
+  }
+]

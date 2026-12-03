@@ -255,13 +255,16 @@ export async function computeAcceptance(month: string) {
     where: { date: { gte: parseDate(cycleFrom)!, lte: parseDate(last)! } },
   });
   const orphans = orphanOverrides
-    .filter((o) => !slotIds.has(o.classSessionId))
+    .filter((o) => o.classSessionId == null || !slotIds.has(o.classSessionId))
     .map((o) => ({
       overrideId: o.id,
       classSessionId: o.classSessionId,
       className: "",
       date: fmtDate(o.date),
-      reason: `Override ${o.kind} gắn vào slot #${o.classSessionId} không tồn tại`,
+      reason:
+        o.classSessionId == null
+          ? `Override ${o.kind} không gắn vào buổi nào (classSessionId NULL)`
+          : `Override ${o.kind} gắn vào slot #${o.classSessionId} không tồn tại`,
     }));
 
   return {
