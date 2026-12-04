@@ -169,6 +169,7 @@ export default function ReportPage() {
   const {
     data,
     isPending,
+    isFetching,
     error: queryError,
   } = useQuery({
     queryKey: ["report", month],
@@ -176,6 +177,10 @@ export default function ReportPage() {
     placeholderData: keepPreviousData,
   });
   const loading = isPending && !data;
+  /* Đang tải tháng mới: keepPreviousData vẫn hiện số tháng cũ — hiện chỉ báo
+     + làm mờ số liệu để người dùng biết số đang xem là số cũ. */
+  const switching = isFetching && !!data;
+  const monthLabel = `tháng ${parseMonth(month).month}, ${parseMonth(month).year}`;
   const shownError = error || (queryError instanceof Error ? queryError.message : "");
 
   /* Lưu chi phí — cập nhật lạc quan (0ms), hoàn lại nếu lưu lỗi. */
@@ -397,6 +402,15 @@ export default function ReportPage() {
     <div className="space-y-6">
       <TopBarActions>
         <GlassMonthStepper value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
+        {switching && (
+          <span
+            role="status"
+            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--surface)] px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] shadow-sm ring-1 ring-[var(--border-subtle)] md:flex"
+          >
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" aria-hidden />
+            Đang tải dữ liệu {monthLabel}…
+          </span>
+        )}
         <button
           type="button"
           disabled={!data}
@@ -445,7 +459,7 @@ export default function ReportPage() {
       {loading && <SoftKpiSkeleton />}
 
       {!loading && data && (
-        <>
+        <div className={switching ? "space-y-6 opacity-60 transition-opacity duration-200" : "space-y-6"}>
           <SoftKpiGrid items={kpiItems} />
 
           {(data.selfOpened || data.linked) && (
@@ -637,7 +651,7 @@ export default function ReportPage() {
               </DataTable>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   );

@@ -53,6 +53,11 @@ type Stats = {
   byMethod: { method: string; count: number; amount: number }[];
   rows: StatRow[];
 };
+/* Tổng tiền đã thu toàn bộ (mọi tháng) — số liệu tổng thể như web gốc. */
+type AllTimeTotals = {
+  totalAmount: number; totalCount: number;
+  byMethod: { method: string; count: number; amount: number }[];
+};
 type Payment = { id: number; enrollmentId: number; studentName?: string; className: string; amount: number; date: string; method: string; note?: string };
 type Klass = { id: number; name: string };
 
@@ -131,6 +136,12 @@ export default function TuitionPage() {
     queryFn: () => apiFetch<Stats>(`/api/payment-stats?month=${month}`),
     placeholderData: keepPreviousData,
   });
+  /* Tổng toàn bộ (không theo tháng) — lấy từ /api/payments/totals. */
+  const totalsQuery = useQuery({
+    queryKey: ["tuition-alltime-totals"],
+    queryFn: () => apiFetch<AllTimeTotals>("/api/payments/totals"),
+    placeholderData: keepPreviousData,
+  });
   const paymentsQuery = useQuery({
     queryKey: ["tuition-payments", month],
     queryFn: () => apiFetch<Payment[]>(`/api/payments?month=${month}`).catch(() => [] as Payment[]),
@@ -145,7 +156,13 @@ export default function TuitionPage() {
   const stats = statsQuery.data ?? null;
   const payments = paymentsQuery.data ?? [];
   const classes = classesQuery.data ?? [];
+  const totals = totalsQuery.data ?? null;
   const loading = statsQuery.isPending;
+  /* Đang tải tháng mới: keepPreviousData vẫn hiện số tháng cũ, isFetching
+     thì đúng — hiện chỉ báo + làm mờ số liệu để người dùng biết số đang xem
+     là số cũ, chưa phải số tháng mới chọn. */
+  const switching = statsQuery.isFetching && stats !== null;
+  const monthLabel = `tháng ${monthToValue(month).month}, ${monthToValue(month).year}`;
   const err = statsQuery.isError
     ? (statsQuery.error instanceof Error ? statsQuery.error.message : "Không tải được thống kê học phí")
     : "";
@@ -174,6 +191,7 @@ export default function TuitionPage() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["tuition-stats", month] }),
       queryClient.invalidateQueries({ queryKey: ["tuition-payments", month] }),
+      queryClient.invalidateQueries({ queryKey: ["tuition-alltime-totals"] }),
     ]);
   }
 
@@ -259,6 +277,18 @@ export default function TuitionPage() {
     ? (filteredTotals.paid / filteredTotals.due) * 100
     : 0;
 
+  /* Hình thức của tổng toàn bộ, theo thứ tự cố định (hình thức lạ — nếu có —
+     xếp cuối) để dải tổng không đổi thứ tự khi số liệu đổi. */
+  const orderedMethods = useMemo(() => {
+    if (!totals) return [];
+    const map = new Map(totals.byMethod.map((m) => [m.method, m]));
+    const ordered = METHODS.filter((m) => map.has(m)).map((m) => map.get(m)!);
+    totals.byMethod.forEach((m) => {
+      if (!METHODS.includes(m.method as (typeof METHODS)[number])) ordered.push(m);
+    });
+    return ordered;
+  }, [totals]);
+
   /* Ngày đóng gần nhất của từng học sinh/lớp trong tháng (từ danh sách khoản đóng đã tải). */
   const latestPayDate = useMemo(() => {
     const m = new Map<string, string>();
@@ -338,6 +368,15 @@ export default function TuitionPage() {
     <div className="space-y-6">
       <TopBarActions>
         <GlassMonthStepper value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
+        {switching && (
+          <span
+            role="status"
+            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--surface)] px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] shadow-sm ring-1 ring-[var(--border-subtle)] md:flex"
+          >
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" aria-hidden />
+            Đang tải dữ liệu {monthLabel}…
+          </span>
+        )}
         <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>
           Xuất CSV
         </button>
@@ -410,6 +449,38 @@ export default function TuitionPage() {
         </div>
       </div>
 
+      {/* ---------- Tổng cộng toàn bộ (mọi tháng) — khác với các thẻ tháng bên dưới ---------- */}
+      {totals ? (
+        <section
+          aria-label="Tổng cộng toàn bộ"
+          className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-5 py-4"
+        >
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            <p className="text-[13.5px] font-semibold text-[var(--ink-primary)]">
+              Tổng cộng (toàn bộ)
+              <span className="ml-2 font-normal text-[var(--ink-muted)]">Mọi tháng, cập nhật tự động</span>
+            </p>
+            <p className="text-[13.5px] text-[var(--ink-secondary)]">
+              Tổng tiền đã thu:{" "}
+              <strong className="tnum font-semibold text-[var(--ink-primary)]">{formatVND(totals.totalAmount)}</strong>
+            </p>
+            <p className="text-[13.5px] text-[var(--ink-secondary)]">
+              Số khoản đóng:{" "}
+              <strong className="tnum font-semibold text-[var(--ink-primary)]">{totals.totalCount}</strong>
+            </p>
+            {orderedMethods.map((m) => (
+              <p key={m.method} className="text-[13.5px] text-[var(--ink-secondary)]">
+                {m.method}:{" "}
+                <strong className="tnum font-medium text-[var(--ink-secondary)]">{formatVND(m.amount)}</strong>{" "}
+                <span className="tnum">({m.count} khoản)</span>
+              </p>
+            ))}
+          </div>
+        </section>
+      ) : totalsQuery.isPending ? (
+        <p className="text-[13px] text-[var(--ink-muted)]">Đang tải tổng cộng…</p>
+      ) : null}
+
       {loading ? (
         <>
           <SoftKpiSkeleton />
@@ -428,7 +499,7 @@ export default function TuitionPage() {
           }
         />
       ) : (
-        <>
+        <div className={switching ? "space-y-6 opacity-60 transition-opacity duration-200" : "space-y-6"}>
           <SoftKpiGrid
             items={[
               { label: "Phải thu", value: <VND value={filteredTotals.due} />, sub: `${filteredTotals.count} lượt học trong tháng` },
@@ -522,7 +593,7 @@ export default function TuitionPage() {
             </div>
           )}
 
-        </>
+        </div>
       )}
 
       <GlassSlideOverDrawer
