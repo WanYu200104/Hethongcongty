@@ -706,7 +706,7 @@
         "classId": 17,
         "className": "Anh văn 9",
         "startDate": "2026-09-14",
-        "endDate": "2026-09-14",
+        "endDate": null,
         "status": "Đang học",
         "note": "",
         "reservedFrom": ""

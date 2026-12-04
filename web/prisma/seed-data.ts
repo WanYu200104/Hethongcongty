@@ -4,17 +4,27 @@
 // Nguồn: prisma/data/data-*.json, trích lại ngày 2026-12-04 từ DATABASE LIVE
 // của hệ thống gốc (app.db tại workspace/ts-spaces/he-thong-quan-ly-trung-tam-dao-tao/app.db).
 // Id LIVE (KHÁC bản seed cũ lấy từ bản copy khác): HS 326–649 (mã HS-0001..HS-0325),
-// ghi danh 382–759, khoản đóng 338–680, điểm danh 9339–12443.
+// ghi danh 382–759, khoản đóng 338–680, điểm danh 9339–12453.
 // KHÔNG copy hash mật khẩu thật: cả 2 tài khoản được tạo lại với mật khẩu
 // mặc định (xem dưới), bắt buộc đổi sau lần đăng nhập đầu.
+//
+// DỮ LIỆU ĐÃ SỬA SO VỚI LIVE (theo quyết định dọn dữ liệu 2026-12-04):
+// - Ghi danh 416 (Hoàng Trần Gia Bảo, Anh văn 9): endDate 2026-09-14 trong
+//   live là LỖI (Sheets không có ngày nghỉ, điểm danh đủ 11 buổi thứ Hai) ->
+//   endDate NULL, và thêm 10 dấu điểm danh (id 12444–12453).
+// - Override 14 (Anh văn 9 hủy 05/10/2026) là SAI: Sheets tính 4 buổi tháng 10
+//   cho Anh văn 9 và 5/5 học sinh có mặt 05/10 -> đã xóa khỏi seed.
+//   Sau 2 sửa này: điểm danh 3.115 (thay 3.105), overrides 11 (thay 12).
 //
 // SEED LẠI (re-seed): hàm này XÓA toàn bộ dữ liệu thật cũ rồi seed lại từ đầu,
 // vì id/mã HS mới khác hẳn bản cũ (giữ cả hai bộ sẽ trùng người).
 // AN TOÀN: trước khi xóa, seed kiểm tra dữ liệu hiện tại phải đúng một trong
 // 3 trạng thái — trống / đúng bản seed cũ (HS 1–325, 0 chi phí, 0 điều chỉnh,
 // 0 chấm công) / đúng bản seed mới (HS 326–649, 1 chi phí 28.354.000đ,
-// 1 điều chỉnh nghiệm thu 400.000đ, 1 chấm công nhân sự). Nếu lệch
-// (vd user đã nhập thêm HS/khoản đóng/chi phí), seed DỪNG LẠI, không xóa gì.
+// 1 điều chỉnh nghiệm thu 400.000đ, 1 chấm công nhân sự) — bản mới chấp nhận
+// cả 2 dạng: dạng đã deploy (3.105 điểm danh, 12 overrides) và dạng đã sửa
+// (3.115 điểm danh, 11 overrides). Nếu lệch (vd user đã nhập thêm HS/khoản
+// đóng/chi phí), seed DỪNG LẠI, không xóa gì.
 // Cuối hàm có ASSERTIONS — lệch bất kỳ mốc nào thì throw, seed dừng lại.
 import { PrismaClient } from "@prisma/client";
 import crypto from "crypto";
@@ -122,15 +132,16 @@ type StaffAttendanceJson = {
   status: string;
 };
 
-// Mốc kiểm chứng (đã xác minh từ file JSON + database live, 2026-12-04).
+// Mốc kiểm chứng (đã xác minh từ file JSON + database live, 2026-12-04;
+// điểm danh/overrides đã sửa theo quyết định dọn dữ liệu 2026-12-04).
 const EXPECT = {
   students: 324,
   enrollments: 378,
   payments: 341,
   totalAmount: 858175000,
   byMethod: { "Chuyển khoản": 513950000, "Tiền mặt": 335225000, "Thầy/Cô": 9000000 } as Record<string, number>,
-  attendance: 3105,
-  overrides: 12,
+  attendance: 3115,
+  overrides: 11,
   holidays: 5,
   staff: 11,
   classes: 18,
@@ -142,7 +153,7 @@ const EXPECT = {
   maxStudentId: 649,
   maxEnrollmentId: 759,
   maxPaymentId: 680,
-  maxAttendanceId: 12443,
+  maxAttendanceId: 12453,
 };
 
 // Tài khoản phannguyendangkhoa trong hệ gốc có quyền
@@ -205,15 +216,20 @@ async function detectExistingProfile(prisma: PrismaClient): Promise<{ profile: E
     `adjustments=${nAdjustments} (total=${adjSum._sum.amount ?? 0}) staffAttendance=${nStaffAtt}`;
   const coreOk =
     nStudents === 324 && nEnrollments === 378 && nPayments === 341 &&
-    (paySum._sum.amount ?? 0) === 858175000 && nAttendance === 3105 && nOverrides === 12;
+    (paySum._sum.amount ?? 0) === 858175000;
   if (nStudents === 0 && nEnrollments === 0 && nPayments === 0 && nAttendance === 0 && nOverrides === 0 && nExpenses === 0 && nAdjustments === 0 && nStaffAtt === 0) {
     return { profile: "empty", detail };
   }
-  if (coreOk && nExpenses === 0 && maxStudent === 325 && nAdjustments === 0 && nStaffAtt === 0) return { profile: "old-seed", detail };
+  if (coreOk && nExpenses === 0 && maxStudent === 325 && nAdjustments === 0 && nStaffAtt === 0 && nAttendance === 3105 && nOverrides === 12) return { profile: "old-seed", detail };
+  // Bản seed mới: chấp nhận cả dạng đã deploy (3.105 điểm danh, 12 overrides,
+  // maxAtt 12443) và dạng đã sửa dọn dữ liệu (3.115 điểm danh, 11 overrides,
+  // maxAtt 12453) — cả hai đều được xóa + seed lại như nhau.
   if (
     coreOk && nExpenses === 1 && (expSum._sum.amount ?? 0) === 28354000 &&
-    maxStudent === 649 && maxEnr === 759 && maxPay === 680 && maxAtt === 12443 &&
-    nAdjustments === 1 && (adjSum._sum.amount ?? 0) === 400000 && nStaffAtt === 1
+    maxStudent === 649 && maxEnr === 759 && maxPay === 680 &&
+    nAdjustments === 1 && (adjSum._sum.amount ?? 0) === 400000 && nStaffAtt === 1 &&
+    ((nAttendance === 3105 && nOverrides === 12 && maxAtt === 12443) ||
+      (nAttendance === 3115 && nOverrides === 11 && maxAtt === 12453))
   ) {
     return { profile: "new-seed", detail };
   }
@@ -437,7 +453,9 @@ export async function seedRealData(prisma: PrismaClient): Promise<void> {
   await resetSequence(prisma, "expenses");
 
   // ---- Điều chỉnh nghiệm thu phòng (hệ gốc: 1 khoản T11/2026, 400.000đ,
-  // "Cộng thêm 1 phòng nhỏ 400 do chênh lệch hợp đồng") — cộng vào B5, chịu VAT 8%.
+  // "Cộng thêm 1 phòng nhỏ 400 do chênh lệch hợp đồng") — chỉ lưu dữ liệu
+  // như hệ gốc; KHÔNG cộng vào bất kỳ tổng nào (chỉ đạo 25/11: B5 không có
+  // mục cộng phòng nhỏ chênh lệch hợp đồng; đã bỏ khỏi B5 ở commit 93db63a5).
   for (const adj of master.adjustments ?? []) {
     const data = {
       month: adj.month,
@@ -565,5 +583,5 @@ export async function seedRealData(prisma: PrismaClient): Promise<void> {
   if (failed) {
     throw new Error("seedRealData: ASSERTION FAILED — số liệu sau seed lệch mốc dữ liệu thật (xem log FAIL ở trên)");
   }
-  console.log("Seed dữ liệu thật xong: 324 HS (id 326-649), 378 ghi danh, 341 khoản (858.175.000đ), 3.105 điểm danh, 12 overrides, 1 chi phí 28.354.000đ, 1 điều chỉnh nghiệm thu 400.000đ, 1 chấm công nhân sự.");
+  console.log("Seed dữ liệu thật xong: 324 HS (id 326-649), 378 ghi danh, 341 khoản (858.175.000đ), 3.115 điểm danh, 11 overrides, 1 chi phí 28.354.000đ, 1 điều chỉnh nghiệm thu 400.000đ, 1 chấm công nhân sự.");
 }

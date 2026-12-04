@@ -3,7 +3,9 @@
 //
 // Nguồn: database LIVE của hệ thống gốc (app.db), đọc lại 2026-12-04.
 // Id LIVE (khác bản seed cũ lấy từ bản copy khác): HS 326-649,
-// ghi danh 382-759, khoản đóng 338-680, điểm danh 9339-12443.
+// ghi danh 382-759, khoản đóng 338-680, điểm danh 9339-12453.
+// Đã sửa theo quyết định dọn dữ liệu 2026-12-04: ghi danh 416 (Gia Bảo)
+// endDate NULL + 10 dấu điểm danh mới (12444-12453); override 14 đã xóa.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,8 +31,8 @@ check("students", 324, students.length);
 const enrollments = students.flatMap((s) => s.enrollments.map((e) => ({ code: s.code, ...e })));
 check("enrollments", 378, enrollments.length);
 check("payments", 341, payments.length);
-check("attendance", 3105, attendance.length);
-check("overrides", 12, overrides.length);
+check("attendance", 3115, attendance.length);
+check("overrides", 11, overrides.length);
 check("master classes", 18, master.classes.length);
 check("expenses", 1, (master.expenses ?? []).length);
 check("expense total", 28354000, (master.expenses ?? []).reduce((s, e) => s + e.amount, 0));
@@ -92,7 +94,7 @@ check("payment id nhỏ nhất", 338, Math.min(...payIds));
 check("payment id lớn nhất", 680, Math.max(...payIds));
 const attIds = attendance.map((a) => a.origId);
 check("attendance id nhỏ nhất", 9339, Math.min(...attIds));
-check("attendance id lớn nhất", 12443, Math.max(...attIds));
+check("attendance id lớn nhất", 12453, Math.max(...attIds));
 
 // ---- Mã HS tra cứu ----
 check("HS-0281 = Võ Ngọc Huy", "Võ Ngọc Huy", students.find((s) => s.code === "HS-0281")?.name);
@@ -181,6 +183,28 @@ check(
   hmnStudent?.enrollments.some((e) => e.className === "Anh văn 9 chuyên C") ?? false
 );
 
+// ---- Gia Bảo (HS-0026): endDate sai 14/09 đã xóa + 10 dấu điểm danh mới ----
+const giaBao = students.find((s) => s.code === "HS-0026");
+const giaBaoAv9 = giaBao?.enrollments.find((e) => e.id === 416);
+check("Gia Bảo ghi danh 416 endDate NULL (đã xóa ngày nghỉ sai)", null, giaBaoAv9 === undefined ? "missing" : giaBaoAv9.endDate);
+check("Gia Bảo ghi danh 416 vẫn Đang học", "Đang học", giaBaoAv9?.status);
+const giaBaoMarks = attendance.filter((a) => a.enrollmentId === 416);
+check("Gia Bảo: 11 dấu điểm danh (1 cũ + 10 mới)", 11, giaBaoMarks.length);
+check(
+  "Gia Bảo: 10 dấu mới đúng ngày thứ Hai",
+  "2026-09-21,2026-09-28,2026-10-05,2026-10-12,2026-10-19,2026-10-26,2026-11-02,2026-11-09,2026-11-16,2026-11-23",
+  giaBaoMarks
+    .map((a) => a.date)
+    .filter((d) => d !== "2026-09-14")
+    .sort()
+    .join(",")
+);
+check(
+  "Gia Bảo: 10 dấu mới id 12444-12453",
+  "12444-12453",
+  `${Math.min(...giaBaoMarks.filter((a) => a.origId >= 12444).map((a) => a.origId))}-${Math.max(...giaBaoMarks.filter((a) => a.origId >= 12444).map((a) => a.origId))}`
+);
+
 // ---- Trịnh Khiết Tường: end_date gốc là chuỗi 'Con GV' ----
 const conGv = enrollments.filter((e) => e.endDate === "Con GV");
 check("end_date 'Con GV' đúng 1 ghi danh", 1, conGv.length);
@@ -194,10 +218,11 @@ check(
 const ov2 = overrides.find((o) => o.origId === 2);
 check("override id=2 giữ classSessionId NULL", null, ov2 === undefined ? "missing" : ov2.origClassSessionId);
 check(
-  "override id giữ nguyên (không đánh lại 1–12)",
-  "1,2,3,4,5,8,9,10,11,13,14,15",
+  "override id giữ nguyên (không đánh lại 1–12; id 14 đã xóa vì sai)",
+  "1,2,3,4,5,8,9,10,11,13,15",
   overrides.map((o) => o.origId).sort((a, b) => a - b).join(",")
 );
+check("override 14 (AV9 hủy 05/10, sai) đã xóa", undefined, overrides.find((o) => o.origId === 14));
 check(
   "override teacher/room/price/time đều null (hệ gốc không có)",
   0,

@@ -140,20 +140,6 @@
     "source": "grid"
   },
   {
-    "origId": 14,
-    "origClassSessionId": 17,
-    "className": "Anh văn 9",
-    "date": "2026-10-05",
-    "kind": "cancel",
-    "teacherId": null,
-    "roomId": null,
-    "roomPrice": null,
-    "startTime": null,
-    "endTime": null,
-    "note": "",
-    "source": "grid"
-  },
-  {
     "origId": 15,
     "origClassSessionId": 21,
     "className": "Anh văn 8 chuyên",

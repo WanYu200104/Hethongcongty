@@ -32,12 +32,12 @@ function daysBetween(from: string, to: string): string[] {
 
 type RoomAgg = { roomLabel: string; count: number; amount: number };
 
-function aggByRoom(sessions: AcceptanceDaySession[], opts?: { excludeOnline?: boolean }): RoomAgg[] {
+function aggByRoom(sessions: AcceptanceDaySession[], opts?: { excludeOnline?: boolean; zeroOfficeCovered?: boolean }): RoomAgg[] {
   const map = new Map<string, RoomAgg>();
   for (const s of sessions) {
     if (s.isCancelled) continue;
     if (opts?.excludeOnline && s.isOnline) continue;
-    const amount = s.isOnline || s.officeCovered ? 0 : s.price;
+    const amount = s.isOnline || (opts?.zeroOfficeCovered && s.officeCovered) ? 0 : s.price;
     const key = s.roomLabel || s.roomName;
     const cur = map.get(key) ?? { roomLabel: key, count: 0, amount: 0 };
     cur.count += 1;
@@ -53,10 +53,12 @@ function aggByRoom(sessions: AcceptanceDaySession[], opts?: { excludeOnline?: bo
  * - B5 theo chu kỳ 26 tháng trước → 25 tháng này, VAT = vatRoom; 2 mục
  *   "Tháng trước còn lại" + "Phát sinh trong tháng".
  * - Vp: mỗi ngày chọn 1 buổi P.20 — ưu tiên lớp tự mở, rồi lớp P.20 ít HS nhất
- *   (hòa: giờ sớm nhất). Buổi Vp tính 0đ tiền phòng; tiền văn phòng cố định
- *   officeRent/tháng dương lịch. Buổi Vp trong "Tháng trước còn lại" của B5
- *   tính 0đ (đã tính trong tiền thuê văn phòng cố định của tháng trước — G2,
- *   giữ nguyên quy tắc, không thu thêm).
+ *   (hòa: giờ sớm nhất). Buổi Vp chỉ tính 0đ tiền phòng trong B5 (và nhãn
+ *   "Phòng 4 - VP" trên lưới); B1–B4 vẫn tính đủ đơn giá phòng như mọi buổi
+ *   khác (quy tắc hệ gốc). Tiền văn phòng cố định officeRent/tháng dương lịch.
+ *   Buổi Vp trong "Tháng trước còn lại" của B5 tính 0đ (đã tính trong tiền
+ *   thuê văn phòng cố định của tháng trước — G2, giữ nguyên quy tắc, không
+ *   thu thêm).
  * - Buổi hủy: hiện trong lưới, không tính tổng. Buổi online: tính ở B1, loại khỏi B4.
  */
 export async function computeAcceptance(month: string) {
@@ -172,7 +174,7 @@ export async function computeAcceptance(month: string) {
     const cur = b1Map.get(key) ?? { staffName: key, sessions: 0, online: 0, amount: 0, byRoom: new Map() };
     cur.sessions += 1;
     if (s.isOnline) cur.online += 1;
-    const amount = s.isOnline || s.officeCovered ? 0 : s.price;
+    const amount = s.isOnline ? 0 : s.price;
     cur.amount += amount;
     const rk = s.roomLabel || s.roomName;
     const ra = cur.byRoom.get(rk) ?? { roomLabel: rk, count: 0, amount: 0 };
@@ -195,7 +197,7 @@ export async function computeAcceptance(month: string) {
     const cur = b2Map.get(s.classId) ?? { classId: s.classId, className: s.className, sessions: 0, online: 0, amount: 0, byRoom: new Map() };
     cur.sessions += 1;
     if (s.isOnline) cur.online += 1;
-    const amount = s.isOnline || s.officeCovered ? 0 : s.price;
+    const amount = s.isOnline ? 0 : s.price;
     cur.amount += amount;
     const rk = s.roomLabel || s.roomName;
     const ra = cur.byRoom.get(rk) ?? { roomLabel: rk, count: 0, amount: 0 };
@@ -225,10 +227,10 @@ export async function computeAcceptance(month: string) {
     byRoom: b4ByRoom,
   };
 
-  // ---- B5: chu kỳ 26 → 25, VAT vatRoom ----
+  // ---- B5: chu kỳ 26 → 25, VAT vatRoom (buổi Vp tính 0đ trong B5) ----
   const sumB5 = (from: string, to: string) => {
     const list = allSessions.filter((s) => inRange(s, from, to) && held(s) && !s.isOnline);
-    const byRoom = aggByRoom(list);
+    const byRoom = aggByRoom(list, { zeroOfficeCovered: true });
     const beforeVat = byRoom.reduce((s, r) => s + r.amount, 0);
     return { count: list.length, beforeVat, rows: byRoom };
   };

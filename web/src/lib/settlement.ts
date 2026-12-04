@@ -74,9 +74,11 @@ async function computeMonthRows(staffId: number, month: string, ctx: LedgerConte
     let tuitionGross = 0;
     for (const ledger of ledgers) tuitionGross += ledger.months[0]?.due ?? 0;
 
-    // Tiền phòng (đã gồm VAT vatTeacher): buổi offline, không hủy, không Vp.
-    // Vp được xác định ở acceptance; ở đây dùng giá phòng buổi (Vp tính 0) —
-    // để đồng bộ, buổi có phòng Văn phòng (Phòng 4 - VP, giá 0) vốn đã 0đ.
+    // Tiền phòng (đã gồm VAT vatTeacher): buổi offline, không hủy — tính đủ
+    // đơn giá phòng cho mọi buổi, kể cả buổi Vp. Quy tắc Vp tính 0 chỉ áp
+    // dụng trong B5 và nhãn lưới ở acceptance; B1–B4 và đối soát vẫn tính
+    // đủ giá như hệ gốc (generateSessions không đặt officeCovered, nên
+    // s.price ở đây luôn là giá phòng đầy đủ).
     let roomBeforeVat = 0;
     for (const s of held) {
       if (s.isOnline) continue;
