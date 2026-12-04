@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { toggleSidebarDrawer } from "@/components/Sidebar";
+import { toggleSidebarDrawer, useSidebarCollapse } from "@/components/Sidebar";
 import { useTopBarActions } from "@/components/TopBarActions";
 
 /* ---------- Breadcrumb theo route ---------- */
@@ -36,6 +36,7 @@ export default function AppHeader() {
   const pathname = usePathname();
   const crumb = crumbsFor(pathname);
   const { actions } = useTopBarActions();
+  const { collapsed, setCollapsed } = useSidebarCollapse();
 
   return (
     <header className="glass-bubble sticky top-3 z-30 flex h-[56px] shrink-0 items-center gap-3 rounded-full px-5">
@@ -58,6 +59,29 @@ export default function AppHeader() {
           <path d="M4 7h16 M4 12h16 M4 17h16" />
         </svg>
       </button>
+      {/* Nút mở lại sidebar — chỉ hiện trên desktop khi sidebar đang thu gọn */}
+      {collapsed && (
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          aria-label="Mở sidebar"
+          title="Mở sidebar (⌘B)"
+          className="glass-bubble hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-out hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] md:flex"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-[18px] w-[18px]"
+            aria-hidden="true"
+          >
+            <path d="M3 3h18v18H3z M9 3v18 M14.5 10.5l2.5 1.5-2.5 1.5" />
+          </svg>
+        </button>
+      )}
       {/* Breadcrumb — chỉ còn "Nhóm / Trang" */}
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px]">
         <span className="truncate whitespace-nowrap text-[var(--ink-muted)]">{crumb.group}</span>

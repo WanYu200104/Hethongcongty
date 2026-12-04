@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, readBody, requireAuth, addMonths } from "@/lib/auth";
 import { buildLedger, createLedgerContext, generateSessions, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
+import { getCached, bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -16,95 +17,145 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     const n = new Date();
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
   })();
-  const cls = await prisma.class.findUnique({
-    where: { id },
-    include: {
-      slots: { include: { room: true } },
-      teachers: { include: { staff: true } },
-      enrollments: { include: { student: true, class: { include: { slots: true } } } },
-    },
-  });
-  if (!cls) return fail("Không tìm thấy lớp", 404);
+  const data = await getCached(`classes:${id}:${month}`, async () => {
+    // Chỉ lấy đúng cột dùng tới (select thay cho include đầy đủ — số liệu
+    // tính ra không đổi). Trả null khi không có lớp (cache cả 404 tối đa
+    // 60s; mọi mutation đều bust cache nên không cũ quá một lần ghi).
+    const cls = await prisma.class.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        subject: true,
+        grade: true,
+        type: true,
+        defaultTuitionPerSession: true,
+        slots: {
+          select: {
+            id: true,
+            weekday: true,
+            startTime: true,
+            endTime: true,
+            roomId: true,
+            price: true,
+            room: { select: { name: true } },
+          },
+        },
+        teachers: {
+          select: {
+            staffId: true,
+            role: true,
+            salaryPerSession: true,
+            staff: { select: { name: true } },
+          },
+        },
+        enrollments: {
+          select: {
+            id: true,
+            studentId: true,
+            status: true,
+            startDate: true,
+            endDate: true,
+            student: { select: { code: true, name: true, school: true, phone: true } },
+            class: {
+              select: {
+                id: true,
+                name: true,
+                defaultTuitionPerSession: true,
+                slots: {
+                  select: { id: true, weekday: true, startTime: true, endTime: true, roomId: true, price: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!cls) return null;
 
-  // Tối ưu tốc độ: dùng chung LedgerContext cho cả buổi học của lớp lẫn sổ
-  // từng ghi danh, tính sổ song song có giới hạn (mapLimit). Các ghi danh
-  // độc lập; cộng dồn số nguyên nên thứ tự tính không ảnh hưởng kết quả;
-  // mọi con số giữ nguyên.
-  const ctx = createLedgerContext();
-  const sessions = await generateSessions(cls, month, undefined, ctx);
-  const sessionsHeld = sessions.filter((s) => !s.isCancelled).length;
-  const sessionsCancelled = sessions.filter((s) => s.isCancelled).length;
-  const roomCost = sessions
-    .filter((s) => !s.isCancelled && !s.isOnline)
-    .reduce((sum, s) => sum + s.price, 0);
+    // Tối ưu tốc độ: dùng chung LedgerContext cho cả buổi học của lớp lẫn sổ
+    // từng ghi danh, tính sổ song song có giới hạn (mapLimit). Các ghi danh
+    // độc lập; cộng dồn số nguyên nên thứ tự tính không ảnh hưởng kết quả;
+    // mọi con số giữ nguyên.
+    const ctx = createLedgerContext();
+    const sessions = await generateSessions(cls, month, undefined, ctx);
+    const sessionsHeld = sessions.filter((s) => !s.isCancelled).length;
+    const sessionsCancelled = sessions.filter((s) => s.isCancelled).length;
+    const roomCost = sessions
+      .filter((s) => !s.isCancelled && !s.isOnline)
+      .reduce((sum, s) => sum + s.price, 0);
 
-  const ledgers = await mapLimit(cls.enrollments, LEDGER_CONCURRENCY, (enr) =>
-    buildLedger(enr as never, [month], ctx)
-  );
-  const students = ledgers.map((ledger, i) => {
-    const enr = cls.enrollments[i];
-    const ml = ledger.months[0];
+    const ledgers = await mapLimit(cls.enrollments, LEDGER_CONCURRENCY, (enr) =>
+      buildLedger(enr as never, [month], ctx)
+    );
+    const students = ledgers.map((ledger, i) => {
+      const enr = cls.enrollments[i];
+      const ml = ledger.months[0];
+      return {
+        enrollmentId: enr.id,
+        studentId: enr.studentId,
+        code: enr.student.code,
+        name: enr.student.name,
+        school: enr.student.school ?? "",
+        phone: enr.student.phone ?? "",
+        status: enr.status,
+        startDate: fmtDate(enr.startDate),
+        endDate: fmtDate(enr.endDate),
+        sessionsInMonth: ml?.sessions ?? 0,
+        pricePerSession: ml?.pricePerSession ?? cls.defaultTuitionPerSession,
+        due: ml?.due ?? 0,
+        allocated: ml?.allocated ?? 0,
+        debt: ml?.debt ?? 0,
+      };
+    });
+    const tuitionGross = students.reduce((s, st) => s + st.due, 0);
+
     return {
-      enrollmentId: enr.id,
-      studentId: enr.studentId,
-      code: enr.student.code,
-      name: enr.student.name,
-      school: enr.student.school ?? "",
-      phone: enr.student.phone ?? "",
-      status: enr.status,
-      startDate: fmtDate(enr.startDate),
-      endDate: fmtDate(enr.endDate),
-      sessionsInMonth: ml?.sessions ?? 0,
-      pricePerSession: ml?.pricePerSession ?? cls.defaultTuitionPerSession,
-      due: ml?.due ?? 0,
-      allocated: ml?.allocated ?? 0,
-      debt: ml?.debt ?? 0,
+      id: cls.id,
+      name: cls.name,
+      subject: cls.subject,
+      grade: cls.grade,
+      type: cls.type,
+      defaultTuitionPerSession: cls.defaultTuitionPerSession,
+      slots: cls.slots.map((s) => ({
+        id: s.id,
+        weekday: s.weekday,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        roomId: s.roomId,
+        roomName: s.room.name,
+      })),
+      teachers: cls.teachers.map((t) => ({
+        staffId: t.staffId,
+        staffName: t.staff.name,
+        role: t.role,
+        salaryPerSession: t.salaryPerSession,
+      })),
+      students,
+      sessions: sessions.map((s) => ({
+        date: s.date,
+        weekday: s.weekday,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        roomName: s.roomName,
+        isCancelled: s.isCancelled,
+        isHoliday: s.isHoliday,
+        isOnline: s.isOnline,
+      })),
+      sessionsHeld,
+      sessionsCancelled,
+      tuitionGross,
+      roomCost,
     };
   });
-  const tuitionGross = students.reduce((s, st) => s + st.due, 0);
-
-  return ok({
-    id: cls.id,
-    name: cls.name,
-    subject: cls.subject,
-    grade: cls.grade,
-    type: cls.type,
-    defaultTuitionPerSession: cls.defaultTuitionPerSession,
-    slots: cls.slots.map((s) => ({
-      id: s.id,
-      weekday: s.weekday,
-      startTime: s.startTime,
-      endTime: s.endTime,
-      roomId: s.roomId,
-      roomName: s.room.name,
-    })),
-    teachers: cls.teachers.map((t) => ({
-      staffId: t.staffId,
-      staffName: t.staff.name,
-      role: t.role,
-      salaryPerSession: t.salaryPerSession,
-    })),
-    students,
-    sessions: sessions.map((s) => ({
-      date: s.date,
-      weekday: s.weekday,
-      startTime: s.startTime,
-      endTime: s.endTime,
-      roomName: s.roomName,
-      isCancelled: s.isCancelled,
-      isHoliday: s.isHoliday,
-      isOnline: s.isOnline,
-    })),
-    sessionsHeld,
-    sessionsCancelled,
-    tuitionGross,
-    roomCost,
-  });
+  if (!data) return fail("Không tìm thấy lớp", 404);
+  return ok(data);
 }
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{
     name?: string;
@@ -190,6 +241,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const count = await prisma.enrollment.count({ where: { classId: id } });
   if (count > 0) return fail("Lớp còn học sinh ghi danh, không thể xóa", 400);

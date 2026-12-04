@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, ConfirmDialog, EmptyState, toast } from "@/components/ui";
 import { formatVND, PageHeader, StatusDot, TableSkeleton } from "@/components/primitives";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default function StaffDetailPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <PageHeader title="Hồ sơ nhân sự" />
         <div className="card p-6"><TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} /></div>
       </div>
@@ -90,7 +91,7 @@ export default function StaffDetailPage() {
   }
   if (!staff || !form) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <PageHeader title="Hồ sơ nhân sự" />
         <EmptyState
           title="Không tìm thấy nhân sự này."
@@ -146,7 +147,7 @@ export default function StaffDetailPage() {
   const set = <K extends keyof Staff>(key: K, value: Staff[K]) => setForm({ ...form, [key]: value });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Link href="/staff" className="inline-block text-[15px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
         ← Danh sách nhân sự
       </Link>
@@ -232,8 +233,8 @@ export default function StaffDetailPage() {
               <input id="e-phone" className="input" value={form.phone || ""} onChange={(e) => set("phone", e.target.value)} />
             </div>
             <div>
-              <label className="label" htmlFor="e-start">Ngày bắt đầu</label>
-              <input id="e-start" type="date" className="input" value={form.startDate || ""} onChange={(e) => set("startDate", e.target.value)} />
+              <label className="label">Ngày bắt đầu</label>
+              <VietnameseDatePicker value={form.startDate || ""} onChange={(v) => set("startDate", v)} ariaLabel="Ngày bắt đầu" className="w-full" />
             </div>
             <div>
               <label className="label" htmlFor="e-status">Trạng thái</label>

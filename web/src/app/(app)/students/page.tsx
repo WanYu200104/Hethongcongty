@@ -128,7 +128,7 @@ export default function StudentsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Học sinh"
         actions={

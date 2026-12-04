@@ -6,6 +6,7 @@ import { apiFetch, EmptyState, toast } from "@/components/ui";
 import { formatVND } from "@/components/ui/format";
 import { TopBarActions } from "@/components/TopBarActions";
 import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import HorizontalScrollBoard from "@/components/ui/HorizontalScrollBoard";
 
 export const dynamic = "force-dynamic";
 
@@ -149,7 +150,7 @@ export default function StaffAttendancePage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <TopBarActions>
         <GlassMonthStepper value={monthValue} onChange={setMonthValue} />
       </TopBarActions>
@@ -201,11 +202,12 @@ export default function StaffAttendancePage() {
       ) : rows.length === 0 ? (
         <EmptyState title="Chưa có dữ liệu chấm công tháng này" hint="Thử chọn tháng khác." />
       ) : (
-        <div className="soft-panel overflow-x-auto">
-          <table className="w-full min-w-[1080px] border-collapse text-[15px] leading-[1.45] text-[var(--ink-primary)]">
+        <div className="soft-panel min-w-0 max-w-full">
+          <HorizontalScrollBoard minWidth={`${200 + days.length * 40 + 84 + 120}px`}>
+          <table className="w-full border-collapse text-[15px] leading-[1.45] text-[var(--ink-primary)]">
             <thead>
               <tr className="border-b border-[var(--hairline)]">
-                <th className="sticky left-0 z-20 min-w-[220px] border-r border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                <th className="sticky left-0 z-20 min-w-[200px] whitespace-nowrap border-r border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)] shadow-[4px_0_12px_-6px_rgba(0,0,0,0.08)]">
                   Nhân sự
                 </th>
                 {days.map((d) => {
@@ -214,7 +216,7 @@ export default function StaffAttendancePage() {
                   return (
                     <th
                       key={d}
-                      className={`min-w-9 px-1 py-2 text-center text-xs font-medium tabular-nums text-[var(--ink-muted)] ${isWeekend ? "bg-[var(--surface-subtle)]" : ""}`}
+                      className={`w-[40px] min-w-[40px] px-1 py-2 text-center text-xs font-medium tabular-nums text-[var(--ink-muted)] ${isWeekend ? "bg-[var(--surface-subtle)]" : ""}`}
                       title={d}
                     >
                       <span className="block text-[10px] font-normal">{WEEKDAYS[date.getDay()]}</span>
@@ -222,10 +224,10 @@ export default function StaffAttendancePage() {
                     </th>
                   );
                 })}
-                <th className="sticky right-[136px] z-20 min-w-[92px] border-l border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-2.5 text-right text-xs font-medium text-[var(--ink-muted)]">
+                <th className="sticky right-[120px] z-20 min-w-[84px] border-l border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-2.5 text-right text-xs font-medium text-[var(--ink-muted)] shadow-[-4px_0_12px_-6px_rgba(0,0,0,0.08)]">
                   Tổng công
                 </th>
-                <th className="sticky right-0 z-20 w-[136px] min-w-[136px] bg-[var(--surface-sheet)] px-3 py-2.5 text-right text-xs font-medium text-[var(--ink-muted)]">
+                <th className="sticky right-0 z-20 w-[120px] min-w-[120px] bg-[var(--surface-sheet)] px-3 py-2.5 text-right text-xs font-medium text-[var(--ink-muted)]">
                   Lương tạm tính
                 </th>
               </tr>
@@ -235,7 +237,7 @@ export default function StaffAttendancePage() {
                 const s = summary(row);
                 return (
                   <tr key={row.staffId} className="group border-b border-[var(--hairline)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)]">
-                    <td className="sticky left-0 z-20 min-w-[220px] whitespace-nowrap border-r border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-3 font-medium group-hover:bg-[var(--surface-hover)]">
+                    <td className="sticky left-0 z-20 min-w-[200px] whitespace-nowrap border-r border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-3 font-medium shadow-[4px_0_12px_-6px_rgba(0,0,0,0.08)] group-hover:bg-[var(--surface-hover)]">
                       {row.name}
                     </td>
                     {days.map((d) => {
@@ -263,7 +265,7 @@ export default function StaffAttendancePage() {
                         </td>
                       );
                     })}
-                    <td className="sticky right-[136px] z-20 min-w-[92px] border-l border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-3 text-right group-hover:bg-[var(--surface-hover)]">
+                    <td className="sticky right-[120px] z-20 min-w-[84px] border-l border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-3 text-right shadow-[-4px_0_12px_-6px_rgba(0,0,0,0.08)] group-hover:bg-[var(--surface-hover)]">
                       <span className="tnum block text-[15px] font-semibold text-[var(--ink-primary)]">
                         {s.taught}
                       </span>
@@ -271,7 +273,7 @@ export default function StaffAttendancePage() {
                         P {s.counts.excused} · K {s.counts.unexcused}
                       </span>
                     </td>
-                    <td className="sticky right-0 z-20 w-[136px] min-w-[136px] bg-[var(--surface-sheet)] px-3 py-3 text-right group-hover:bg-[var(--surface-hover)]">
+                    <td className="sticky right-0 z-20 w-[120px] min-w-[120px] bg-[var(--surface-sheet)] px-3 py-3 text-right group-hover:bg-[var(--surface-hover)]">
                       <span className="tnum text-[15px] font-medium text-[var(--ink-primary)]">
                         {s.estimated != null ? formatVND(s.estimated) : "—"}
                       </span>
@@ -281,6 +283,7 @@ export default function StaffAttendancePage() {
               })}
             </tbody>
           </table>
+          </HorizontalScrollBoard>
         </div>
       )}
 

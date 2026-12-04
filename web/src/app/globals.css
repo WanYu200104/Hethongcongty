@@ -335,6 +335,38 @@ body {
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
+/* Không bao giờ hiện thanh cuộn (sidebar: an toàn trên màn hình thấp). */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thanh cuộn ngang siêu mỏng của HorizontalScrollBoard: rãnh trong suốt,
+   con trượt 6px bo tròn màu đá ấm — hiện ở đáy board, không chiếm chỗ. */
+.hscrollboard {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 18, 16, 0.2) transparent;
+}
+.hscrollboard::-webkit-scrollbar {
+  height: 6px;
+}
+.hscrollboard::-webkit-scrollbar-thumb {
+  background: rgba(20, 18, 16, 0.2);
+  border-radius: 8px;
+}
+.hscrollboard::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark .hscrollboard {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+.dark .hscrollboard::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* Skeleton pulse — warm stone (light) / obsidian (dark), never harsh gray */
 @keyframes skeleton-pulse {
   0%,

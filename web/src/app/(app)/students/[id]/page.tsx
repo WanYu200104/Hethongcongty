@@ -6,8 +6,6 @@ import { Select } from "@/components/ui";
 import {
   DataTable,
   LedgerMetricStrip,
-  PageHeader,
-  SlidingTabs,
   TableSkeleton,
   TD,
   TH,
@@ -16,6 +14,10 @@ import {
   VietnameseMonthPicker,
   type MonthValue,
 } from "@/components/primitives";
+import GlassFilterPill from "@/components/ui/GlassFilterPill";
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import StatusBubble, { type StatusTone } from "@/components/ui/StatusBubble";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,25 @@ const ATT_LABEL: Record<string, string> = {
 function fmt(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
   return n.toLocaleString("vi-VN") + "đ";
+}
+/* SĐT 10 số hiển thị dạng 0708 984 412; các dạng khác giữ nguyên. */
+function fmtPhone(p: string | null | undefined): string {
+  if (!p) return "—";
+  const d = p.replace(/\D/g, "");
+  if (d.length === 10) return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+  return p;
+}
+/* Ngày ISO yyyy-mm-dd → dd/mm/yyyy (không bao giờ mm/dd/yyyy). */
+function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-");
+  return y && m && d ? `${d}/${m}/${y}` : iso;
+}
+function studentStatusTone(status: string): StatusTone {
+  if (status === "Đang học") return "green";
+  if (status === "Bảo lưu") return "amber";
+  if (status === "Đã nghỉ") return "red";
+  return "slate";
 }
 function curMonth(): string {
   const d = new Date();
@@ -257,7 +278,7 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ enrollmentId: payEnr, amount, date: payDate, method: payMethod, note: payNote }),
         });
-        setMsg("Đã ghi nhận khoản đóng. Tiền phân bổ FIFO vào tháng nợ cũ nhất trước.");
+        setMsg("Đã ghi nhận khoản đóng. Tiền phân bổ vào tháng nợ cũ nhất trước.");
       }
       setPayOpen(false); setEditPayId(null); setPayAmount(""); setPayNote("");
       await load();
@@ -451,8 +472,14 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
 
   if (loading && !data) {
     return (
-      <div className="space-y-4">
-        <PageHeader title="Hồ sơ học sinh" />
+      <div className="space-y-6">
+        <div className="soft-panel p-6">
+          <div className="skeleton h-[26px] w-64" />
+          <div className="mt-3 flex gap-2">
+            <div className="skeleton h-8 w-28 rounded-full" />
+            <div className="skeleton h-8 w-28 rounded-full" />
+          </div>
+        </div>
         <TableSkeleton columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]} rows={8} />
       </div>
     );
@@ -469,19 +496,52 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
     }));
 
   return (
-    <div className="space-y-4">
-      <Link href="/students" className="inline-block text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
-        ← Học sinh
-      </Link>
-      <PageHeader title={data.name} info={<span className="text-[13.5px] tabular-nums text-[var(--ink-secondary)]">{data.code} · {data.status}</span>} />
+    <div className="space-y-6">
+      {/* Hero hồ sơ */}
+      <header className="soft-panel flex flex-wrap items-center justify-between gap-4 p-6">
+        <div className="min-w-0">
+          <Link
+            href="/students"
+            className="glass-bubble mb-3 inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+          >
+            ← Danh sách học sinh
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)]">
+              {data.name}
+            </h1>
+            <StatusBubble tone={studentStatusTone(data.status)} className="whitespace-nowrap">
+              {data.status}
+            </StatusBubble>
+          </div>
+          <p className="tnum mt-1.5 text-[13.5px] text-[var(--ink-secondary)]">
+            {data.code}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="glass-bubble flex h-10 items-center rounded-full px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+          >
+            {editing ? "Đóng chỉnh sửa" : "Chỉnh sửa hồ sơ"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEnrollOpen((v) => !v)}
+            className="glossy-espresso flex h-10 items-center rounded-full px-4 text-[13.5px] font-semibold text-white transition-opacity duration-150 ease-[var(--ease-snap)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+          >
+            + Ghi danh lớp mới
+          </button>
+        </div>
+      </header>
       {err && <p className="border-l-2 border-[var(--danger)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--danger)]">{err}</p>}
       {msg && <p className="border-l-2 border-[var(--dot-positive)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {/* Thông tin cá nhân */}
-      <section className="card p-5">
-        <div className="mb-3 flex items-center justify-between">
+      <section className="soft-panel p-6">
+        <div className="mb-5 flex items-center justify-between">
           <h2 className="text-[18px] font-semibold text-[var(--ink-primary)]">Thông tin cá nhân</h2>
-          <button className="btn-ghost px-3 text-sm" onClick={() => setEditing((v) => !v)}>{editing ? "Đóng" : "Sửa"}</button>
         </div>
         {editing ? (
           <form onSubmit={savePersonal} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -504,56 +564,94 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
             <div className="sm:col-span-2 lg:col-span-3"><button className="btn-primary">Lưu thông tin</button></div>
           </form>
         ) : (
-          <dl className="grid gap-x-6 gap-y-2 text-[13.5px] leading-[1.45] sm:grid-cols-2 lg:grid-cols-3">
-            <div><dt className="label">Họ tên</dt><dd className="font-medium text-[var(--ink-primary)]">{data.name}</dd></div>
-            <div><dt className="label">Mã HS</dt><dd className="tabular-nums">{data.code}</dd></div>
-            <div><dt className="label">Trường</dt><dd>{data.school || "—"}</dd></div>
-            <div><dt className="label">SĐT học sinh</dt><dd className="tabular-nums">{data.phone || "—"}</dd></div>
-            <div><dt className="label">Họ tên phụ huynh</dt><dd>{data.parentName || "—"}</dd></div>
-            <div><dt className="label">SĐT phụ huynh</dt><dd className="tabular-nums">{data.parentPhone || "—"}</dd></div>
-            <div><dt className="label">Địa chỉ</dt><dd>{data.address || "—"}</dd></div>
-            <div><dt className="label">Tình trạng</dt><dd>{data.status}</dd></div>
+          <dl className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-3">
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">Họ tên</dt>
+              <dd className="mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{data.name}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">Mã HS</dt>
+              <dd className="tnum mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{data.code}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">Trường</dt>
+              <dd className="mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{data.school || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">SĐT học sinh</dt>
+              <dd className="tnum mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{fmtPhone(data.phone)}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">Phụ huynh</dt>
+              <dd className="mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{data.parentName || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">SĐT phụ huynh</dt>
+              <dd className="tnum mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{fmtPhone(data.parentPhone)}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[var(--ink-muted)]">Địa chỉ</dt>
+              <dd className="mt-1 text-[15px] font-medium text-[var(--ink-primary)]">{data.address || "—"}</dd>
+            </div>
           </dl>
         )}
 
         {/* Ghi danh theo lớp */}
-        <h3 className="mt-5 text-[18px] font-semibold text-[var(--ink-primary)]">Ghi danh theo lớp</h3>
-        <div className="mt-2 space-y-2">
+        <h3 className="mt-6 text-[18px] font-semibold text-[var(--ink-primary)]">Ghi danh theo lớp</h3>
+        <div className="mt-3 space-y-3">
           {(data.enrollments || []).map((e) => {
             const locked = lockedEnrollments.has(e.id);
             const edit = statusEdits[e.id] ?? { status: e.status, endDate: e.endDate || "" };
+            const dirty = !!statusEdits[e.id];
             return (
-              <div key={e.id} className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] py-3 text-[13.5px] leading-[1.45]">
-                <Link className="font-medium text-[var(--ink-primary)] hover:text-[var(--accent)]" href={`/classes/${e.classId}`}>{e.className}</Link>
-                <span className="tabular-nums text-[var(--ink-secondary)]">Ngày bắt đầu: {e.startDate || "—"}</span>
-                <span className="tabular-nums text-[var(--ink-secondary)]">Ngày nghỉ/bảo lưu: {e.endDate || "—"}</span>
-                {locked && <span className="text-xs text-[var(--ink-muted)]">Đã chuyển học phí — khóa chuyển tiếp / bảo lưu / hoàn phí</span>}
-                <div className="ml-auto flex flex-wrap items-center gap-2">
+              <div key={e.id} className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-[var(--surface-subtle)] p-4">
+                <div className="min-w-0">
+                  <Link className="text-[15px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]" href={`/classes/${e.classId}`}>{e.className}</Link>
+                  <p className="tnum mt-1 text-[13px] text-[var(--ink-secondary)]">
+                    Bắt đầu: {fmtDate(e.startDate)}
+                    {e.endDate ? ` · Nghỉ/bảo lưu: ${fmtDate(e.endDate)}` : ""}
+                  </p>
+                  {locked && <p className="mt-1 text-xs text-[var(--ink-muted)]">Đã chuyển học phí — khóa chuyển tiếp / bảo lưu / hoàn phí</p>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                   {locked ? (
-                    <span className="w-36 text-[var(--ink-secondary)]">{edit.status}</span>
+                    <span className="text-[13.5px] text-[var(--ink-secondary)]">{edit.status}</span>
                   ) : (
-                    <div className="w-36">
-                      <Select
-                        value={edit.status}
-                        options={["Đang học", "Bảo lưu", "Đã nghỉ", "Chuyển lớp"].map((s) => ({ value: s, label: s }))}
-                        onChange={(v) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, status: String(v) } })}
-                        ariaLabel={`Trạng thái ghi danh ${e.className}`}
-                      />
-                    </div>
+                    <GlassFilterPill
+                      label="Trạng thái"
+                      value={edit.status}
+                      allowClear={false}
+                      options={["Đang học", "Bảo lưu", "Đã nghỉ", "Chuyển lớp"].map((s) => ({ value: s, label: s }))}
+                      onChange={(v) => {
+                        if (v) setStatusEdits({ ...statusEdits, [e.id]: { ...edit, status: v } });
+                      }}
+                    />
                   )}
-                  <input
-                    className="input w-40" type="date" value={edit.endDate}
+                  <VietnameseDatePicker
+                    value={edit.endDate}
+                    onChange={(iso) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, endDate: iso } })}
+                    placeholder="Ngày nghỉ / bảo lưu"
                     disabled={locked}
-                    onChange={(ev) => setStatusEdits({ ...statusEdits, [e.id]: { ...edit, endDate: ev.target.value } })}
-                    title="Ngày nghỉ / ngày bảo lưu — cập nhật cùng lúc với trạng thái"
+                    ariaLabel={`Ngày nghỉ hoặc ngày bảo lưu của ghi danh ${e.className}`}
+                    className="w-52"
                   />
-                  <button className="btn-ghost px-3 text-sm" disabled={locked || !statusEdits[e.id]} onClick={() => saveEnrollmentStatus(e)}>Lưu trạng thái</button>
+                  <button
+                    type="button"
+                    disabled={locked || !dirty}
+                    onClick={() => saveEnrollmentStatus(e)}
+                    className={`flex h-10 items-center rounded-full px-4 text-[13.5px] font-semibold transition-all duration-150 ease-[var(--ease-snap)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50 ${
+                      dirty
+                        ? "glossy-espresso text-white hover:opacity-90"
+                        : "glass-bubble text-[var(--ink-secondary)]"
+                    }`}
+                  >
+                    Lưu
+                  </button>
                 </div>
               </div>
             );
           })}
           {(data.enrollments || []).length === 0 && <p className="text-sm text-[var(--ink-muted)]">Chưa ghi danh lớp nào.</p>}
-          <button className="btn-ghost px-3 text-sm" onClick={() => setEnrollOpen((v) => !v)}>Ghi danh lớp mới</button>
         </div>
         {enrollOpen && (
           <form onSubmit={submitEnroll} className="card mt-3 flex flex-wrap items-end gap-3 p-4">
@@ -567,7 +665,9 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                 />
               </div>
             </div>
-            <div><label className="label">Ngày bắt đầu học *</label><input className="input w-44" type="date" value={enrStart} onChange={(e) => setEnrStart(e.target.value)} /></div>
+            <div><label className="label">Ngày bắt đầu học *</label>
+              <VietnameseDatePicker value={enrStart} onChange={setEnrStart} ariaLabel="Ngày bắt đầu học" className="w-52" />
+            </div>
             <div><label className="label">Trạng thái</label>
               <div className="w-36">
                 <Select
@@ -584,14 +684,16 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
       </section>
 
       {/* Tabs học phí / điểm danh */}
-      <SlidingTabs
-        tabs={[
-          { id: "tuition", label: "Học phí" },
-          { id: "attendance", label: "Buổi học & điểm danh" },
-        ]}
-        activeId={tab}
-        onChange={(id) => setTab(id as "tuition" | "attendance")}
-      />
+      <div className="soft-panel p-6">
+        <GlassSegmentedControl
+          items={[
+            { id: "tuition", label: "Học phí" },
+            { id: "attendance", label: "Buổi học & điểm danh" },
+          ]}
+          value={tab}
+          onChange={(id) => setTab(id as "tuition" | "attendance")}
+        />
+      </div>
 
       {tab === "tuition" && (
         <div className="space-y-4">
@@ -630,7 +732,9 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                   />
                 </div>
                 <div><label className="label">Số tiền (đ) *</label><input className="input" type="number" min={1} step={1000} value={payAmount} onChange={(e) => setPayAmount(e.target.value)} /></div>
-                <div><label className="label">Ngày đóng</label><input className="input" type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} /></div>
+                <div><label className="label">Ngày đóng</label>
+                  <VietnameseDatePicker value={payDate} onChange={setPayDate} ariaLabel="Ngày đóng" className="w-full" />
+                </div>
                 <div><label className="label">Hình thức</label>
                   <Select
                     value={payMethod}
@@ -641,7 +745,7 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                 </div>
                 <div className="sm:col-span-2 lg:col-span-4"><label className="label">Ghi chú</label><input className="input" value={payNote} onChange={(e) => setPayNote(e.target.value)} /></div>
               </div>
-              <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">Chỉ có 3 hình thức: Tiền mặt, Chuyển khoản, Thầy/Cô. Tiền phân bổ FIFO vào tháng nợ cũ nhất trước, dư chuyển tháng sau.</p>
+              <p className="text-xs leading-[1.45] text-[var(--ink-muted)]">Chỉ có 3 hình thức: Tiền mặt, Chuyển khoản, Thầy/Cô. Tiền phân bổ vào tháng nợ cũ nhất trước, dư chuyển tháng sau.</p>
               <button className="btn-primary">{editPayId ? "Lưu sửa" : "Ghi nhận"}</button>
             </form>
           )}
@@ -708,7 +812,9 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                   <VietnameseMonthPicker value={monthStrToValue(refMonth)} onChange={(v) => { setRefMonth(valueToMonthStr(v)); setSuggest(null); }} />
                 </div>
                 <div><label className="label">Số buổi đã dùng (để trống = tự đếm buổi đã diễn ra)</label><input className="input" type="number" min={0} value={refSessionsUsed} onChange={(e) => setRefSessionsUsed(e.target.value)} placeholder="Tự đếm" /></div>
-                <div><label className="label">Ngày hoàn</label><input className="input" type="date" value={refDate} onChange={(e) => setRefDate(e.target.value)} /></div>
+                <div><label className="label">Ngày hoàn</label>
+                  <VietnameseDatePicker value={refDate} onChange={setRefDate} ariaLabel="Ngày hoàn" className="w-full" />
+                </div>
                 <div className="sm:col-span-2 lg:col-span-4"><label className="label">Lý do</label><input className="input" value={refReason} onChange={(e) => setRefReason(e.target.value)} placeholder="Mặc định lấy theo gợi ý" /></div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -743,7 +849,9 @@ export default function StudentDetailPage({ params }: { params: { id: string } }
                 <div><label className="label">Số tiền chuyển (đ) *</label><input className="input" type="number" min={1} step={1000} value={trAmount} onChange={(e) => setTrAmount(e.target.value)} placeholder={sourceLedger ? String(sourceLedger.surplus || sourceLedger.totalPaid) : ""} />
                   <p className="mt-1 text-xs text-[var(--ink-muted)]">Điền sẵn số dư; sửa được; phải &gt; 0 và ≤ tổng đã đóng của ghi danh nguồn.</p>
                 </div>
-                <div><label className="label">Ngày chuyển</label><input className="input" type="date" value={trDate} onChange={(e) => setTrDate(e.target.value)} /></div>
+                <div><label className="label">Ngày chuyển</label>
+                  <VietnameseDatePicker value={trDate} onChange={setTrDate} ariaLabel="Ngày chuyển" className="w-full" />
+                </div>
                 <div><label className="label">Chuyển tới</label>
                   <Select
                     value={trTargetType}

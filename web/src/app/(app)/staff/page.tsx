@@ -8,6 +8,7 @@ import GlassSearchBubble from "@/components/ui/GlassSearchBubble";
 import GlassFilterPill from "@/components/ui/GlassFilterPill";
 import GlassSlideOverDrawer from "@/components/ui/GlassSlideOverDrawer";
 import StatusBubble, { type StatusTone } from "@/components/ui/StatusBubble";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 import { formatVND } from "@/components/ui/format";
 
 export const dynamic = "force-dynamic";
@@ -262,7 +263,7 @@ export default function StaffListPage() {
     setEditForm((prev) => (prev ? { ...prev, [key]: value } : prev));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <TopBarActions>
         <button type="button" className="btn-primary" onClick={() => setShowCreate(true)}>
           Thêm nhân sự
@@ -432,8 +433,8 @@ export default function StaffListPage() {
               <input id="d-phone" className="input" value={editForm.phone || ""} onChange={(e) => setEdit("phone", e.target.value)} />
             </div>
             <div>
-              <label className="label" htmlFor="d-start">Ngày bắt đầu</label>
-              <input id="d-start" type="date" className="input" value={editForm.startDate || ""} onChange={(e) => setEdit("startDate", e.target.value)} />
+              <label className="label">Ngày bắt đầu</label>
+              <VietnameseDatePicker value={editForm.startDate || ""} onChange={(v) => setEdit("startDate", v)} ariaLabel="Ngày bắt đầu" className="w-full" />
             </div>
             <div>
               <label className="label" htmlFor="d-status">Trạng thái</label>
@@ -526,8 +527,8 @@ export default function StaffListPage() {
             <input id="c-cccd" className="input" value={form.cccd || ""} onChange={(e) => setForm({ ...form, cccd: e.target.value })} />
           </div>
           <div>
-            <label className="label" htmlFor="c-start">Ngày bắt đầu</label>
-            <input id="c-start" type="date" className="input" value={form.startDate || ""} onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
+            <label className="label">Ngày bắt đầu</label>
+            <VietnameseDatePicker value={form.startDate || ""} onChange={(v) => setForm({ ...form, startDate: v })} ariaLabel="Ngày bắt đầu" className="w-full" />
           </div>
           <div>
             <label className="label" htmlFor="c-status">Trạng thái</label>

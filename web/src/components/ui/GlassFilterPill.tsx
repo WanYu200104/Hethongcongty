@@ -6,17 +6,21 @@ export type FilterOption = { value: string; label: string };
 
 /* Glass filter pill — h-10 rounded-full popover trigger showing
    "Label: SelectedValue ▾". Keyboard-navigable options (↑/↓/Enter/Esc),
-   clearable. value === null means "all". */
+   clearable. value === null means "all". Pass allowClear={false} to use it
+   as a plain value selector (no "Tất cả" row, no ×) — e.g. a status
+   picker where null is not a valid choice. */
 export default function GlassFilterPill({
   label,
   value,
   options,
   onChange,
+  allowClear = true,
 }: {
   label: string;
   value: string | null;
   options: FilterOption[];
   onChange: (v: string | null) => void;
+  allowClear?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -24,8 +28,9 @@ export default function GlassFilterPill({
   const listRef = useRef<HTMLDivElement>(null);
 
   const selected = options.find((o) => o.value === value) ?? null;
-  // Row 0 = "Tất cả" (clear), rows 1..n = options.
-  const rowCount = options.length + 1;
+  // Row 0 = "Tất cả" (clear) when allowClear, rows offset..n = options.
+  const offset = allowClear ? 1 : 0;
+  const rowCount = options.length + offset;
 
   useEffect(() => {
     if (!open) return;
@@ -45,9 +50,10 @@ export default function GlassFilterPill({
 
   useEffect(() => {
     if (!open) return;
-    setHighlight(selected ? options.findIndex((o) => o.value === selected.value) + 1 : 0);
+    const initial = selected ? options.findIndex((o) => o.value === selected.value) + offset : 0;
+    setHighlight(initial);
     listRef.current
-      ?.querySelector<HTMLElement>(`[data-row="${selected ? options.findIndex((o) => o.value === selected.value) + 1 : 0}"]`)
+      ?.querySelector<HTMLElement>(`[data-row="${initial}"]`)
       ?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open ]);
@@ -55,6 +61,11 @@ export default function GlassFilterPill({
   const pick = (v: string | null) => {
     onChange(v);
     setOpen(false);
+  };
+
+  const pickRow = (row: number) => {
+    if (allowClear) pick(row === 0 ? null : options[row - 1].value);
+    else pick(options[row].value);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -74,7 +85,7 @@ export default function GlassFilterPill({
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      pick(highlight === 0 ? null : options[highlight - 1].value);
+      pickRow(highlight);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -109,7 +120,7 @@ export default function GlassFilterPill({
         <span aria-hidden="true" className={`text-[11px] transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
           ▾
         </span>
-        {selected && (
+        {allowClear && selected && (
           <span
             role="button"
             tabIndex={0}
@@ -139,30 +150,32 @@ export default function GlassFilterPill({
           onKeyDown={onKeyDown}
           className="glass-bubble-elevated absolute left-0 top-[calc(100%+8px)] z-50 min-w-[200px] rounded-[20px] p-1.5"
         >
-          <button
-            type="button"
-            role="option"
-            aria-selected={value === null}
-            data-row={0}
-            tabIndex={-1}
-            onMouseEnter={() => setHighlight(0)}
-            onClick={() => pick(null)}
-            className={rowClass(0)}
-          >
-            <span>Tất cả</span>
-            {value === null && <span aria-hidden="true">✓</span>}
-          </button>
+          {allowClear && (
+            <button
+              type="button"
+              role="option"
+              aria-selected={value === null}
+              data-row={0}
+              tabIndex={-1}
+              onMouseEnter={() => setHighlight(0)}
+              onClick={() => pick(null)}
+              className={rowClass(0)}
+            >
+              <span>Tất cả</span>
+              {value === null && <span aria-hidden="true">✓</span>}
+            </button>
+          )}
           {options.map((o, i) => (
             <button
               key={o.value}
               type="button"
               role="option"
               aria-selected={o.value === value}
-              data-row={i + 1}
+              data-row={i + offset}
               tabIndex={-1}
-              onMouseEnter={() => setHighlight(i + 1)}
+              onMouseEnter={() => setHighlight(i + offset)}
               onClick={() => pick(o.value)}
-              className={rowClass(i + 1)}
+              className={rowClass(i + offset)}
             >
               <span>{o.label}</span>
               {o.value === value && <span aria-hidden="true">✓</span>}

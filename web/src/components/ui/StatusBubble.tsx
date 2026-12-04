@@ -41,14 +41,16 @@ const TONES: Record<StatusTone, { bg: string; ink: string; dot: string }> = {
 export default function StatusBubble({
   tone = "slate",
   children,
+  className = "",
 }: {
   tone?: StatusTone;
   children: ReactNode;
+  className?: string;
 }) {
   const t = TONES[tone];
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium leading-none"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium leading-none ${className}`}
       style={{ background: t.bg, color: t.ink }}
     >
       <span

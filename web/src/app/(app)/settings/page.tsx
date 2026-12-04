@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tansta
 import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, toast } from "@/components/ui";
 import { TopBarActions } from "@/components/TopBarActions";
 import { formatVND } from "@/components/ui/format";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 export const dynamic = "force-dynamic";
 
@@ -29,51 +30,100 @@ const DEFAULTS: SettingsMap = {
   cycleDay: "25",
 };
 
-type Field = { key: string; label: string; hint?: string; suffix?: string };
+type Field = { key: string; label: string; hint?: string; kind?: "currency" | "percent" | "number" };
 
 const SECTIONS: { title: string; note?: string; fields: Field[] }[] = [
   {
     title: "Học phí và phí quản lý",
     note: "Đổi học phí mặc định chỉ áp dụng cho lớp mới tạo — các lớp đã có giữ nguyên học phí/buổi của lớp.",
     fields: [
-      { key: "defaultTuition", label: "Học phí mặc định / buổi (đ)", hint: "Chỉ dùng làm mặc định khi tạo lớp mới." },
-      { key: "mgmtFeeDefault", label: "Phí quản lý mặc định (%)", hint: "Áp cho lớp liên kết khi giáo viên chưa có tỉ lệ riêng." },
+      { key: "defaultTuition", label: "Học phí mặc định / buổi", hint: "Chỉ dùng làm mặc định khi tạo lớp mới.", kind: "currency" },
+      { key: "mgmtFeeDefault", label: "Phí quản lý mặc định", hint: "Áp cho lớp liên kết khi giáo viên chưa có tỉ lệ riêng.", kind: "percent" },
     ],
   },
   {
     title: "Thuế VAT",
     fields: [
-      { key: "vatTeacher", label: "VAT tính cho giáo viên (%)", suffix: "%" },
-      { key: "vatRoom", label: "VAT nghiệm thu phòng (%)", suffix: "%" },
-      { key: "vatB4", label: "VAT tiền phòng (%)", suffix: "%" },
+      { key: "vatTeacher", label: "VAT tính cho giáo viên", kind: "percent" },
+      { key: "vatRoom", label: "VAT nghiệm thu phòng", kind: "percent" },
+      { key: "vatB4", label: "VAT tiền phòng", kind: "percent" },
     ],
   },
   {
     title: "Lương",
     fields: [
-      { key: "taSalary", label: "Lương trợ giảng / buổi (đ)" },
+      { key: "taSalary", label: "Lương trợ giảng / buổi", kind: "currency" },
     ],
   },
   {
     title: "Chính sách hoàn phí",
     note: "Hoàn phí tính trên tiền đã đóng của tháng: trước buổi đầu tiên hoàn theo tỉ lệ đầu; đã học 1–2 buổi hoàn theo tỉ lệ giữa; từ 3 buổi trở lên hoàn theo tỉ lệ cuối.",
     fields: [
-      { key: "refundBeforeFirst", label: "Hoàn trước buổi đầu tiên (%)", suffix: "%" },
-      { key: "refundAfter12", label: "Hoàn khi đã học 1–2 buổi (%)", suffix: "%" },
-      { key: "refundAfter3Plus", label: "Hoàn khi đã học từ 3 buổi (%)", suffix: "%" },
-      { key: "refundThreshold1", label: "Ngưỡng buổi đầu (buổi)", hint: "0 = trước buổi đầu tiên." },
-      { key: "refundThreshold2", label: "Ngưỡng buổi giữa (buổi)", hint: "2 = đã học 1–2 buổi thì áp tỉ lệ giữa." },
+      { key: "refundBeforeFirst", label: "Hoàn trước buổi đầu tiên", kind: "percent" },
+      { key: "refundAfter12", label: "Hoàn khi đã học 1–2 buổi", kind: "percent" },
+      { key: "refundAfter3Plus", label: "Hoàn khi đã học từ 3 buổi", kind: "percent" },
+      { key: "refundThreshold1", label: "Ngưỡng buổi đầu (buổi)", hint: "0 = trước buổi đầu tiên.", kind: "number" },
+      { key: "refundThreshold2", label: "Ngưỡng buổi giữa (buổi)", hint: "2 = đã học 1–2 buổi thì áp tỉ lệ giữa.", kind: "number" },
     ],
   },
   {
     title: "Văn phòng và chu kỳ chốt",
     fields: [
-      { key: "officeRent", label: "Tiền thuê văn phòng / tháng (đ)", hint: "Cố định theo tháng dương lịch, không mang sang tháng sau." },
-      { key: "officeSessionRate", label: "Suất tiền phòng văn phòng / buổi (đ)", hint: "Dùng để quy đổi số buổi văn phòng chưa dùng." },
-      { key: "cycleDay", label: "Ngày chốt chu kỳ nghiệm thu phòng", hint: "Chu kỳ chạy từ ngày 26 tháng trước đến ngày này của tháng hiện tại." },
+      { key: "officeRent", label: "Tiền thuê văn phòng / tháng", hint: "Cố định theo tháng dương lịch, không mang sang tháng sau.", kind: "currency" },
+      { key: "officeSessionRate", label: "Suất tiền phòng văn phòng / buổi", hint: "Dùng để quy đổi số buổi văn phòng chưa dùng.", kind: "currency" },
+      { key: "cycleDay", label: "Ngày chốt chu kỳ nghiệm thu phòng", hint: "Chu kỳ chạy từ ngày 26 tháng trước đến ngày này của tháng hiện tại.", kind: "number" },
     ],
   },
 ];
+
+/* Ngày ISO yyyy-mm-dd → dd/mm/yyyy. */
+function fmtDate(iso: string): string {
+  const [y, m, d] = (iso || "").split("-");
+  return y && m && d ? `${d}/${m}/${y}` : iso;
+}
+
+/* Ô nhập có hậu tố đơn vị trong pill: tiền tệ hiển thị 300.000 + ₫,
+   phần trăm hiển thị 10 + %. Giá trị lưu trong state vẫn là chuỗi số thô
+   ("300000", "10") nên payload gửi lên server không đổi. */
+function groupDigits(s: string): string {
+  const d = (s || "").replace(/\D/g, "");
+  return d.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function SettingInput({
+  id,
+  kind = "number",
+  value,
+  onChange,
+}: {
+  id: string;
+  kind?: "currency" | "percent" | "number";
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const suffix = kind === "currency" ? "₫" : kind === "percent" ? "%" : null;
+  const display = kind === "currency" ? groupDigits(value) : value;
+  return (
+    <div className="flex h-11 items-center rounded-[14px] bg-[var(--surface-subtle)] transition-all duration-150 ease-[var(--ease-snap)] focus-within:bg-[var(--surface-sheet)] focus-within:shadow-[var(--accent-focus-ring)]">
+      <input
+        id={id}
+        className="tnum h-full min-w-0 flex-1 bg-transparent px-3.5 text-[14px] text-[var(--ink-primary)] outline-none"
+        inputMode="decimal"
+        value={display}
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (kind === "currency") onChange(raw.replace(/\D/g, ""));
+          else onChange(raw.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1"));
+        }}
+      />
+      {suffix && (
+        <span aria-hidden="true" className="shrink-0 pr-3.5 text-[14px] text-[var(--ink-muted)]">
+          {suffix}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function SettingSection({
   title,
@@ -119,6 +169,7 @@ function SettingsSkeleton() {
 export default function SettingsPage() {
   const queryClient = useQueryClient();
   const [settings, setSettings] = useState<SettingsMap>(DEFAULTS);
+  const [savedSettings, setSavedSettings] = useState<SettingsMap>(DEFAULTS);
   const [saving, setSaving] = useState(false);
   const hydrated = useRef(false);
 
@@ -156,7 +207,9 @@ export default function SettingsPage() {
   useEffect(() => {
     if (settingsQuery.data && !hydrated.current) {
       hydrated.current = true;
-      setSettings({ ...DEFAULTS, ...settingsQuery.data });
+      const merged = { ...DEFAULTS, ...settingsQuery.data };
+      setSettings(merged);
+      setSavedSettings(merged);
     }
   }, [settingsQuery.data]);
 
@@ -180,10 +233,14 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       await saveSettingsMutation.mutateAsync(settings);
+      setSavedSettings(settings);
     } finally {
       setSaving(false);
     }
   };
+
+  // Nút Lưu ở Top Bar phát sáng khi có thay đổi chưa lưu.
+  const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 
   const addHolidayMutation = useMutation({
     mutationFn: (body: { date: string; name: string; classId: number | null }) =>
@@ -212,6 +269,14 @@ export default function SettingsPage() {
 
   const addHoliday = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!holDate) {
+      toast("Chọn ngày nghỉ", "error");
+      return;
+    }
+    if (!holName.trim()) {
+      toast("Nhập tên ngày nghỉ", "error");
+      return;
+    }
     await addHolidayMutation.mutateAsync({
       date: holDate,
       name: holName,
@@ -319,9 +384,17 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-[920px]">
+    <div className="max-w-[960px] space-y-8">
       <TopBarActions>
-        <button type="button" className="btn-primary" onClick={saveSettings} disabled={saving || loading}>
+        <button
+          type="button"
+          className={`btn-primary transition-shadow duration-200 ${
+            dirty ? "shadow-[0_0_0_3px_var(--focus-halo),var(--accent-shadow)]" : ""
+          }`}
+          onClick={saveSettings}
+          disabled={saving || loading}
+          title={dirty ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"}
+        >
           {saving ? "Đang lưu..." : "Lưu thay đổi"}
         </button>
       </TopBarActions>
@@ -338,12 +411,11 @@ export default function SettingsPage() {
                     <label className="label" htmlFor={`set-${f.key}`}>
                       {f.label}
                     </label>
-                    <input
+                    <SettingInput
                       id={`set-${f.key}`}
-                      className="input"
-                      inputMode="decimal"
+                      kind={f.kind}
                       value={settings[f.key] ?? ""}
-                      onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
+                      onChange={(v) => setSettings({ ...settings, [f.key]: v })}
                     />
                     {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
                   </div>
@@ -366,7 +438,7 @@ export default function SettingsPage() {
             <form onSubmit={addHoliday} className="soft-panel mb-4 flex flex-wrap items-end gap-2 rounded-[22px] p-6">
               <div>
                 <label className="label" htmlFor="hol-date">Ngày *</label>
-                <input id="hol-date" type="date" className="input" required value={holDate} onChange={(e) => setHolDate(e.target.value)} />
+                <VietnameseDatePicker value={holDate} onChange={setHolDate} ariaLabel="Ngày nghỉ" className="w-52" />
               </div>
               <div className="min-w-48 flex-1">
                 <label className="label" htmlFor="hol-name">Tên ngày nghỉ *</label>
@@ -384,7 +456,7 @@ export default function SettingsPage() {
               <div className="soft-panel divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
                 {holidays.map((h) => (
                   <div key={h.id} className="group flex items-center gap-3 px-5 py-3.5">
-                    <span className="tnum w-28 shrink-0 text-[14px] text-[var(--ink-primary)]">{h.date}</span>
+                    <span className="tnum w-28 shrink-0 text-[14px] text-[var(--ink-primary)]">{fmtDate(h.date)}</span>
                     <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--ink-primary)]">{h.name}</span>
                     <span className="shrink-0 text-[13px] text-[var(--ink-muted)]">
                       {h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}
@@ -500,7 +572,7 @@ export default function SettingsPage() {
       <ConfirmDialog
         open={holToDelete !== null}
         title="Xóa ngày nghỉ"
-        message={holToDelete ? `Xóa ngày nghỉ ${holToDelete.date} (${holToDelete.name})?` : ""}
+        message={holToDelete ? `Xóa ngày nghỉ ${fmtDate(holToDelete.date)} (${holToDelete.name})?` : ""}
         onConfirm={deleteHoliday}
         onCancel={() => setHolToDelete(null)}
       />

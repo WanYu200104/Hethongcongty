@@ -5,6 +5,7 @@ import Link from "next/link";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, toast } from "@/components/ui";
 import { TopBarActions } from "@/components/TopBarActions";
+import { InfoTip } from "@/components/primitives";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassFilterPill from "@/components/ui/GlassFilterPill";
 import StatusBubble from "@/components/ui/StatusBubble";
@@ -38,10 +39,11 @@ interface BoardData {
   students: BoardStudent[];
 }
 
-/* XUNG ĐỘT "Muộn" — ĐÃ GIẢI QUYẾT KHÔNG ĐỔI API: POST /api/attendance chỉ
-   chấp nhận ATTENDANCE_STATUSES = ["present","excused","unexcused","online"]
-   (xem web/src/lib/constants.ts) và trả 400 với mọi trạng thái khác — không
-   có "late"/"Muộn" trong backend, nên trang này KHÔNG có đoạn "Muộn".
+/* XUNG ĐỘT TRẠNG THÁI "LATE" — ĐÃ GIẢI QUYẾT KHÔNG ĐỔI API: POST
+   /api/attendance chỉ chấp nhận ATTENDANCE_STATUSES =
+   ["present","excused","unexcused","online"] (xem web/src/lib/constants.ts)
+   và trả 400 với mọi trạng thái khác — backend không có trạng thái late,
+   nên trang này KHÔNG có lựa chọn đó.
    Bốn trạng thái có thật được chấm trong cùng một control:
    Có mặt (1) · Vắng có phép (2) · Vắng không phép (3) · Online (phụ).
    (Ghi chú: bảng student_attendance cũng không có cột ghi chú, nên trang
@@ -110,6 +112,27 @@ function RowSkeleton() {
     </div>
   );
 }
+
+function DesignedEmptyState({
+  title,
+  hint,
+  action,
+}: {
+  title: string;
+  hint: string;
+  action: React.ReactNode;
+}) {
+  return (
+    <div className="soft-panel flex flex-col items-center justify-center p-14 text-center">
+      <h2 className="text-[18px] font-semibold text-[var(--ink-primary)]">{title}</h2>
+      <p className="mt-2 max-w-md text-[13.5px] leading-[1.5] text-[var(--ink-secondary)]">{hint}</p>
+      <div className="mt-5">{action}</div>
+    </div>
+  );
+}
+
+const secondaryPillBtn =
+  "glass-bubble flex h-10 items-center rounded-full px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]";
 
 export default function AttendancePage() {
   const [date, setDate] = useState(todayISO());
@@ -202,7 +225,7 @@ export default function AttendancePage() {
   }, [activeEnrollment]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <TopBarActions>
         <div className="flex items-center gap-2">
           <GlassFilterPill
@@ -245,10 +268,27 @@ export default function AttendancePage() {
         </div>
       </TopBarActions>
 
-      <p className="text-[13.5px] text-[var(--ink-muted)]">
-        Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng
-        vẫn tính tiền buổi đó — điểm danh chỉ ghi nhận, không làm giảm học phí.
-      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--ink-primary)]">
+          Điểm danh học sinh
+        </h1>
+        <InfoTip>
+          Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng vẫn tính tiền buổi đó —
+          điểm danh chỉ ghi nhận, không làm giảm học phí.
+        </InfoTip>
+        {selectedSession && (
+          <span className="glass-bubble tnum inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)]">
+            {selectedSession.className} · {selectedSession.startTime}–{selectedSession.endTime}
+            {isHoliday
+              ? " · Nghỉ lễ"
+              : selectedSession.done
+                ? ` · Đã điểm danh ${selectedSession.markedCount ?? 0}/${selectedSession.total ?? 0}`
+                : students.length > 0
+                  ? ` · ${presentCount}/${students.length} học sinh`
+                  : ""}
+          </span>
+        )}
+      </div>
 
       {isError && (
         <p className="text-sm text-[var(--danger)]">
@@ -256,19 +296,6 @@ export default function AttendancePage() {
         </p>
       )}
 
-      {selectedSession && (
-        <p className="text-[13px] text-[var(--ink-muted)]">
-          {selectedSession.className} ·{" "}
-          <span className="tnum">
-            {selectedSession.startTime}–{selectedSession.endTime}
-          </span>
-          {isHoliday
-            ? " · Nghỉ lễ — không cần điểm danh."
-            : selectedSession.done
-              ? ` · Đã điểm danh ${selectedSession.markedCount ?? 0}/${selectedSession.total ?? 0}`
-              : ` · Cần điểm danh ${selectedSession.markedCount ?? 0}/${selectedSession.total ?? 0}`}
-        </p>
-      )}
       {sessions.some((s) => s.isCancelled) && (
         <p className="text-xs text-[var(--ink-muted)]">Buổi đã hủy không hiện trong danh sách chọn buổi.</p>
       )}
@@ -276,7 +303,15 @@ export default function AttendancePage() {
       {isLoading && !board ? (
         <RowSkeleton />
       ) : !selectedSession ? (
-        <p className="text-sm text-[var(--ink-muted)]">Không có buổi học nào trong ngày này.</p>
+        <DesignedEmptyState
+          title="Không có buổi học nào trong ngày này"
+          hint="Ngày này không có buổi học nào được xếp lịch. Thử chọn một ngày khác hoặc xem danh sách lớp để kiểm tra lịch học."
+          action={
+            <Link href="/classes" className={secondaryPillBtn}>
+              Xem danh sách lớp
+            </Link>
+          }
+        />
       ) : isHoliday ? (
         <p className="soft-panel p-4 text-sm text-[var(--ink-secondary)]">
           Buổi này nghỉ lễ — không cho chấm điểm danh.
@@ -285,9 +320,22 @@ export default function AttendancePage() {
         isLoading ? (
           <RowSkeleton />
         ) : (
-          <p className="text-sm text-[var(--ink-muted)]">
-            Không có học sinh đang học trong buổi này.
-          </p>
+          <DesignedEmptyState
+            title="Chưa có học sinh trong buổi học này"
+            hint="Buổi học này chưa có học sinh đang học trong khoảng ngày bắt đầu."
+            action={
+              <button
+                type="button"
+                className={secondaryPillBtn}
+                onClick={() => {
+                  setClassId(null);
+                  setDate(todayISO());
+                }}
+              >
+                Chọn buổi học khác
+              </button>
+            }
+          />
         )
       ) : (
         <>

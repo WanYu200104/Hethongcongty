@@ -65,7 +65,7 @@ function ResearchGroup({ area }: { area: (typeof AREAS)[number] }) {
 
 export default function UnderConstructionPage() {
   return (
-    <div className="mx-auto max-w-[920px] space-y-4">
+    <div className="mx-auto max-w-[920px] space-y-6">
       <p className="text-[14px] leading-[1.5] text-[var(--ink-muted)]">
         Các dự án nghiên cứu của trung tâm sẽ được liệt kê tại đây theo từng mảng.
       </p>

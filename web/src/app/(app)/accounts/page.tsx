@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, Select, toast } from "@/components/ui";
 import {
   DataTable,
+  InfoTip,
   PageHeader,
-  StatusDot,
   TableSkeleton,
   THead,
   TH,
   TR,
   TD,
 } from "@/components/primitives";
+import { TopBarActions } from "@/components/TopBarActions";
+import StatusBubble from "@/components/ui/StatusBubble";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +49,102 @@ type AccountForm = {
 };
 
 const EMPTY_FORM: AccountForm = { username: "", password: "", staffId: "", permissions: [] };
+
+/* Popover "+N quyền" — gom các quyền còn lại của một tài khoản nhân sự
+   để mỗi dòng trong bảng chỉ chiếm tối đa 3 pill + 1 nút gọn. */
+function PermOverflow({ labels }: { labels: string[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [open ]);
+
+  return (
+    <span ref={ref} className="relative inline-flex">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((v) => !v)}
+        className="glass-bubble rounded-full px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+      >
+        +{labels.length} quyền
+      </button>
+      {open && (
+        <span
+          role="menu"
+          className="glass-bubble-elevated absolute left-0 top-[calc(100%+8px)] z-30 min-w-[220px] rounded-[16px] p-1.5"
+        >
+          {labels.map((l) => (
+            <span
+              key={l}
+              className="block rounded-full px-3 py-1.5 text-[13px] text-[var(--ink-secondary)]"
+            >
+              {l}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/* Ô mật khẩu h-11 có nút Hiện/Ẩn. */
+function PasswordInput({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete: string;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <label className="label" htmlFor={id}>
+        {label}
+      </label>
+      <div className="flex h-11 items-center rounded-[14px] bg-[var(--surface-subtle)] transition-all duration-150 ease-[var(--ease-snap)] focus-within:bg-[var(--surface-sheet)] focus-within:shadow-[var(--accent-focus-ring)]">
+        <input
+          id={id}
+          type={show ? "text" : "password"}
+          className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[14px] text-[var(--ink-primary)] outline-none"
+          required
+          minLength={8}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete={autoComplete}
+        />
+        <button
+          type="button"
+          aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          onClick={() => setShow((v) => !v)}
+          className="mr-2 shrink-0 rounded-full px-2.5 py-1 text-[13px] font-medium text-[var(--ink-muted)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+        >
+          {show ? "Ẩn" : "Hiện"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function AccountsPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -197,24 +295,26 @@ export default function AccountsPage() {
 
   return (
     <div className="space-y-6">
+      <TopBarActions>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => setModal({ mode: "create", account: null, form: EMPTY_FORM })}
+        >
+          Tạo tài khoản
+        </button>
+      </TopBarActions>
       <PageHeader
         title="Quản lý tài khoản"
-        actions={
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => setModal({ mode: "create", account: null, form: EMPTY_FORM })}
-          >
-            Tạo tài khoản
-          </button>
+        info={
+          <InfoTip>
+            <strong className="font-semibold text-[var(--ink-primary)]">Quy tắc phân quyền.</strong>{" "}
+            Mỗi tài khoản gắn với một nhân sự (hoặc không gắn — tài khoản quản trị) và chỉ thấy các mục
+            đã được tick quyền. Tài khoản gắn nhân sự không tự đổi được mật khẩu: chỉ quản trị viên đặt
+            lại mật khẩu cho họ tại đây.
+          </InfoTip>
         }
       />
-
-      <p className="text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
-        Mỗi tài khoản gắn với một nhân sự (hoặc không gắn — tài khoản quản trị) và
-        chỉ thấy các mục đã được tick quyền. Tài khoản gắn nhân sự không tự đổi
-        được mật khẩu: chỉ quản trị viên đặt lại mật khẩu cho họ tại đây.
-      </p>
 
       {loading ? (
         <TableSkeleton
@@ -223,7 +323,7 @@ export default function AccountsPage() {
       ) : accounts.length === 0 ? (
         <EmptyState title="Chưa có tài khoản nào." />
       ) : (
-        <div className="card overflow-hidden">
+        <div className="soft-panel overflow-hidden rounded-[22px]">
         <DataTable>
           <THead>
             <TR>
@@ -235,7 +335,14 @@ export default function AccountsPage() {
             </TR>
           </THead>
           <tbody>
-            {accounts.map((a) => (
+            {accounts.map((a) => {
+              const labels = a.permissions.map(
+                (p) => PERMISSIONS.find((x) => x.key === p)?.label || p,
+              );
+              const isAdmin = PERMISSIONS.every((p) => a.permissions.includes(p.key));
+              const shown = labels.slice(0, 3);
+              const rest = labels.slice(3);
+              return (
               <TR key={a.id}>
                 <TD className="font-medium">{a.username}</TD>
                 <TD>
@@ -244,24 +351,30 @@ export default function AccountsPage() {
                     : a.staffName || staffNameById.get(a.staffId) || `Nhân sự #${a.staffId}`}
                 </TD>
                 <TD>
-                  <div className="flex flex-wrap gap-1">
-                    {a.permissions.length === 0 && (
-                      <span className="text-[var(--ink-muted)]">Không có quyền</span>
-                    )}
-                    {a.permissions.map((p) => (
-                      <span
-                        key={p}
-                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]"
-                      >
-                        {PERMISSIONS.find((x) => x.key === p)?.label || p}
-                      </span>
-                    ))}
-                  </div>
+                  {isAdmin ? (
+                    <span className="glossy-espresso inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] font-semibold text-white">
+                      Toàn quyền quản trị
+                    </span>
+                  ) : labels.length === 0 ? (
+                    <span className="text-[var(--ink-muted)]">Không có quyền</span>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-1">
+                      {shown.map((l) => (
+                        <span
+                          key={l}
+                          className="whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]"
+                        >
+                          {l}
+                        </span>
+                      ))}
+                      {rest.length > 0 && <PermOverflow labels={rest} />}
+                    </div>
+                  )}
                 </TD>
                 <TD>
-                  <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]">
-                    <StatusDot tone="positive" /> Hoạt động
-                  </span>
+                  <StatusBubble tone="green" className="whitespace-nowrap">
+                    Hoạt động
+                  </StatusBubble>
                 </TD>
                 <TD align="right">
                   <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
@@ -291,7 +404,8 @@ export default function AccountsPage() {
                   </div>
                 </TD>
               </TR>
-            ))}
+              );
+            })}
           </tbody>
         </DataTable>
         </div>
@@ -299,26 +413,40 @@ export default function AccountsPage() {
 
       {/* Đổi mật khẩu của chính mình — chỉ admin (không gắn nhân sự) */}
       {canChangeOwnPassword && (
-        <section className="grid max-w-[880px] gap-4 border-t border-[var(--border-subtle)] pt-8 md:grid-cols-[35%_65%] md:gap-6">
-          <div>
-            <h2 className="text-sm font-medium text-[var(--ink-primary)]">Đổi mật khẩu của tôi</h2>
-            <p className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">
-              Chỉ tài khoản quản trị mới tự đổi được mật khẩu của mình tại đây.
-            </p>
+        <section className="soft-panel max-w-[960px] rounded-[22px] p-6">
+          <div className="grid gap-6 md:grid-cols-[32%_68%]">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Đổi mật khẩu của tôi</h2>
+              <p className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">
+                Chỉ tài khoản quản trị mới tự đổi được mật khẩu của mình tại đây.
+              </p>
+            </div>
+            <form onSubmit={changeMyPassword} className="space-y-4">
+              <PasswordInput
+                id="cur-pw"
+                label="Mật khẩu hiện tại *"
+                value={currentPw}
+                onChange={setCurrentPw}
+                autoComplete="current-password"
+              />
+              <PasswordInput
+                id="new-pw"
+                label="Mật khẩu mới (tối thiểu 8 ký tự) *"
+                value={newPw}
+                onChange={setNewPw}
+                autoComplete="new-password"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="glossy-espresso flex h-11 items-center rounded-full px-5 text-[14px] font-semibold text-white transition-opacity duration-150 ease-[var(--ease-snap)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50"
+                  disabled={changingPw}
+                >
+                  {changingPw ? "Đang đổi..." : "Cập nhật mật khẩu"}
+                </button>
+              </div>
+            </form>
           </div>
-          <form onSubmit={changeMyPassword} className="space-y-3">
-            <div>
-              <label className="label" htmlFor="cur-pw">Mật khẩu hiện tại *</label>
-              <input id="cur-pw" type="password" className="input" required value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} autoComplete="current-password" />
-            </div>
-            <div>
-              <label className="label" htmlFor="new-pw">Mật khẩu mới (tối thiểu 8 ký tự) *</label>
-              <input id="new-pw" type="password" className="input" required minLength={8} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" />
-            </div>
-            <button type="submit" className="btn-primary" disabled={changingPw}>
-              {changingPw ? "Đang đổi..." : "Đổi mật khẩu"}
-            </button>
-          </form>
         </section>
       )}
 

@@ -163,12 +163,6 @@ export default function TuitionPage() {
   const [bulkText, setBulkText] = useState("");
   const [bulkResult, setBulkResult] = useState("");
 
-  const [editPayId, setEditPayId] = useState<number | null>(null);
-  const [editAmount, setEditAmount] = useState("");
-  const [editDate, setEditDate] = useState("");
-  const [editMethod, setEditMethod] = useState<string>("Tiền mặt");
-  const [editNote, setEditNote] = useState("");
-
   // drawer: chi tiết một học sinh/lớp
   const [drawerRow, setDrawerRow] = useState<StatRow | null>(null);
   const [quickAmount, setQuickAmount] = useState("");
@@ -195,29 +189,6 @@ export default function TuitionPage() {
       await refreshTuition();
     },
     onError: (e) => setFormErr(e instanceof Error ? e.message : "Không thêm được hàng loạt"),
-  });
-
-  const editPaymentMutation = useMutation({
-    mutationFn: (body: { id: number; amount: number; date: string; method: string; note: string }) =>
-      apiFetch(`/api/payments/${body.id}`, {
-        method: "PUT",
-        body: JSON.stringify(body),
-      }),
-    onSuccess: async () => {
-      setEditPayId(null);
-      setMsg("Đã sửa khoản đóng.");
-      await refreshTuition();
-    },
-    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không sửa được khoản đóng"),
-  });
-
-  const deletePaymentMutation = useMutation({
-    mutationFn: (id: number) => apiFetch(`/api/payments/${id}`, { method: "DELETE" }),
-    onSuccess: async () => {
-      setMsg("Đã xóa khoản đóng.");
-      await refreshTuition();
-    },
-    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không xóa được khoản đóng"),
   });
 
   const quickPaymentMutation = useMutation({
@@ -329,20 +300,6 @@ export default function TuitionPage() {
     bulkMutation.mutate(lines);
   }
 
-  function saveEditPayment() {
-    if (!editPayId) return;
-    const amount = Number(editAmount);
-    if (!(amount > 0)) { setFormErr("Số tiền phải > 0."); return; }
-    setFormErr(""); setMsg("");
-    editPaymentMutation.mutate({ id: editPayId, amount, date: editDate, method: editMethod, note: editNote });
-  }
-
-  function deletePayment(id: number) {
-    if (!confirm("Xóa khoản đóng này? Số tiền phân bổ sẽ được tính lại.")) return;
-    setFormErr(""); setMsg("");
-    deletePaymentMutation.mutate(id);
-  }
-
   function openDrawer(r: StatRow) {
     setDrawerRow(r);
     setQuickAmount("");
@@ -378,7 +335,7 @@ export default function TuitionPage() {
   const anyFilterActive = classFilter !== null || methodFilter !== null || statusFilter !== null || q !== "";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <TopBarActions>
         <GlassMonthStepper value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
         <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>
@@ -565,84 +522,6 @@ export default function TuitionPage() {
             </div>
           )}
 
-          <section className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
-            <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">
-              Khoản đóng trong tháng {stats.month} (sửa/xóa được)
-            </h3>
-            {paymentsQuery.isPending ? (
-              <TableSkeleton
-                columns={[{ width: "w-1/6" }, { width: "w-1/4" }, { width: "w-1/6" }, { width: "w-1/6" }, { width: "w-1/6" }, { width: "w-1/6" }]}
-                rows={5}
-              />
-            ) : payments.length === 0 ? (
-              <EmptyState title="Chưa có khoản đóng nào trong tháng." />
-            ) : (
-              <div className="soft-panel overflow-hidden rounded-[22px]">
-              <DataTable>
-                <THead>
-                  <TR>
-                    <TH>Ngày</TH>
-                    <TH>Học sinh</TH>
-                    <TH>Lớp</TH>
-                    <TH align="right">Số tiền</TH>
-                    <TH>Hình thức</TH>
-                    <TH>Ghi chú</TH>
-                    <TH align="right">Hành động</TH>
-                  </TR>
-                </THead>
-                <tbody>
-                  {payments.map((p) => (
-                    <TR key={p.id}>
-                      <TD>
-                        <span className="tnum">{p.date}</span>
-                      </TD>
-                      <TD>{p.studentName || "—"}</TD>
-                      <TD>{p.className}</TD>
-                      <TD align="right">
-                        {editPayId === p.id ? (
-                          <input className="input w-32 text-right" type="number" min={1} value={editAmount} onChange={(e) => setEditAmount(e.target.value)} />
-                        ) : <span className="tnum">{formatVND(p.amount)}</span>}
-                      </TD>
-                      <TD>
-                        {editPayId === p.id ? (
-                          <Select
-                            value={editMethod}
-                            options={METHODS.map((m) => ({ value: m, label: m }))}
-                            onChange={(v) => setEditMethod(String(v))}
-                            ariaLabel="Chọn hình thức"
-                            className="w-36"
-                          />
-                        ) : p.method}
-                      </TD>
-                      <TD>
-                        {editPayId === p.id ? (
-                          <span className="flex gap-2">
-                            <input className="input w-32" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-                            <input className="input w-40" value={editNote} onChange={(e) => setEditNote(e.target.value)} placeholder="Ghi chú" />
-                          </span>
-                        ) : (p.note || "—")}
-                      </TD>
-                      <TD align="right" className="whitespace-nowrap">
-                        {editPayId === p.id ? (
-                          <>
-                            <button className="mr-3 text-[var(--ink-primary)] underline" onClick={saveEditPayment}>Lưu</button>
-                            <button className="text-[var(--ink-muted)] underline" onClick={() => setEditPayId(null)}>Hủy</button>
-                          </>
-                        ) : (
-                          <>
-                            <button className="mr-3 text-[var(--ink-primary)] underline" onClick={() => { setEditPayId(p.id); setEditAmount(String(p.amount)); setEditDate(p.date); setEditMethod(p.method); setEditNote(p.note || ""); }}>Sửa</button>
-                            <button className="text-[var(--danger)] underline" onClick={() => deletePayment(p.id)}>Xóa</button>
-                          </>
-                        )}
-                      </TD>
-                    </TR>
-                  ))}
-                </tbody>
-              </DataTable>
-              </div>
-            )}
-            <p className="text-xs text-[var(--ink-muted)]">Sửa/xóa khoản đóng sẽ tự tải lại thống kê phía trên. Lớp của khoản đóng lấy theo ghi danh; đổi lớp của khoản đóng thực hiện ở hồ sơ học sinh.</p>
-          </section>
         </>
       )}
 

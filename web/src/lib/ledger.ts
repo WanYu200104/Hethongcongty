@@ -377,9 +377,11 @@ export async function buildLedger(
   const effectiveEnd = stopAll ? null : endDateStr;
 
   // Tính trên toàn bộ khoảng tính (computeMonths) để FIFO trừ đúng tiền các
-  // tháng trước; tháng nào cũng chỉ đọc dữ liệu của ghi danh này.
-  const monthLedgers: MonthLedger[] = [];
-  for (const month of computeMonths) {
+  // tháng trước; tháng nào cũng chỉ đọc dữ liệu của ghi danh này. Các tháng
+  // độc lập (giá + buổi + giảm giá chỉ phụ thuộc tháng đó) nên tính song song
+  // có giới hạn (mapLimit); thứ tự kết quả giữ đúng computeMonths, và FIFO
+  // chạy sau trên toàn bộ monthLedgers nên kết quả phân bổ không đổi.
+  const monthLedgers: MonthLedger[] = await mapLimit(computeMonths, LEDGER_CONCURRENCY, async (month) => {
     const price = await priceForMonth(enrollment.classId, month, enrollment.class.defaultTuitionPerSession, ctx);
     let sessions = 0;
     if (startDateStr && !stopAll) {
@@ -400,7 +402,7 @@ export async function buildLedger(
       else discount += d.value;
     }
     discount = Math.min(discount, gross);
-    monthLedgers.push({
+    return {
       month,
       sessions,
       pricePerSession: price,
@@ -408,8 +410,8 @@ export async function buildLedger(
       discount,
       allocated: 0,
       debt: gross - discount,
-    });
-  }
+    };
+  });
 
   // FIFO theo tháng nợ cũ nhất, trên toàn bộ khoảng tính.
   let remaining = totalPaidRaw;

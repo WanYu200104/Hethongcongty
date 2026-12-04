@@ -6,6 +6,8 @@ import { EmptyState, Modal, Select, apiFetch } from "@/components/ui";
 import { formatVND, VND } from "@/components/ui/format";
 import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
+import HorizontalScrollBoard from "@/components/ui/HorizontalScrollBoard";
 import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
 import { TopBarActions } from "@/components/TopBarActions";
 import {
@@ -227,25 +229,25 @@ export default function AcceptancePage() {
         note: note || undefined,
         applyToFollowingWeeks: applyFollowing,
       });
-      setMsg("Đã tạo ngoại lệ buổi học.");
+      setMsg("Đã lưu thay đổi buổi học.");
       setSelected(null);
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tạo được ngoại lệ");
+      setError(e instanceof Error ? e.message : "Không lưu được thay đổi buổi học");
     } finally {
       setBusy(false);
     }
   }
 
   async function doDeleteOverride(id: number) {
-    if (!confirm("Xóa ngoại lệ này?")) return;
+    if (!confirm("Xóa thay đổi này?")) return;
     setBusy(true);
     try {
       await apiFetch(`/api/acceptance/override/${id}`, { method: "DELETE" });
-      setMsg("Đã xóa ngoại lệ.");
+      setMsg("Đã xóa thay đổi.");
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không xóa được ngoại lệ");
+      setError(e instanceof Error ? e.message : "Không xóa được thay đổi");
     } finally {
       setBusy(false);
     }
@@ -352,19 +354,18 @@ export default function AcceptancePage() {
           )}
           {weeks.map((w) => {
             const dayCount = w.days.length || 1;
-            const gridCols = `180px repeat(${dayCount}, minmax(185px, 1fr))`;
-            const minWidth = 180 + dayCount * 185;
+            const gridCols = `184px repeat(${dayCount}, minmax(176px, 1fr))`;
+            const minWidth = Math.max(1280, 184 + dayCount * 176);
             return (
-            <section key={w.label} className="soft-panel rounded-[22px] p-6">
+            <section key={w.label} className="soft-panel min-w-0 max-w-full rounded-[22px] p-6">
               <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{w.label}</h2>
-              <div className="overflow-x-auto">
-                <div style={{ minWidth: `${minWidth}px` }}>
+              <HorizontalScrollBoard minWidth={`${minWidth}px`}>
                   {/* Hàng tiêu đề ngày */}
                   <div
                     className="grid border-b border-[var(--border-subtle)]"
                     style={{ gridTemplateColumns: gridCols }}
                   >
-                    <div className="sticky left-0 z-10 bg-[var(--surface-sheet)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                    <div className="sticky left-0 z-20 border-r border-[var(--border-subtle)] bg-[var(--surface-sheet)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
                       Loại phòng + giá
                     </div>
                     {w.days.map((d) => (
@@ -380,7 +381,7 @@ export default function AcceptancePage() {
                       className="grid border-b border-[var(--border-subtle)] last:border-b-0"
                       style={{ gridTemplateColumns: gridCols }}
                     >
-                      <div className="sticky left-0 z-10 bg-[var(--surface-sheet)] px-3 py-3 align-top">
+                      <div className="sticky left-0 z-20 border-r border-[var(--border-subtle)] bg-[var(--surface-sheet)] px-3 py-3 align-top">
                         <p className="text-[15px] font-semibold text-[var(--ink-primary)]">{row.roomName}</p>
                         <p className="tnum mt-0.5 text-[13px] text-[var(--ink-muted)]">
                           {row.price !== undefined ? `${fmtMoney(row.price)} / buổi` : "—"}
@@ -404,35 +405,35 @@ export default function AcceptancePage() {
                                 key={`${s.classSessionId}-${d.date}-${s.startTime}`}
                                 type="button"
                                 onClick={() => openSession(s, d.date)}
-                                className={`mb-1.5 block w-full cursor-pointer rounded-[16px] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-150 ease-[var(--ease-snap)] hover:-translate-y-0.5 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
-                                  s.isCancelled
-                                    ? "text-[var(--ink-muted)] opacity-70"
-                                    : "text-[var(--ink-primary)]"
+                                className={`mb-1.5 flex w-full cursor-pointer flex-col gap-1.5 rounded-[16px] border border-black/[0.04] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                                  s.isCancelled ? "opacity-70" : ""
                                 }`}
                               >
-                                <span className="flex items-start justify-between gap-2">
-                                  <span className="text-[14.5px] font-semibold leading-snug">
-                                    {s.className}
-                                    {s.isCancelled && " — Đã hủy"}
-                                    {s.isOnline && " — Online"}
-                                  </span>
-                                  <span className="tnum shrink-0 rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-                                    {s.startTime}–{s.endTime}
-                                  </span>
+                                <span className={`text-[14px] font-semibold leading-snug ${s.isCancelled ? "text-[var(--ink-muted)]" : "text-[var(--ink-primary)]"}`}>
+                                  {s.className}
+                                  {s.isCancelled && " — Đã hủy"}
+                                  {s.isOnline && " — Online"}
+                                </span>
+                                <span className="text-[12.5px] font-medium tabular-nums text-[var(--ink-secondary)]">
+                                  {s.startTime} – {s.endTime}
                                 </span>
                                 {s.teacherName && (
-                                  <span className="mt-1 block text-[13px] text-[var(--ink-secondary)]">
+                                  <span className="truncate text-[12.5px] text-[var(--ink-muted)]">
                                     {s.teacherName}
                                   </span>
                                 )}
-                                {s.officeCovered && (
-                                  <span className="mt-1.5 inline-block rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-                                    Tiền văn phòng
-                                  </span>
-                                )}
-                                {customRate && (
-                                  <span className="tnum mt-1.5 inline-block rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-                                    {fmtMoney(s.price)}
+                                {(s.officeCovered || customRate) && (
+                                  <span className="flex flex-wrap gap-1">
+                                    {s.officeCovered && (
+                                      <span className="mt-0.5 w-fit rounded-full bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                                        Tiền văn phòng
+                                      </span>
+                                    )}
+                                    {customRate && (
+                                      <span className="tnum mt-0.5 w-fit rounded-full bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                                        {fmtMoney(s.price)}
+                                      </span>
+                                    )}
                                   </span>
                                 )}
                               </button>
@@ -443,8 +444,7 @@ export default function AcceptancePage() {
                       })}
                     </div>
                   ))}
-                </div>
-              </div>
+              </HorizontalScrollBoard>
               <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
                 Buổi hủy hiển thị mờ kèm “Đã hủy”, không tính vào tổng. Buổi online
                 không tính tiền phòng. Buổi “Tiền văn phòng” được trừ vào
@@ -460,12 +460,12 @@ export default function AcceptancePage() {
               <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sao chép tuần</h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label" htmlFor="from-week">Từ tuần bắt đầu ngày</label>
-                  <input id="from-week" type="date" className="input" value={fromWeek} onChange={(e) => setFromWeek(e.target.value)} />
+                  <label className="label">Từ tuần bắt đầu ngày</label>
+                  <VietnameseDatePicker value={fromWeek} onChange={setFromWeek} ariaLabel="Từ tuần bắt đầu ngày" className="w-full" />
                 </div>
                 <div>
-                  <label className="label" htmlFor="to-week">Sang tuần bắt đầu ngày</label>
-                  <input id="to-week" type="date" className="input" value={toWeek} onChange={(e) => setToWeek(e.target.value)} />
+                  <label className="label">Sang tuần bắt đầu ngày</label>
+                  <VietnameseDatePicker value={toWeek} onChange={setToWeek} ariaLabel="Sang tuần bắt đầu ngày" className="w-full" />
                 </div>
               </div>
               <button type="button" className="btn-primary mt-3" disabled={busy || !fromWeek || !toWeek} onClick={doCopyWeek}>
@@ -589,8 +589,8 @@ export default function AcceptancePage() {
         <section className="soft-panel rounded-[22px] p-6">
           <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Chưa phân loại</h2>
           <p className="mb-3 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
-            Những ngoại lệ này không còn gắn với buổi học nào. Hãy xóa hoặc
-            tạo lại ngoại lệ cho buổi tương ứng.
+            Những thay đổi này không còn gắn với buổi học nào. Hãy xóa hoặc
+            tạo lại cho buổi tương ứng.
           </p>
           {orphans.length === 0 ? (
             <EmptyState title="Không có mục nào chưa phân loại." />
@@ -653,7 +653,7 @@ export default function AcceptancePage() {
             </label>
             <label className="mt-2 flex items-center gap-2 text-sm text-[var(--ink-secondary)]">
               <input type="checkbox" checked={alsoDefault} onChange={(e) => setAlsoDefault(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
-              Đồng thời đổi phòng mặc định của lớp (giữ nguyên mã buổi học)
+              Đồng thời đổi phòng mặc định của lớp
             </label>
             <button type="button" className="btn-primary mt-3" disabled={busy || roomId === ""} onClick={doRoomChange}>
               {busy ? "Đang lưu…" : "Đổi phòng"}
@@ -661,23 +661,22 @@ export default function AcceptancePage() {
 
             <hr className="my-5 border-[var(--border-subtle)]" />
 
-            <h3 className="mb-2 text-lg font-semibold text-[var(--ink-primary)]">Tạo ngoại lệ buổi</h3>
-            <label className="label" htmlFor="modal-kind">Loại ngoại lệ</label>
+            <h3 className="mb-2 text-lg font-semibold text-[var(--ink-primary)]">Thay đổi buổi học</h3>
+            <label className="label" htmlFor="modal-kind">Loại thay đổi</label>
             <Select
               value={kind}
               options={OVERRIDE_KINDS.map((k) => ({ value: k.value, label: k.label }))}
               onChange={(v) => setKind(String(v))}
-              ariaLabel="Loại ngoại lệ"
+              ariaLabel="Loại thay đổi"
             />
             <label className="label mt-3" htmlFor="modal-note">Ghi chú</label>
             <input id="modal-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Lý do hủy / dạy thay / bù…" />
             <p className="mt-2 text-[13px] leading-[1.45] tabular-nums text-[var(--ink-muted)]">
-              Ngoại lệ luôn gắn với buổi này (mã buổi học {selected.classSessionId}) —
-              không gắn sang buổi khác. Hủy buổi sau khi đã chấm điểm danh sẽ được
-              cảnh báo (dấu đã chấm vẫn nằm trong bảng).
+              Thay đổi này chỉ áp dụng cho buổi đã chọn. Hủy buổi sau khi đã chấm
+              điểm danh sẽ được cảnh báo (dấu đã chấm vẫn nằm trong bảng).
             </p>
             <button type="button" className="btn-primary mt-3" disabled={busy} onClick={doOverride}>
-              {busy ? "Đang lưu…" : "Tạo ngoại lệ"}
+              {busy ? "Đang lưu…" : "Lưu thay đổi"}
             </button>
           </div>
         )}

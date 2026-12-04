@@ -207,7 +207,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
 
   if (loading && !data) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <PageHeader title="Chi tiết lớp" />
         <TableSkeleton
           columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-16" }, { width: "w-24" }]}
@@ -219,7 +219,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
   if (!data) return <EmptyState title={err || "Không tìm thấy lớp."} />;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title={data.name}
         info={

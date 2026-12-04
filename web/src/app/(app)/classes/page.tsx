@@ -354,7 +354,7 @@ export default function ClassesPage() {
   const saving = createMutation.isPending;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <TopBarActions>
         <button type="button" onClick={exportCSV} disabled={loading || sorted.length === 0} className="btn-ghost">
           Xuất Excel

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -35,6 +35,61 @@ export const SIDEBAR_DRAWER_EVENT = "toggle-sidebar-drawer";
 /** Dispatch event mở/đóng drawer sidebar trên mobile. */
 export function toggleSidebarDrawer() {
   window.dispatchEvent(new CustomEvent(SIDEBAR_DRAWER_EVENT));
+}
+
+/* ---------- Trạng thái thu gọn sidebar (off-canvas) ----------
+   Thu gọn = sidebar trượt hoàn toàn khỏi màn hình (width 0, opacity 0),
+   KHÔNG còn rail hẹp với chữ cái đầu. State sống ở provider bọc cả
+   Sidebar lẫn AppHeader (FloatingAppShell) để nút mở lại ở Top Bar đọc
+   được trạng thái. Phím tắt ⌘B / Ctrl+B bật/tắt. */
+type SidebarCollapseValue = {
+  collapsed: boolean;
+  setCollapsed: (v: boolean) => void;
+  toggleCollapsed: () => void;
+};
+
+const SidebarCollapseContext = createContext<SidebarCollapseValue>({
+  collapsed: false,
+  setCollapsed: () => {},
+  toggleCollapsed: () => {},
+});
+
+export function useSidebarCollapse() {
+  return useContext(SidebarCollapseContext);
+}
+
+export function SidebarCollapseProvider({ children }: { children: ReactNode }) {
+  const [collapsed, setCollapsedState] = useState(false);
+  const setCollapsed = useCallback((v: boolean) => setCollapsedState(v), []);
+  const toggleCollapsed = useCallback(() => setCollapsedState((v) => !v), []);
+
+  /* < 1280px: tự thu gọn sidebar về off-canvas (mở lại bằng nút ở Top Bar / ⌘B). */
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1279px)");
+    const apply = () => setCollapsedState(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  /* ⌘B / Ctrl+B: bật/tắt sidebar (không bắt khi đang gõ trong ô nhập). */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "b") return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault();
+      setCollapsedState((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const value = useMemo(
+    () => ({ collapsed, setCollapsed, toggleCollapsed }),
+    [collapsed, setCollapsed, toggleCollapsed],
+  );
+  return <SidebarCollapseContext.Provider value={value}>{children}</SidebarCollapseContext.Provider>;
 }
 
 type NavItem = { label: string; href: string; perm?: string };
@@ -121,7 +176,7 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed, setCollapsed } = useSidebarCollapse();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(
     () => pathname.startsWith("/settings") || pathname.startsWith("/accounts"),
@@ -130,15 +185,6 @@ export default function Sidebar({
   const [loggingOut, setLoggingOut] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const { dark, toggle: toggleTheme } = useTheme();
-
-  /* < 1280px: tự thu gọn sidebar về icon-only. */
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1279px)");
-    const apply = () => setCollapsed(mq.matches);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
 
   /* Mobile (<768px): mở/đóng drawer qua event từ nút menu ở AppHeader. */
   useEffect(() => {
@@ -186,9 +232,6 @@ export default function Sidebar({
     username === "admin" || permissions.includes("accounts");
   const role = isAdmin ? "Quản trị viên" : "Nhân viên";
 
-  /* Drawer mobile luôn hiển thị đầy đủ chữ dù sidebar đang thu gọn. */
-  const showText = !collapsed || drawerOpen;
-
   const logout = async () => {
     setLoggingOut(true);
     try {
@@ -201,7 +244,15 @@ export default function Sidebar({
   };
 
   const linkClass = (active: boolean) =>
-    `flex h-10 items-center gap-2.5 rounded-full border px-3 text-[14.5px] leading-5 transition-all duration-200 ease-[var(--ease-snap)] ${focusRing} ${
+    `flex h-8 items-center gap-2.5 rounded-full border px-3 text-[13.5px] leading-none transition-all duration-200 ease-[var(--ease-snap)] ${focusRing} ${
+      active
+        ? "border-transparent bg-[var(--surface-sheet)] font-semibold text-[var(--ink-primary)] shadow-[var(--panel-shadow)]"
+        : "border-transparent font-normal text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
+    }`;
+
+  /* Mục con của Cài đặt: thấp hơn (30px), chữ nhỏ hơn, thụt vào. */
+  const subLinkClass = (active: boolean) =>
+    `flex h-[30px] items-center gap-2.5 rounded-full border px-3 pl-6 text-[13px] leading-none transition-all duration-200 ease-[var(--ease-snap)] ${focusRing} ${
       active
         ? "border-transparent bg-[var(--surface-sheet)] font-semibold text-[var(--ink-primary)] shadow-[var(--panel-shadow)]"
         : "border-transparent font-normal text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
@@ -230,54 +281,46 @@ export default function Sidebar({
         />
       )}
       <aside
-        className={`glass-bubble fixed bottom-3 left-3 top-3 z-50 flex w-[252px] shrink-0 flex-col rounded-[24px] p-3.5 transition-[width,transform] duration-300 ease-[var(--ease-spring)] md:sticky md:top-3 md:z-auto md:h-[calc(100vh-24px)] ${
+        className={`glass-bubble fixed bottom-3 left-3 top-3 z-50 flex w-[252px] shrink-0 flex-col rounded-[24px] p-3 transition-all duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)] md:sticky md:top-3 md:z-auto md:h-[calc(100vh-24px)] ${
           drawerOpen ? "translate-x-0" : "-translate-x-[calc(100%+16px)] md:translate-x-0"
-        } ${collapsed ? "md:w-[68px] md:p-2.5" : "md:w-[252px]"}`}
+        } ${
+          collapsed
+            ? "md:-mr-6 md:w-0 md:overflow-hidden md:p-0 md:opacity-0 md:pointer-events-none"
+            : "md:w-[252px]"
+        }`}
       >
         {/* Brand header: 32×32 glossy espresso monogram Đ + "Đắc Thành" 16px */}
-        <div className="flex h-12 shrink-0 items-center gap-2.5 px-1">
-          {showText ? (
-            <>
-              <div className="glossy-espresso flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold text-white">
-                Đ
-              </div>
-              <p className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[var(--ink-primary)]">
-                Đắc Thành
-              </p>
-              <button
-                type="button"
-                onClick={() => setCollapsed(true)}
-                aria-label="Thu gọn sidebar"
-                title="Thu gọn sidebar"
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] ${focusRing}`}
-              >
-                <Icon d={ICONS.panelLeftClose} className="h-[18px] w-[18px]" />
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setCollapsed(false)}
-              aria-label="Mở rộng sidebar"
-              title="Mở rộng sidebar"
-              className={`glossy-espresso mx-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold text-white transition-transform duration-150 ease-out hover:scale-105 ${focusRing}`}
-            >
-              Đ
-            </button>
-          )}
+        <div className="mb-2 flex h-11 shrink-0 items-center gap-2.5 px-1">
+          <div className="glossy-espresso flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold text-white">
+            Đ
+          </div>
+          <p className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[var(--ink-primary)]">
+            Đắc Thành
+          </p>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            aria-label="Thu gọn sidebar"
+            title="Thu gọn sidebar (⌘B)"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] ${focusRing}`}
+          >
+            <Icon d={ICONS.panelLeftClose} className="h-[18px] w-[18px]" />
+          </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-0.5 pb-3">
+        <nav className="no-scrollbar flex-1 overflow-y-auto px-0.5 pb-3">
           {visibleGroups.map((g, gi) => (
-            <div key={g.title} className={gi === 0 ? "mt-2" : "mt-6"}>
+            <div key={g.title}>
               {g.divider && (
-                <div className="mx-1 mb-4 border-t border-[var(--border-subtle)]" aria-hidden="true" />
+                <div className="mx-1 mb-1 mt-3.5 border-t border-[var(--border-subtle)]" aria-hidden="true" />
               )}
-              {showText && (
-                <p className="px-2.5 pb-1.5 text-[11.5px] font-medium leading-4 text-[var(--ink-muted)]">
-                  {g.title}
-                </p>
-              )}
+              <p
+                className={`mb-1 px-3 text-[11px] font-medium text-[var(--ink-muted)] ${
+                  gi === 0 ? "mt-1" : g.divider ? "mt-0" : "mt-3.5"
+                }`}
+              >
+                {g.title}
+              </p>
               {g.items.map((it) => {
                 const active = isActive(it.href);
                 return (
@@ -286,15 +329,9 @@ export default function Sidebar({
                     href={it.href}
                     title={it.label}
                     {...prefetch(it.href)}
-                    className={`${linkClass(active)} mb-0.5 ${showText ? "" : "justify-center px-0"}`}
+                    className={`${linkClass(active)} mb-0.5`}
                   >
-                    {showText ? (
-                      <span className="truncate whitespace-nowrap">{it.label}</span>
-                    ) : (
-                      <span className="text-[13px] font-medium" aria-hidden="true">
-                        {it.label.charAt(0)}
-                      </span>
-                    )}
+                    <span className="truncate whitespace-nowrap">{it.label}</span>
                   </Link>
                 );
               })}
@@ -302,58 +339,41 @@ export default function Sidebar({
                 <div className="mb-0.5">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (!showText) {
-                        setCollapsed(false);
-                        setSettingsOpen(true);
-                      } else {
-                        setSettingsOpen((v) => !v);
-                      }
-                    }}
+                    onClick={() => setSettingsOpen((v) => !v)}
                     title={g.accordion.title}
                     aria-expanded={settingsOpen}
-                    className={`flex h-10 w-full items-center gap-2.5 rounded-full border px-3 text-[14.5px] leading-5 transition-all duration-200 ease-[var(--ease-snap)] ${focusRing} ${
+                    className={`flex h-8 w-full items-center justify-between gap-2.5 rounded-full border px-3 text-[13.5px] leading-none transition-all duration-200 ease-[var(--ease-snap)] ${focusRing} ${
                       g.accItems.some((it) => isActive(it.href))
                         ? "border-transparent bg-[var(--surface-sheet)] font-semibold text-[var(--ink-primary)] shadow-[var(--panel-shadow)]"
                         : "border-transparent font-normal text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
-                    } ${showText ? "justify-between" : "justify-center px-0"}`}
+                    }`}
                   >
-                    {showText ? (
-                      <>
-                        <span className="truncate whitespace-nowrap">{g.accordion.title}</span>
-                        <Icon
-                          d={ICONS.chevron}
-                          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`}
-                        />
-                      </>
-                    ) : (
-                      <span className="text-[13px] font-medium" aria-hidden="true">
-                        {g.accordion.title.charAt(0)}
-                      </span>
-                    )}
+                    <span className="truncate whitespace-nowrap">{g.accordion.title}</span>
+                    <Icon
+                      d={ICONS.chevron}
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`}
+                    />
                   </button>
-                  {showText && (
-                    <div className="accordion-grid" data-open={settingsOpen}>
-                      <div>
-                        <div className="ml-2.5 mt-0.5 space-y-0.5 border-l border-[var(--border-subtle)] pl-2.5">
-                          {g.accItems.map((it) => {
-                            const active = isActive(it.href);
-                            return (
-                              <Link
-                                key={it.href}
-                                href={it.href}
-                                title={it.label}
-                                {...prefetch(it.href)}
-                                className={`${linkClass(active)}`}
-                              >
-                                <span className="truncate whitespace-nowrap">{it.label}</span>
-                              </Link>
-                            );
-                          })}
-                        </div>
+                  <div className="accordion-grid" data-open={settingsOpen}>
+                    <div>
+                      <div className="ml-2.5 mt-0.5 space-y-0.5 border-l border-[var(--border-subtle)]">
+                        {g.accItems.map((it) => {
+                          const active = isActive(it.href);
+                          return (
+                            <Link
+                              key={it.href}
+                              href={it.href}
+                              title={it.label}
+                              {...prefetch(it.href)}
+                              className={subLinkClass(active)}
+                            >
+                              <span className="truncate whitespace-nowrap">{it.label}</span>
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               )}
             </div>
@@ -363,11 +383,7 @@ export default function Sidebar({
         {/* Footer: trigger tài khoản text-only + popover */}
         <div ref={userMenuRef} className="relative shrink-0 border-t border-[var(--border-subtle)] pt-2">
           {userMenuOpen && (
-            <div
-              className={`glass-bubble absolute bottom-[calc(100%+8px)] z-50 w-60 rounded-[20px] p-1.5 ${
-                showText ? "left-0 right-0 w-auto" : "left-[calc(100%+8px)]"
-              }`}
-            >
+            <div className="glass-bubble absolute bottom-[calc(100%+8px)] left-0 right-0 z-50 w-auto rounded-[20px] p-1.5">
               <p className="truncate px-2.5 py-2 text-[13.5px] leading-5 text-[var(--ink-secondary)]">
                 <span className="font-medium text-[var(--ink-primary)]">{username}</span>
                 {" · "}
@@ -416,27 +432,17 @@ export default function Sidebar({
             aria-expanded={userMenuOpen}
             aria-label="Tài khoản của tôi"
             title={username}
-            className={`flex w-full items-center gap-2 rounded-full px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] ${focusRing} ${
-              showText ? "" : "justify-center px-0"
-            }`}
+            className={`flex w-full items-center gap-2 rounded-full px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] ${focusRing}`}
           >
-            {showText ? (
-              <>
-                <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--ink-secondary)]">
-                  <span className="font-medium text-[var(--ink-primary)]">{username}</span>
-                  {" · "}
-                  {role}
-                </span>
-                <Icon
-                  d={ICONS.chevronUp}
-                  className={`h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-150 ${userMenuOpen ? "rotate-180" : ""}`}
-                />
-              </>
-            ) : (
-              <span className="text-[13px] font-medium text-[var(--ink-secondary)]" aria-hidden="true">
-                {username.trim().charAt(0).toUpperCase() || "•"}
-              </span>
-            )}
+            <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--ink-secondary)]">
+              <span className="font-medium text-[var(--ink-primary)]">{username}</span>
+              {" · "}
+              {role}
+            </span>
+            <Icon
+              d={ICONS.chevronUp}
+              className={`h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-150 ${userMenuOpen ? "rotate-180" : ""}`}
+            />
           </button>
         </div>
       </aside>
