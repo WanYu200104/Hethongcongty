@@ -215,17 +215,21 @@ export type KpiPanelItem = {
   tone?: "default" | "positive" | "danger";
 };
 
-/** Mercury/Ramp-style executive KPI grid: 4 spacious elevated panels. */
+/** Mercury/Ramp-style executive KPI grid: 4 spacious elevated panels.
+    Value font scales with the card width via container query (same sizing
+    as SoftKpiGrid KpiCard, 9cqw — 10cqw is ~1px from overflowing at
+    1280px once the fixed ml-1 + companion span are counted; see the
+    comment there. `whitespace-nowrap` keeps ₫ attached). */
 export function KpiGrid({ items }: { items: KpiPanelItem[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((it) => (
         <div
           key={it.label}
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] [container-type:inline-size]"
         >
           <div className="text-[13.5px] text-[var(--ink-muted)]">{it.label}</div>
-          <div className="mt-2 whitespace-nowrap text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
+          <div className="mt-2 whitespace-nowrap text-[min(32px,9cqw)] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
             {it.value}
           </div>
           {it.sub && (
