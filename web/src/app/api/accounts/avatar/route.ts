@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, getSessionUser, ok, readBody } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ const DATA_URL_RE = /^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=]+)$
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return fail("Chưa đăng nhập", 401);
+  bustReadCache(); // mutation: mọi cache đọc phải hết hạn ngay (quy ước lib/cache.ts)
 
   const body = await readBody<{ accountId?: number; avatar?: string | null }>(req);
   const targetId = body.accountId ?? user.id;

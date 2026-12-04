@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AvatarBadge } from "@/components/AvatarPicker";
+import { AvatarBadge, AVATAR_CHANGED_EVENT } from "@/components/AvatarPicker";
 
 /* Chỉ giữ các icon thuần chức năng (chevron thu gọn / accordion / popover).
    Điều hướng là text-only — không còn icon cho từng mục. */
@@ -187,6 +187,22 @@ export default function Sidebar({
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  /* Ảnh đại diện sidebar: prop `avatar` từ layout server là nguồn đúng sau
+     reload/điều hướng; sau khi đổi ảnh ở /accounts, trang đó dispatch
+     AVATAR_CHANGED_EVENT để sidebar cập nhật ngay mà không chờ
+     router.refresh() fetch lại RSC (trước đây sidebar chỉ đổi khi RSC về,
+     nên ảnh mới có thể không hiện dù DB đã lưu). */
+  const [avatarState, setAvatarState] = useState<string | null>(avatar ?? null);
+  useEffect(() => {
+    setAvatarState(avatar ?? null);
+  }, [avatar]);
+  useEffect(() => {
+    const onAvatarChanged = (e: Event) => {
+      setAvatarState((e as CustomEvent<string | null>).detail ?? null);
+    };
+    window.addEventListener(AVATAR_CHANGED_EVENT, onAvatarChanged);
+    return () => window.removeEventListener(AVATAR_CHANGED_EVENT, onAvatarChanged);
+  }, []);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const { dark, toggle: toggleTheme } = useTheme();
 
@@ -439,7 +455,7 @@ export default function Sidebar({
             className={`flex w-full items-center gap-2 rounded-full px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] ${focusRing}`}
           >
             {/* [AVATAR FEATURE] Vòng tròn ảnh đại diện; chưa có ảnh thì chữ cái đầu. */}
-            <AvatarBadge avatar={avatar} name={username} size={32} />
+            <AvatarBadge avatar={avatarState} name={username} size={32} />
             <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--ink-secondary)]">
               <span className="font-medium text-[var(--ink-primary)]">{username}</span>
               {" · "}

@@ -9,6 +9,11 @@ import { useRef, useState } from "react";
 export const AVATAR_MAX_PX = 256;
 export const AVATAR_JPEG_QUALITY = 0.8;
 
+/** Event window báo avatar đã đổi (detail: data URL mới, hoặc null khi xóa).
+    Trang /accounts dispatch sau khi POST thành công; Sidebar lắng nghe để
+    cập nhật vòng tròn ảnh ngay mà không chờ router.refresh() fetch lại RSC. */
+export const AVATAR_CHANGED_EVENT = "avatar-changed";
+
 /** Nén một File ảnh xuống tối đa AVATAR_MAX_PX (giữ tỉ lệ), trả data URL JPEG. */
 export async function compressAvatar(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -64,6 +69,7 @@ export default function AvatarPicker({
   onChange,
   disabled = false,
   label = "Ảnh đại diện",
+  name,
 }: {
   /** Data URL hiện tại (null = chưa đặt ảnh). */
   value: string | null;
@@ -71,6 +77,10 @@ export default function AvatarPicker({
   onChange: (avatar: string | null) => void;
   disabled?: boolean;
   label?: string;
+  /** Tên dùng lấy chữ cái đầu khi chưa có ảnh (mặc định = label).
+      Trang /accounts truyền username để vòng tròn chờ hiện đúng chữ cái
+      của người dùng thay vì "Ả" của nhãn "Ảnh đại diện". */
+  name?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +105,7 @@ export default function AvatarPicker({
 
   return (
     <div className="flex items-center gap-3">
-      <AvatarBadge avatar={value} name={label} size={56} />
+      <AvatarBadge avatar={value} name={name ?? label} size={56} />
       <div className="min-w-0">
         <p className="text-[13.5px] font-medium text-[var(--ink-primary)]">{label}</p>
         <p className="text-xs text-[var(--ink-muted)]">

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, ConfirmDialog, EmptyState, Modal, Select, toast } from "@/components/ui";
-import AvatarPicker, { AvatarBadge } from "@/components/AvatarPicker";
+import AvatarPicker, { AvatarBadge, AVATAR_CHANGED_EVENT } from "@/components/AvatarPicker";
 import {
   DataTable,
   PageHeader,
@@ -62,8 +62,13 @@ export default function AccountsPage() {
   const router = useRouter();
   const [myAvatar, setMyAvatar] = useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
+  /* Số thứ tự lần load() — response của lần load cũ về sau (chậm hơn) thì
+     bỏ qua, để không ghi đè state mới bằng dữ liệu cũ (vd. avatar vừa đổi
+     bị reset về null vì lần load trước lúc đổi về chậm hơn). */
+  const loadSeq = useRef(0);
 
   const load = async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     try {
       const [accs, staff, meData] = await Promise.all([
@@ -71,14 +76,16 @@ export default function AccountsPage() {
         apiFetch<StaffLite[]>("/api/staff"),
         apiFetch<{ user: Me }>("/api/auth/me").then((d) => d.user),
       ]);
+      if (seq !== loadSeq.current) return; // đã có lần load mới hơn: bỏ response cũ
       setAccounts(accs.accounts);
       setCatalog(accs.permissionCatalog);
       setStaffList(staff);
       setMe(meData);
     } catch (e) {
+      if (seq !== loadSeq.current) return;
       toast(e instanceof Error ? e.message : "Không tải được danh sách tài khoản", "error");
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   };
 
@@ -93,20 +100,32 @@ export default function AccountsPage() {
   const saveMyAvatar = async (next: string | null) => {
     setMyAvatar(next);
     setSavingAvatar(true);
+    let saved: { id: number; avatar: string | null };
     try {
-      await apiFetch("/api/accounts/avatar", {
+      saved = await apiFetch<{ id: number; avatar: string | null }>("/api/accounts/avatar", {
         method: "POST",
         body: JSON.stringify({ avatar: next }),
       });
-      toast(next ? "Đã đổi ảnh đại diện" : "Đã xóa ảnh đại diện");
-      load();
-      router.refresh(); // sidebar lấy avatar từ layout server
     } catch (err) {
       toast(err instanceof Error ? err.message : "Không lưu được ảnh đại diện", "error");
       setMyAvatar(me?.avatar ?? null);
-    } finally {
       setSavingAvatar(false);
+      return;
     }
+    /* POST đã lưu thành công — lấy avatar trả về làm nguồn đúng duy nhất và
+       áp ngay cho cả 3 chỗ hiển thị, không chờ load() lại (tránh lần load cũ
+       về chậm ghi đè) hay router.refresh() (tránh sidebar cập nhật chậm):
+       - picker: myAvatar; - bảng tài khoản: dòng của mình trong accounts;
+       - sidebar: event AVATAR_CHANGED_EVENT (Sidebar lắng nghe). */
+    const savedAvatar = saved.avatar ?? null;
+    setMyAvatar(savedAvatar);
+    setMe((prev) => (prev ? { ...prev, avatar: savedAvatar } : prev));
+    setAccounts((prev) => prev.map((a) => (a.id === saved.id ? { ...a, avatar: savedAvatar } : a)));
+    window.dispatchEvent(new CustomEvent(AVATAR_CHANGED_EVENT, { detail: savedAvatar }));
+    toast(next ? "Đã đổi ảnh đại diện" : "Đã xóa ảnh đại diện");
+    router.refresh(); // sidebar lấy avatar từ layout server (nguồn đúng sau reload)
+    setSavingAvatar(false);
+    await load(); // kiểm tra lại từ server; load() có chặn response cũ
   };
 
   const labelOf = (key: string) => catalog.find((p) => p.key === key)?.label ?? key;
@@ -244,7 +263,7 @@ export default function AccountsPage() {
       </p>
       {me && (
         <section className="soft-panel max-w-[960px] rounded-[22px] p-6">
-          <AvatarPicker value={myAvatar} onChange={(v) => void saveMyAvatar(v)} disabled={savingAvatar} />
+          <AvatarPicker value={myAvatar} onChange={(v) => void saveMyAvatar(v)} disabled={savingAvatar} name={me.username} />
         </section>
       )}
       {deleteError && <p className="mb-2 text-[14px] text-[#B3402A]">{deleteError}</p>}
