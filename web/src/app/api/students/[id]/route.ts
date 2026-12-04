@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, readBody, requireAuth } from "@/lib/auth";
-import { buildLedger } from "@/lib/ledger";
+import { buildLedger, createLedgerContext, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -27,20 +27,23 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   });
   if (!student) return fail("Không tìm thấy học sinh", 404);
 
-  const enrollments = [];
-  for (const enr of student.enrollments) {
-    const ledger = await buildLedger(enr as never);
-    enrollments.push({
-      id: enr.id,
-      classId: enr.classId,
-      className: enr.class.name,
-      status: enr.status,
-      startDate: fmtDate(enr.startDate),
-      endDate: fmtDate(enr.endDate),
-      note: enr.note ?? "",
-      ledger,
-    });
-  }
+  // Tối ưu tốc độ: các ghi danh độc lập nên tính sổ song song có giới hạn,
+  // dùng chung LedgerContext để khỏi truy vấn trùng buổi học / giá tháng.
+  // mapLimit giữ đúng thứ tự ghi danh; mọi con số giữ nguyên.
+  const ctx = createLedgerContext();
+  const ledgers = await mapLimit(student.enrollments, LEDGER_CONCURRENCY, (enr) =>
+    buildLedger(enr as never, undefined, ctx)
+  );
+  const enrollments = student.enrollments.map((enr, i) => ({
+    id: enr.id,
+    classId: enr.classId,
+    className: enr.class.name,
+    status: enr.status,
+    startDate: fmtDate(enr.startDate),
+    endDate: fmtDate(enr.endDate),
+    note: enr.note ?? "",
+    ledger: ledgers[i],
+  }));
   const payments = student.enrollments.flatMap((e) =>
     e.payments.map((p) => ({
       id: p.id,

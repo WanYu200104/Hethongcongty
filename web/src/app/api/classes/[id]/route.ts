@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, readBody, requireAuth, addMonths } from "@/lib/auth";
-import { buildLedger, generateSessions } from "@/lib/ledger";
+import { buildLedger, createLedgerContext, generateSessions, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -26,20 +26,25 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   });
   if (!cls) return fail("Không tìm thấy lớp", 404);
 
-  const sessions = await generateSessions(cls, month);
+  // Tối ưu tốc độ: dùng chung LedgerContext cho cả buổi học của lớp lẫn sổ
+  // từng ghi danh, tính sổ song song có giới hạn (mapLimit). Các ghi danh
+  // độc lập; cộng dồn số nguyên nên thứ tự tính không ảnh hưởng kết quả;
+  // mọi con số giữ nguyên.
+  const ctx = createLedgerContext();
+  const sessions = await generateSessions(cls, month, undefined, ctx);
   const sessionsHeld = sessions.filter((s) => !s.isCancelled).length;
   const sessionsCancelled = sessions.filter((s) => s.isCancelled).length;
   const roomCost = sessions
     .filter((s) => !s.isCancelled && !s.isOnline)
     .reduce((sum, s) => sum + s.price, 0);
 
-  const students = [];
-  let tuitionGross = 0;
-  for (const enr of cls.enrollments) {
-    const ledger = await buildLedger(enr as never, [month]);
+  const ledgers = await mapLimit(cls.enrollments, LEDGER_CONCURRENCY, (enr) =>
+    buildLedger(enr as never, [month], ctx)
+  );
+  const students = ledgers.map((ledger, i) => {
+    const enr = cls.enrollments[i];
     const ml = ledger.months[0];
-    tuitionGross += ml?.due ?? 0;
-    students.push({
+    return {
       enrollmentId: enr.id,
       studentId: enr.studentId,
       code: enr.student.code,
@@ -54,8 +59,9 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       due: ml?.due ?? 0,
       allocated: ml?.allocated ?? 0,
       debt: ml?.debt ?? 0,
-    });
-  }
+    };
+  });
+  const tuitionGross = students.reduce((s, st) => s + st.due, 0);
 
   return ok({
     id: cls.id,

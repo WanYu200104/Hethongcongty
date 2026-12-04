@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Select } from "@/components/ui";
 import {
   FilterBar,
@@ -327,7 +328,13 @@ export default function AttendancePage() {
                   onClick={() => setActiveEnrollment(s.enrollmentId)}
                   className="flex min-h-[60px] flex-wrap items-center justify-between gap-3 px-6 py-4 focus-visible:outline-none"
                 >
-                  <span className="min-w-0 text-[15px] font-medium text-[var(--ink-primary)]">{s.name}</span>
+                  <Link
+                    className="min-w-0 text-[15px] font-medium text-[var(--ink-primary)] hover:underline"
+                    href={`/students/${s.studentId}`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {s.name}
+                  </Link>
                   <span className="flex flex-wrap items-center gap-2">
                     <span
                       role="group"

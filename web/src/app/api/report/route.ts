@@ -89,8 +89,12 @@ export async function GET(req: Request) {
   for (const row of acceptance.b2.byClass) {
     if (selfClassIds.has(row.classId)) selfRoomCost += row.amount;
   }
-  for (const staffId of selfOpenedTeachers) {
-    const st = await computeSettlement(staffId, month, ctx);
+  // Các đối soát từng GV độc lập nên tính song song có giới hạn; cộng dồn
+  // số nguyên nên thứ tự tính không ảnh hưởng kết quả.
+  const selfSettlements = await mapLimit([...selfOpenedTeachers], LEDGER_CONCURRENCY, (staffId) =>
+    computeSettlement(staffId, month, ctx)
+  );
+  for (const st of selfSettlements) {
     for (const r of st.rows) {
       if (r.type === "Tự mở") selfTeacherCost += r.teacherSalary;
     }

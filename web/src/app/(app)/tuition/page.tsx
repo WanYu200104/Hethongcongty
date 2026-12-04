@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { EmptyState, Select } from "@/components/ui";
 import {
   DataTable,
@@ -601,6 +602,12 @@ export default function TuitionPage() {
                   <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{fmt(drawerRow.debt)}</span>
                 </span>
               </div>
+              <Link
+                className="mt-3 inline-flex items-center gap-1 font-medium text-[var(--ink-primary)] hover:underline"
+                href={`/students/${drawerRow.studentId}`}
+              >
+                Xem hồ sơ đầy đủ →
+              </Link>
             </div>
 
             <div>
