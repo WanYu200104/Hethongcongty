@@ -392,7 +392,7 @@ export async function seedRealData(prisma: PrismaClient): Promise<void> {
   }
   await resetSequence(prisma, "payments");
 
-  // ---- Điểm danh (id LIVE 9339–12443, ghi rõ id thay vì để tự sinh) ----
+  // ---- Điểm danh (id 9339–12453: LIVE 9339–12443 + 10 dấu mới của Gia Bảo 12444–12453, ghi rõ id thay vì để tự sinh) ----
   for (const a of attendance) {
     const enrollmentId = resolveEnrollment(a.studentCode, a.className);
     if (a.enrollmentId !== enrollmentId) {
