@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, requireAuth } from "@/lib/auth";
-import { buildLedger } from "@/lib/ledger";
+import { buildLedger, createLedgerContext, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
 import { computeAcceptance } from "@/lib/acceptance";
 import { computeSettlement } from "@/lib/settlement";
 import { getSettingNum } from "@/lib/settings";
@@ -33,6 +33,22 @@ export async function GET(req: Request) {
   const acceptance = await computeAcceptance(month);
   const expenses = await prisma.expense.findMany({ where: { month }, orderBy: { id: "asc" } });
 
+  // Tối ưu tốc độ: tính sổ từng ghi danh song song có giới hạn (mapLimit),
+  // dùng chung LedgerContext để khỏi truy vấn trùng buổi học / giá tháng của
+  // cùng một lớp. Cộng dồn theo lớp là phép cộng số nguyên nên thứ tự tính
+  // không ảnh hưởng kết quả; mọi con số giữ nguyên.
+  const ctx = createLedgerContext();
+  const pairs = classes.flatMap((cls) => cls.enrollments.map((enr) => ({ cls, enr })));
+  const ledgers = await mapLimit(pairs, LEDGER_CONCURRENCY, ({ enr }) => buildLedger(enr as never, [month], ctx));
+  const classAgg = new Map<number, { tuition: number; sessions: number }>();
+  pairs.forEach(({ cls }, i) => {
+    const ml = ledgers[i].months[0];
+    const cur = classAgg.get(cls.id) ?? { tuition: 0, sessions: 0 };
+    cur.tuition += ml?.due ?? 0;
+    cur.sessions += ml?.sessions ?? 0;
+    classAgg.set(cls.id, cur);
+  });
+
   let selfTuition = 0;
   let linkedTuition = 0;
   let mgmtFeeTotal = 0;
@@ -40,14 +56,9 @@ export async function GET(req: Request) {
   const byClass: { classId: number; className: string; type: string; tuitionDue: number; sessions: number }[] = [];
 
   for (const cls of classes) {
-    let classTuition = 0;
-    let classSessions = 0;
-    for (const enr of cls.enrollments) {
-      const ledger = await buildLedger(enr as never, [month]);
-      const ml = ledger.months[0];
-      classTuition += ml?.due ?? 0;
-      classSessions += ml?.sessions ?? 0;
-    }
+    const agg = classAgg.get(cls.id) ?? { tuition: 0, sessions: 0 };
+    const classTuition = agg.tuition;
+    const classSessions = agg.sessions;
     byClass.push({ classId: cls.id, className: cls.name, type: cls.type, tuitionDue: classTuition, sessions: classSessions });
     if (cls.type === "Tự mở") {
       selfTuition += classTuition;
@@ -79,7 +90,7 @@ export async function GET(req: Request) {
     if (selfClassIds.has(row.classId)) selfRoomCost += row.amount;
   }
   for (const staffId of selfOpenedTeachers) {
-    const st = await computeSettlement(staffId, month);
+    const st = await computeSettlement(staffId, month, ctx);
     for (const r of st.rows) {
       if (r.type === "Tự mở") selfTeacherCost += r.teacherSalary;
     }

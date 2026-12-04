@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { buildLedger } from "./ledger";
+import { buildLedger, createLedgerContext, mapLimit, LEDGER_CONCURRENCY, LedgerContext } from "./ledger";
 import { generateSessions } from "./ledger";
 import { getSettingNum } from "./settings";
 import { addMonths } from "./auth";
@@ -34,7 +34,7 @@ export type SettlementResult = {
   finalDue: number;
 };
 
-async function computeMonthRows(staffId: number, month: string): Promise<SettlementRow[]> {
+async function computeMonthRows(staffId: number, month: string, ctx: LedgerContext): Promise<SettlementRow[]> {
   const [staff, vatTeacher, mgmtDefault] = await Promise.all([
     prisma.staff.findUnique({ where: { id: staffId } }),
     getSettingNum("vatTeacher"),
@@ -61,16 +61,18 @@ async function computeMonthRows(staffId: number, month: string): Promise<Settlem
   for (const ct of myClasses) {
     const cls = ct.class;
     // Buổi đã diễn ra trong tháng (không hủy, không lễ) — dùng để tính lương + tiền phòng.
-    const sessions = await generateSessions(cls, month);
+    const sessions = await generateSessions(cls, month, undefined, ctx);
     const held = sessions.filter((s) => !s.isCancelled);
     const sessionCount = held.length;
 
     // Học phí phải thu của lớp trong tháng (tổng due của mọi ghi danh, sau giảm giá).
+    // Các ghi danh độc lập nên tính song song có giới hạn; cộng dồn số nguyên
+    // nên thứ tự tính không ảnh hưởng kết quả.
+    const ledgers = await mapLimit(cls.enrollments, LEDGER_CONCURRENCY, (enr) =>
+      buildLedger(enr as never, [month], ctx)
+    );
     let tuitionGross = 0;
-    for (const enr of cls.enrollments) {
-      const ledger = await buildLedger(enr as never, [month]);
-      tuitionGross += ledger.months[0]?.due ?? 0;
-    }
+    for (const ledger of ledgers) tuitionGross += ledger.months[0]?.due ?? 0;
 
     // Tiền phòng (đã gồm VAT vatTeacher): buổi offline, không hủy, không Vp.
     // Vp được xác định ở acceptance; ở đây dùng giá phòng buổi (Vp tính 0) —
@@ -136,22 +138,25 @@ function sumRows(rows: SettlementRow[]) {
  * Đối soát tháng của một nhân sự. previousBalance = finalDue tháng trước,
  * tính bằng cách cộng dồn từ tháng 2026-06 (tháng sớm nhất có dữ liệu).
  */
-export async function computeSettlement(staffId: number, month: string): Promise<SettlementResult> {
+export async function computeSettlement(staffId: number, month: string, ctx?: LedgerContext): Promise<SettlementResult> {
+  const ledgerCtx = ctx ?? createLedgerContext();
   const staff = await prisma.staff.findUnique({ where: { id: staffId } });
-  const rows = await computeMonthRows(staffId, month);
+  const rows = await computeMonthRows(staffId, month, ledgerCtx);
   const totals = sumRows(rows);
 
   let previousBalance = 0;
   const startMonth = "2026-06";
   if (month > startMonth) {
+    // Các tháng độc lập (chỉ cộng dồn số dư) nên tính song song có giới hạn;
+    // cộng số nguyên nên thứ tự tính không ảnh hưởng kết quả.
+    const prevMonths: string[] = [];
     let cur = startMonth;
-    let balance = 0;
     while (cur < month) {
-      const r = await computeMonthRows(staffId, cur);
-      balance += sumRows(r).amountDue;
+      prevMonths.push(cur);
       cur = addMonths(cur, 1);
     }
-    previousBalance = balance;
+    const prevRows = await mapLimit(prevMonths, LEDGER_CONCURRENCY, (m) => computeMonthRows(staffId, m, ledgerCtx));
+    previousBalance = prevRows.reduce((s, r) => s + sumRows(r).amountDue, 0);
   }
   return {
     staffId,

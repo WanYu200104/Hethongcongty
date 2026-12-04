@@ -270,6 +270,15 @@ model Expense {
   @@map("expenses")
 }
 
+model AcceptanceAdjustment {
+  id     Int    @id @default(autoincrement())
+  month  String
+  amount Int
+  note   String?
+
+  @@map("acceptance_adjustments")
+}
+
 model Setting {
   key   String @id
   value String

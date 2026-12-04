@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { PAYMENT_METHODS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,11 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const body = await readBody<{ amount?: number; date?: string; method?: string; note?: string }>(req);
   const existing = await prisma.payment.findUnique({ where: { id } });
   if (!existing) return fail("Không tìm thấy khoản đóng", 404);
+  // Hình thức đóng chỉ được là 1 trong 3 loại (như POST): chặn ghi "Đóng trễ"
+  // hay bất kỳ chuỗi nào khác qua sửa khoản đóng.
+  if (body.method !== undefined && !PAYMENT_METHODS.includes(body.method as never)) {
+    return fail("Hình thức đóng chỉ được là Tiền mặt, Chuyển khoản hoặc Thầy/Cô", 400);
+  }
   const payment = await prisma.payment.update({
     where: { id },
     data: {

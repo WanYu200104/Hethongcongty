@@ -1,3071 +1,3753 @@
 [
   {
-    "origId": 1,
-    "studentCode": "HS-0044",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-04-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 2,
-    "studentCode": "HS-0130",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-04-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 3,
-    "studentCode": "HS-0076",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-04-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 4,
-    "studentCode": "HS-0264",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-04-22",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 4"
-  },
-  {
-    "origId": 5,
-    "studentCode": "HS-0275",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-04-22",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 4"
-  },
-  {
-    "origId": 6,
-    "studentCode": "HS-0051",
+    "origId": 338,
+    "enrollmentId": 386,
+    "studentCode": "HS-0005",
     "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-04-24",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
   },
   {
-    "origId": 7,
-    "studentCode": "HS-0067",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-04-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 8,
-    "studentCode": "HS-0051",
+    "origId": 339,
+    "enrollmentId": 387,
+    "studentCode": "HS-0005",
     "className": "Văn 9 (1)",
     "amount": 3000000,
     "date": "2026-04-24",
     "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 4"
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
   },
   {
-    "origId": 9,
-    "studentCode": "HS-0051",
+    "origId": 340,
+    "enrollmentId": 388,
+    "studentCode": "HS-0005",
     "className": "Anh văn 9 chuyên A",
     "amount": 1200000,
     "date": "2026-04-26",
     "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 4"
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
   },
   {
-    "origId": 11,
-    "studentCode": "HS-0097",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-05-04",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 12,
-    "studentCode": "HS-0130",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-05-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 13,
-    "studentCode": "HS-0067",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-05-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 14,
-    "studentCode": "HS-0044",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-05-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 15,
-    "studentCode": "HS-0263",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-05-06",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 16,
-    "studentCode": "HS-0203",
-    "className": "Toán 6 nâng cao",
-    "amount": 2700000,
-    "date": "2026-05-09",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5. Được Nguyễn Hoàng Minh Hân chuyển học phí 2tr7"
-  },
-  {
-    "origId": 17,
-    "studentCode": "HS-0209",
-    "className": "Toán 7",
-    "amount": 300000,
-    "date": "2026-05-09",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 18,
-    "studentCode": "HS-0220",
-    "className": "Toán 8",
-    "amount": 4200000,
-    "date": "2026-05-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 19,
-    "studentCode": "HS-0179",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-05-13",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 21,
-    "studentCode": "HS-0203",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-05-15",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 22,
-    "studentCode": "HS-0252",
-    "className": "Toán 9 nâng cao",
-    "amount": 5000000,
-    "date": "2026-05-15",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 23,
-    "studentCode": "HS-0092",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 3000000,
-    "date": "2026-05-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 24,
-    "studentCode": "HS-0173",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-05-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 25,
-    "studentCode": "HS-0245",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-05-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 26,
-    "studentCode": "HS-0154",
-    "className": "Toán 11A",
-    "amount": 3000000,
-    "date": "2026-05-19",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 27,
-    "studentCode": "HS-0153",
-    "className": "Toán 11A",
-    "amount": 3000000,
-    "date": "2026-05-20",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 28,
-    "studentCode": "HS-0278",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-05-20",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 29,
-    "studentCode": "HS-0190",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-05-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 30,
-    "studentCode": "HS-0126",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-05-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 31,
-    "studentCode": "HS-0052",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-05-22",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 5"
-  },
-  {
-    "origId": 32,
+    "origId": 341,
+    "enrollmentId": 385,
     "studentCode": "HS-0004",
-    "className": "Anh văn 12",
+    "className": "Toán 11B",
     "amount": 3000000,
-    "date": "2026-05-23",
+    "date": "2026-06-18",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "Đóng từ 18/6/2026",
+    "invoiceIssued": 0
   },
   {
-    "origId": 33,
-    "studentCode": "HS-0135",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-05-23",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 34,
-    "studentCode": "HS-0223",
-    "className": "Toán 8 nâng cao",
-    "amount": 3000000,
-    "date": "2026-05-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 35,
-    "studentCode": "HS-0226",
-    "className": "Toán 8 nâng cao",
-    "amount": 3000000,
-    "date": "2026-05-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 36,
-    "studentCode": "HS-0039",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-06-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 38,
-    "studentCode": "HS-0116",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-06-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 42,
-    "studentCode": "HS-0039",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-06-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 49,
-    "studentCode": "HS-0249",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-02",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 50,
-    "studentCode": "HS-0017",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-03",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 51,
-    "studentCode": "HS-0241",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-03",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 52,
-    "studentCode": "HS-0246",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-03",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 53,
-    "studentCode": "HS-0097",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-03",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 54,
-    "studentCode": "HS-0008",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 55,
-    "studentCode": "HS-0234",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 56,
-    "studentCode": "HS-0237",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 57,
-    "studentCode": "HS-0243",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 58,
-    "studentCode": "HS-0253",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 59,
-    "studentCode": "HS-0243",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 60,
-    "studentCode": "HS-0178",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-07",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 61,
-    "studentCode": "HS-0171",
+    "origId": 342,
+    "enrollmentId": 383,
+    "studentCode": "HS-0002",
     "className": "Toán 12",
     "amount": 3000000,
     "date": "2026-06-08",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 62,
-    "studentCode": "HS-0177",
+    "origId": 343,
+    "enrollmentId": 385,
+    "studentCode": "HS-0004",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-09-30",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 344,
+    "enrollmentId": 382,
+    "studentCode": "HS-0001",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-11-09",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 345,
+    "enrollmentId": 385,
+    "studentCode": "HS-0004",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 346,
+    "enrollmentId": 386,
+    "studentCode": "HS-0005",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Thầy/Cô",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 347,
+    "enrollmentId": 396,
+    "studentCode": "HS-0010",
+    "className": "Văn 9 (2)",
+    "amount": 900000,
+    "date": "2026-04-26",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 348,
+    "enrollmentId": 441,
+    "studentCode": "HS-0048",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 349,
+    "enrollmentId": 423,
+    "studentCode": "HS-0031",
     "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 350,
+    "enrollmentId": 406,
+    "studentCode": "HS-0019",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-05-20",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 351,
+    "enrollmentId": 391,
+    "studentCode": "HS-0008",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 352,
+    "enrollmentId": 421,
+    "studentCode": "HS-0030",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-05-23",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 353,
+    "enrollmentId": 413,
+    "studentCode": "HS-0023",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 354,
+    "enrollmentId": 412,
+    "studentCode": "HS-0023",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5, sao kê nhảy sang T6",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 355,
+    "enrollmentId": 443,
+    "studentCode": "HS-0050",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 356,
+    "enrollmentId": 407,
+    "studentCode": "HS-0020",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 357,
+    "enrollmentId": 408,
+    "studentCode": "HS-0020",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 358,
+    "enrollmentId": 394,
+    "studentCode": "HS-0010",
+    "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-06-08",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 63,
-    "studentCode": "HS-0188",
+    "origId": 359,
+    "enrollmentId": 435,
+    "studentCode": "HS-0042",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-09",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 360,
+    "enrollmentId": 400,
+    "studentCode": "HS-0013",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-11",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 361,
+    "enrollmentId": 432,
+    "studentCode": "HS-0039",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 362,
+    "enrollmentId": 425,
+    "studentCode": "HS-0033",
     "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-15",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 363,
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 364,
+    "enrollmentId": 402,
+    "studentCode": "HS-0015",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 365,
+    "enrollmentId": 410,
+    "studentCode": "HS-0022",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 366,
+    "enrollmentId": 411,
+    "studentCode": "HS-0022",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 367,
+    "enrollmentId": 405,
+    "studentCode": "HS-0018",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 368,
+    "enrollmentId": 436,
+    "studentCode": "HS-0043",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-18",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ 18/6/2026",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 369,
+    "enrollmentId": 390,
+    "studentCode": "HS-0007",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-18",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 370,
+    "enrollmentId": 417,
+    "studentCode": "HS-0026",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 371,
+    "enrollmentId": 444,
+    "studentCode": "HS-0051",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-07-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 372,
+    "enrollmentId": 414,
+    "studentCode": "HS-0024",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 373,
+    "enrollmentId": 410,
+    "studentCode": "HS-0022",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 374,
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 375,
+    "enrollmentId": 413,
+    "studentCode": "HS-0023",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 376,
+    "enrollmentId": 440,
+    "studentCode": "HS-0047",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 377,
+    "enrollmentId": 441,
+    "studentCode": "HS-0048",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 378,
+    "enrollmentId": 434,
+    "studentCode": "HS-0041",
+    "className": "Toán 10",
+    "amount": 2000000,
+    "date": "2026-08-19",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 379,
+    "enrollmentId": 390,
+    "studentCode": "HS-0007",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-20",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 380,
+    "enrollmentId": 394,
+    "studentCode": "HS-0010",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-23",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 381,
+    "enrollmentId": 443,
+    "studentCode": "HS-0050",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 382,
+    "enrollmentId": 411,
+    "studentCode": "HS-0022",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 383,
+    "enrollmentId": 410,
+    "studentCode": "HS-0022",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-26",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 384,
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 385,
+    "enrollmentId": 402,
+    "studentCode": "HS-0015",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 386,
+    "enrollmentId": 435,
+    "studentCode": "HS-0042",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-25",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 387,
+    "enrollmentId": 407,
+    "studentCode": "HS-0020",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 388,
+    "enrollmentId": 405,
+    "studentCode": "HS-0018",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 389,
+    "enrollmentId": 400,
+    "studentCode": "HS-0013",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 390,
+    "enrollmentId": 416,
+    "studentCode": "HS-0026",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 391,
+    "enrollmentId": 421,
+    "studentCode": "HS-0030",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 392,
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-30",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 393,
+    "enrollmentId": 410,
+    "studentCode": "HS-0022",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-23",
+    "method": "Chuyển khoản",
+    "note": "23/10 mới đóng do PH quên bấm xác nhận chuyển khoản",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 394,
+    "enrollmentId": 434,
+    "studentCode": "HS-0041",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 395,
+    "enrollmentId": 394,
+    "studentCode": "HS-0010",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 396,
+    "enrollmentId": 410,
+    "studentCode": "HS-0022",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-30",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 397,
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-30",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 398,
+    "enrollmentId": 408,
+    "studentCode": "HS-0020",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 399,
+    "enrollmentId": 407,
+    "studentCode": "HS-0020",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 400,
+    "enrollmentId": 435,
+    "studentCode": "HS-0042",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-05",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 401,
+    "enrollmentId": 390,
+    "studentCode": "HS-0007",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 402,
+    "enrollmentId": 395,
+    "studentCode": "HS-0010",
+    "className": "Văn 9 (1)",
+    "amount": 2100000,
+    "date": "2026-07-04",
+    "method": "Chuyển khoản",
+    "note": "chuyển từ Văn 9 (2)",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 403,
+    "enrollmentId": 445,
+    "studentCode": "HS-0052",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-05-19",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 404,
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 405,
+    "enrollmentId": 478,
+    "studentCode": "HS-0081",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-25",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 406,
+    "enrollmentId": 491,
+    "studentCode": "HS-0092",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-07",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 407,
+    "enrollmentId": 489,
+    "studentCode": "HS-0090",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-07",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 408,
+    "enrollmentId": 447,
+    "studentCode": "HS-0054",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 750000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": "Học 2 buổi xong chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 409,
+    "enrollmentId": 448,
+    "studentCode": "HS-0054",
+    "className": "Anh văn 9",
+    "amount": 750000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": "Học 2 buổi xong chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 410,
+    "enrollmentId": 449,
+    "studentCode": "HS-0054",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-17",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 411,
+    "enrollmentId": 457,
+    "studentCode": "HS-0061",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 412,
+    "enrollmentId": 458,
+    "studentCode": "HS-0062",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-23",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 413,
+    "enrollmentId": 471,
+    "studentCode": "HS-0075",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-06-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 414,
+    "enrollmentId": 495,
+    "studentCode": "HS-0096",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ 28/6/2026",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 415,
+    "enrollmentId": 486,
+    "studentCode": "HS-0087",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Tiền mặt",
+    "note": "CK thu ngân",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 416,
+    "enrollmentId": 454,
+    "studentCode": "HS-0058",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-06",
+    "method": "Tiền mặt",
+    "note": "CK thu ngân",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 417,
+    "enrollmentId": 496,
+    "studentCode": "HS-0097",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 418,
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 419,
+    "enrollmentId": 459,
+    "studentCode": "HS-0063",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-17",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 420,
+    "enrollmentId": 458,
+    "studentCode": "HS-0062",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 2250000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": "CK đến hết tháng 8",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 421,
+    "enrollmentId": 448,
+    "studentCode": "HS-0054",
+    "className": "Anh văn 9",
+    "amount": 2250000,
+    "date": "2026-07-29",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 422,
+    "enrollmentId": 467,
+    "studentCode": "HS-0071",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-22",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 423,
+    "enrollmentId": 464,
+    "studentCode": "HS-0068",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-08-03",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 424,
+    "enrollmentId": 496,
+    "studentCode": "HS-0097",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-07",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 425,
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 426,
+    "enrollmentId": 492,
+    "studentCode": "HS-0093",
+    "className": "Toán 10",
+    "amount": 4200000,
+    "date": "2026-08-21",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 427,
+    "enrollmentId": 471,
+    "studentCode": "HS-0075",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 428,
+    "enrollmentId": 451,
+    "studentCode": "HS-0055",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 429,
+    "enrollmentId": 457,
+    "studentCode": "HS-0061",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 430,
+    "enrollmentId": 491,
+    "studentCode": "HS-0092",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 431,
+    "enrollmentId": 487,
+    "studentCode": "HS-0088",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 432,
+    "enrollmentId": 453,
+    "studentCode": "HS-0057",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 433,
+    "enrollmentId": 496,
+    "studentCode": "HS-0097",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-12",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 434,
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 435,
+    "enrollmentId": 448,
+    "studentCode": "HS-0054",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-30",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 436,
+    "enrollmentId": 485,
+    "studentCode": "HS-0087",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-09-23",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 437,
+    "enrollmentId": 445,
+    "studentCode": "HS-0052",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-09-23",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 438,
+    "enrollmentId": 496,
+    "studentCode": "HS-0097",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-09",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 439,
+    "enrollmentId": 480,
+    "studentCode": "HS-0083",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 440,
+    "enrollmentId": 472,
+    "studentCode": "HS-0075",
+    "className": "Anh văn 9 chuyên B",
+    "amount": 1500000,
+    "date": "2026-10-11",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV | Data ghi lớp V9(1), thực tế AV9B",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 441,
+    "enrollmentId": 464,
+    "studentCode": "HS-0068",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 442,
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 443,
+    "enrollmentId": 490,
+    "studentCode": "HS-0091",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 444,
+    "enrollmentId": 452,
+    "studentCode": "HS-0056",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-11-09",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 445,
+    "enrollmentId": 492,
+    "studentCode": "HS-0093",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-11-13",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 446,
+    "enrollmentId": 496,
+    "studentCode": "HS-0097",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-11-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 447,
+    "enrollmentId": 504,
+    "studentCode": "HS-0104",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 448,
+    "enrollmentId": 498,
+    "studentCode": "HS-0099",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-06",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 449,
+    "enrollmentId": 501,
+    "studentCode": "HS-0102",
+    "className": "Toán 7",
+    "amount": 300000,
+    "date": "2026-05-09",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5. Học 1 buổi không hợp nên chuyển cho Nguyễn Hoàng Minh An lớp 6 nâng cao. Đã xuất hóa đơn 2 buổi vào tháng 7",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 450,
+    "enrollmentId": 499,
+    "studentCode": "HS-0100",
+    "className": "Toán 6 nâng cao",
+    "amount": 2700000,
+    "date": "2026-05-09",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5. Được Nguyễn Hoàng Minh Hân chuyển học phí 2tr7",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 451,
+    "enrollmentId": 499,
+    "studentCode": "HS-0100",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-15",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 452,
+    "enrollmentId": 515,
+    "studentCode": "HS-0115",
+    "className": "Văn 9 (2)",
     "amount": 3000000,
     "date": "2026-06-08",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 64,
-    "studentCode": "HS-0189",
+    "origId": 453,
+    "enrollmentId": 516,
+    "studentCode": "HS-0116",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 454,
+    "enrollmentId": 509,
+    "studentCode": "HS-0109",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 455,
+    "enrollmentId": 518,
+    "studentCode": "HS-0117",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 456,
+    "enrollmentId": 497,
+    "studentCode": "HS-0098",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-12",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 457,
+    "enrollmentId": 505,
+    "studentCode": "HS-0105",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-06",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 458,
+    "enrollmentId": 515,
+    "studentCode": "HS-0115",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-16",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 459,
+    "enrollmentId": 516,
+    "studentCode": "HS-0116",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-18",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 460,
+    "enrollmentId": 505,
+    "studentCode": "HS-0105",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 461,
+    "enrollmentId": 514,
+    "studentCode": "HS-0114",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-20",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 462,
+    "enrollmentId": 533,
+    "studentCode": "HS-0129",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 463,
+    "enrollmentId": 540,
+    "studentCode": "HS-0135",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 464,
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-05",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 465,
+    "enrollmentId": 532,
+    "studentCode": "HS-0129",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-05-06",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 466,
+    "enrollmentId": 519,
+    "studentCode": "HS-0118",
     "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-05-13",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 467,
+    "enrollmentId": 523,
+    "studentCode": "HS-0122",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-02",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 468,
+    "enrollmentId": 531,
+    "studentCode": "HS-0128",
+    "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-06-08",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 65,
+    "origId": 469,
+    "enrollmentId": 537,
+    "studentCode": "HS-0133",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-15",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 470,
+    "enrollmentId": 541,
+    "studentCode": "HS-0136",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 471,
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-23",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 472,
+    "enrollmentId": 535,
+    "studentCode": "HS-0131",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-05",
+    "method": "Tiền mặt",
+    "note": "Tiền mặt đã nộp vào tài khoản công ty",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 473,
+    "enrollmentId": 533,
+    "studentCode": "HS-0129",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 474,
+    "enrollmentId": 540,
+    "studentCode": "HS-0135",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 475,
+    "enrollmentId": 524,
+    "studentCode": "HS-0123",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 476,
+    "enrollmentId": 523,
+    "studentCode": "HS-0122",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-18",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 477,
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 478,
+    "enrollmentId": 527,
+    "studentCode": "HS-0125",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-28",
+    "method": "Chuyển khoản",
+    "note": "Tháng 9 mới học",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 479,
+    "enrollmentId": 541,
+    "studentCode": "HS-0136",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-03",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 480,
+    "enrollmentId": 537,
+    "studentCode": "HS-0133",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-09-07",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 481,
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-20",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 482,
+    "enrollmentId": 526,
+    "studentCode": "HS-0125",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 483,
+    "enrollmentId": 532,
+    "studentCode": "HS-0129",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": "R",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 484,
+    "enrollmentId": 536,
+    "studentCode": "HS-0132",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-10-01",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 485,
+    "enrollmentId": 524,
+    "studentCode": "HS-0123",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 486,
+    "enrollmentId": 523,
+    "studentCode": "HS-0122",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 487,
+    "enrollmentId": 540,
+    "studentCode": "HS-0135",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 488,
+    "enrollmentId": 533,
+    "studentCode": "HS-0129",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 489,
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 491,
+    "enrollmentId": 556,
+    "studentCode": "HS-0149",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-05-16",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 492,
+    "enrollmentId": 560,
+    "studentCode": "HS-0152",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 493,
+    "enrollmentId": 546,
+    "studentCode": "HS-0141",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 494,
+    "enrollmentId": 565,
+    "studentCode": "HS-0154",
+    "className": "Toán 9 nâng cao",
+    "amount": 300000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": "Học 1 buổi xong chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 495,
+    "enrollmentId": 564,
+    "studentCode": "HS-0154",
+    "className": "Toán 9",
+    "amount": 2700000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": "Học 1 buổi xong chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 496,
+    "enrollmentId": 549,
+    "studentCode": "HS-0143",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 497,
+    "enrollmentId": 555,
+    "studentCode": "HS-0148",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 498,
+    "enrollmentId": 562,
+    "studentCode": "HS-0154",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 750000,
+    "date": "2026-06-30",
+    "method": "Tiền mặt",
+    "note": "Đóng qua cô Tâm",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 499,
+    "enrollmentId": 545,
+    "studentCode": "HS-0140",
+    "className": "Toán 11B",
+    "amount": 1500000,
+    "date": "2026-07-08",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 500,
+    "enrollmentId": 566,
+    "studentCode": "HS-0155",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 501,
+    "enrollmentId": 562,
+    "studentCode": "HS-0154",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1125000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": "CK hết nợ để chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 502,
+    "enrollmentId": 563,
+    "studentCode": "HS-0154",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-19",
+    "method": "Chuyển khoản",
+    "note": "từ lớp chuyên chuyển sang lớp thường",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 503,
+    "enrollmentId": 554,
+    "studentCode": "HS-0147",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-08-05",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 504,
+    "enrollmentId": 551,
+    "studentCode": "HS-0145",
+    "className": "Toán 11A",
+    "amount": 1500000,
+    "date": "2026-08-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 505,
+    "enrollmentId": 558,
+    "studentCode": "HS-0150",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 506,
+    "enrollmentId": 556,
+    "studentCode": "HS-0149",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 507,
+    "enrollmentId": 544,
+    "studentCode": "HS-0139",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 508,
+    "enrollmentId": 552,
+    "studentCode": "HS-0145",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 509,
+    "enrollmentId": 567,
+    "studentCode": "HS-0156",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-08-28",
+    "method": "Chuyển khoản",
+    "note": "Tháng 9 mới học",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 510,
+    "enrollmentId": 558,
+    "studentCode": "HS-0150",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 511,
+    "enrollmentId": 561,
+    "studentCode": "HS-0153",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 512,
+    "enrollmentId": 546,
+    "studentCode": "HS-0141",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 513,
+    "enrollmentId": 560,
+    "studentCode": "HS-0152",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-09-15",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 514,
+    "enrollmentId": 547,
+    "studentCode": "HS-0142",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-01",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 515,
+    "enrollmentId": 548,
+    "studentCode": "HS-0142",
+    "className": "Văn 9 (1)",
+    "amount": 3600000,
+    "date": "2026-11-01",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 516,
+    "enrollmentId": 554,
+    "studentCode": "HS-0147",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-10-04",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 517,
+    "enrollmentId": 563,
+    "studentCode": "HS-0154",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-17",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 518,
+    "enrollmentId": 568,
+    "studentCode": "HS-0157",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-10-21",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 519,
+    "enrollmentId": 560,
+    "studentCode": "HS-0152",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-10-30",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 520,
+    "enrollmentId": 558,
+    "studentCode": "HS-0150",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-11-03",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 521,
+    "enrollmentId": 581,
+    "studentCode": "HS-0170",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 522,
+    "enrollmentId": 579,
+    "studentCode": "HS-0168",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-12",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 523,
+    "enrollmentId": 572,
+    "studentCode": "HS-0161",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 6",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 524,
+    "enrollmentId": 578,
+    "studentCode": "HS-0167",
+    "className": "Văn 9 (2)",
+    "amount": 3000000,
+    "date": "2026-06-28",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 525,
+    "enrollmentId": 586,
+    "studentCode": "HS-0175",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-07-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 526,
+    "enrollmentId": 583,
+    "studentCode": "HS-0172",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-15",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 527,
+    "enrollmentId": 583,
+    "studentCode": "HS-0172",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-12",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 528,
+    "enrollmentId": 581,
+    "studentCode": "HS-0170",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-20",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 529,
+    "enrollmentId": 582,
+    "studentCode": "HS-0171",
+    "className": "Toán 11A",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 530,
+    "enrollmentId": 583,
+    "studentCode": "HS-0172",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-30",
+    "method": "Chuyển khoản",
+    "note": "R",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 531,
+    "enrollmentId": 571,
+    "studentCode": "HS-0160",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 532,
+    "enrollmentId": 583,
+    "studentCode": "HS-0172",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-28",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 533,
+    "enrollmentId": 581,
+    "studentCode": "HS-0170",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-11-05",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 534,
+    "enrollmentId": 569,
+    "studentCode": "HS-0158",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Thầy/Cô",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 535,
+    "enrollmentId": 610,
+    "studentCode": "HS-0197",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-24",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 536,
+    "enrollmentId": 609,
+    "studentCode": "HS-0197",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-05",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 537,
+    "enrollmentId": 598,
+    "studentCode": "HS-0186",
+    "className": "Toán 9 nâng cao",
+    "amount": 5000000,
+    "date": "2026-05-15",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 538,
+    "enrollmentId": 595,
+    "studentCode": "HS-0183",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 539,
+    "enrollmentId": 606,
     "studentCode": "HS-0194",
     "className": "Toán 12",
     "amount": 3000000,
     "date": "2026-06-08",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 66,
-    "studentCode": "HS-0236",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 67,
-    "studentCode": "HS-0053",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 68,
-    "studentCode": "HS-0250",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 69,
-    "studentCode": "HS-0294",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 70,
-    "studentCode": "HS-0244",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-09",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 71,
-    "studentCode": "HS-0001",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-11",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 72,
-    "studentCode": "HS-0018",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-11",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 73,
-    "studentCode": "HS-0045",
-    "className": "Toán 9",
-    "amount": 2700000,
-    "date": "2026-06-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 74,
-    "studentCode": "HS-0235",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 75,
-    "studentCode": "HS-0248",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 76,
-    "studentCode": "HS-0045",
-    "className": "Toán 9 nâng cao",
-    "amount": 300000,
-    "date": "2026-06-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 77,
-    "studentCode": "HS-0272",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-06-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 78,
-    "studentCode": "HS-0286",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 79,
-    "studentCode": "HS-0296",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 80,
-    "studentCode": "HS-0174",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-15",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 81,
-    "studentCode": "HS-0181",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-15",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 82,
-    "studentCode": "HS-0002",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 83,
-    "studentCode": "HS-0124",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-06-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 84,
-    "studentCode": "HS-0125",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-06-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 85,
-    "studentCode": "HS-0158",
+    "origId": 540,
+    "enrollmentId": 602,
+    "studentCode": "HS-0190",
     "className": "Toán 11A",
     "amount": 3000000,
     "date": "2026-06-16",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "Đóng từ tháng 6",
+    "invoiceIssued": 0
   },
   {
-    "origId": 86,
-    "studentCode": "HS-0125",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-06-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 87,
-    "studentCode": "HS-0003",
+    "origId": 541,
+    "enrollmentId": 605,
+    "studentCode": "HS-0193",
     "className": "Anh văn 12",
     "amount": 3000000,
-    "date": "2026-06-17",
+    "date": "2026-07-06",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 88,
-    "studentCode": "HS-0041",
-    "className": "Anh văn 9",
-    "amount": 750000,
-    "date": "2026-06-17",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 89,
-    "studentCode": "HS-0041",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 750000,
-    "date": "2026-06-17",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 90,
-    "studentCode": "HS-0162",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-06-18",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 91,
-    "studentCode": "HS-0198",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-06-18",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 92,
-    "studentCode": "HS-0228",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-06-18",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 93,
-    "studentCode": "HS-0005",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 94,
-    "studentCode": "HS-0015",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 95,
-    "studentCode": "HS-0134",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-06-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 96,
-    "studentCode": "HS-0040",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 97,
-    "studentCode": "HS-0012",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 98,
-    "studentCode": "HS-0014",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 99,
-    "studentCode": "HS-0210",
-    "className": "Toán 7",
-    "amount": 3000000,
-    "date": "2026-06-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 100,
-    "studentCode": "HS-0127",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-06-23",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 101,
-    "studentCode": "HS-0007",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 102,
-    "studentCode": "HS-0011",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-06-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 103,
+    "origId": 542,
+    "enrollmentId": 596,
     "studentCode": "HS-0184",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 104,
-    "studentCode": "HS-0191",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 105,
-    "studentCode": "HS-0196",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-06-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 106,
-    "studentCode": "HS-0083",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 3000000,
-    "date": "2026-06-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 107,
-    "studentCode": "HS-0214",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-06-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 108,
-    "studentCode": "HS-0293",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 109,
-    "studentCode": "HS-0301",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-06-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 110,
-    "studentCode": "HS-0045",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 750000,
-    "date": "2026-06-30",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 111,
-    "studentCode": "HS-0133",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 112,
-    "studentCode": "HS-0142",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-07-01",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 113,
-    "studentCode": "HS-0167",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-07-01",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 114,
-    "studentCode": "HS-0204",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 115,
-    "studentCode": "HS-0212",
-    "className": "Toán 7",
-    "amount": 3000000,
-    "date": "2026-07-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 116,
-    "studentCode": "HS-0225",
-    "className": "Toán 8 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-01",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 117,
-    "studentCode": "HS-0042",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-07-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 118,
-    "studentCode": "HS-0287",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-07-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 119,
-    "studentCode": "HS-0010",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-07-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 120,
-    "studentCode": "HS-0176",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-07-06",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 121,
-    "studentCode": "HS-0242",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-07-06",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 122,
-    "studentCode": "HS-0049",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-07-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 123,
-    "studentCode": "HS-0137",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 124,
-    "studentCode": "HS-0152",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-07-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 125,
-    "studentCode": "HS-0163",
-    "className": "Toán 11B",
-    "amount": 1500000,
-    "date": "2026-07-08",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 126,
-    "studentCode": "HS-0168",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-07-08",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 127,
-    "studentCode": "HS-0186",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-07-08",
-    "method": "Thầy/Cô",
-    "note": ""
-  },
-  {
-    "origId": 128,
-    "studentCode": "HS-0224",
     "className": "Toán 8 nâng cao",
     "amount": 3000000,
     "date": "2026-07-08",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 129,
-    "studentCode": "HS-0073",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-08",
-    "method": "Thầy/Cô",
-    "note": ""
-  },
-  {
-    "origId": 130,
-    "studentCode": "HS-0049",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-07-09",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 131,
-    "studentCode": "HS-0147",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-07-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 132,
-    "studentCode": "HS-0172",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-07-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 133,
-    "studentCode": "HS-0202",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 134,
-    "studentCode": "HS-0132",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-15",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 135,
-    "studentCode": "HS-0166",
+    "origId": 543,
+    "enrollmentId": 592,
+    "studentCode": "HS-0180",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-07-15",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 136,
-    "studentCode": "HS-0185",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-07-15",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 137,
-    "studentCode": "HS-0126",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 138,
-    "studentCode": "HS-0128",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 140,
-    "studentCode": "HS-0218",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-07-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 141,
-    "studentCode": "HS-0200",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-17",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 142,
-    "studentCode": "HS-0045",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-07-19",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 143,
-    "studentCode": "HS-0127",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 2250000,
-    "date": "2026-07-19",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 144,
-    "studentCode": "HS-0045",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1125000,
-    "date": "2026-07-19",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 145,
-    "studentCode": "HS-0016",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-07-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 146,
-    "studentCode": "HS-0125",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 147,
-    "studentCode": "HS-0134",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 148,
-    "studentCode": "HS-0116",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 149,
-    "studentCode": "HS-0221",
-    "className": "Toán 8 nâng cao",
-    "amount": 3000000,
-    "date": "2026-07-22",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 150,
-    "studentCode": "HS-0130",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-23",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 151,
-    "studentCode": "HS-0124",
+    "origId": 544,
+    "enrollmentId": 609,
+    "studentCode": "HS-0197",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
     "date": "2026-07-27",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 152,
-    "studentCode": "HS-0067",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 153,
-    "studentCode": "HS-0135",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-07-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 154,
-    "studentCode": "HS-0041",
-    "className": "Anh văn 9",
-    "amount": 2250000,
-    "date": "2026-07-29",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 155,
-    "studentCode": "HS-0148",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-08-05",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 156,
-    "studentCode": "HS-0164",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-08-05",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 157,
-    "studentCode": "HS-0140",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-08-06",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 158,
-    "studentCode": "HS-0232",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-08-06",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 159,
-    "studentCode": "HS-0046",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-08-06",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 160,
-    "studentCode": "HS-0128",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-07",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 161,
-    "studentCode": "HS-0129",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 162,
-    "studentCode": "HS-0150",
-    "className": "Toán 10",
-    "amount": 1500000,
-    "date": "2026-08-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 164,
-    "studentCode": "HS-0156",
-    "className": "Toán 11A",
-    "amount": 1500000,
-    "date": "2026-08-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 165,
-    "studentCode": "HS-0043",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 166,
-    "studentCode": "HS-0044",
+    "origId": 545,
+    "enrollmentId": 610,
+    "studentCode": "HS-0197",
     "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-08-11",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 167,
-    "studentCode": "HS-0130",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 168,
-    "studentCode": "HS-0251",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 169,
-    "studentCode": "HS-0067",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 170,
-    "studentCode": "HS-0097",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 171,
-    "studentCode": "HS-0253",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 172,
-    "studentCode": "HS-0076",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 173,
-    "studentCode": "HS-0132",
+    "origId": 546,
+    "enrollmentId": 609,
+    "studentCode": "HS-0197",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
-    "date": "2026-08-12",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 174,
-    "studentCode": "HS-0219",
-    "className": "Toán 8",
-    "amount": 300000,
-    "date": "2026-08-12",
+    "date": "2026-08-27",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 175,
-    "studentCode": "HS-0159",
-    "className": "Toán 11A",
-    "amount": 3000000,
-    "date": "2026-08-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 176,
-    "studentCode": "HS-0199",
-    "className": "Toán 6 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 177,
-    "studentCode": "HS-0245",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 178,
-    "studentCode": "HS-0039",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-08-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 179,
-    "studentCode": "HS-0294",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-16",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 180,
-    "studentCode": "HS-0248",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-18",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 181,
-    "studentCode": "HS-0249",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-18",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 182,
-    "studentCode": "HS-0139",
-    "className": "Toán 10",
-    "amount": 2000000,
-    "date": "2026-08-19",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 183,
-    "studentCode": "HS-0228",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-08-20",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 184,
-    "studentCode": "HS-0236",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-08-20",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 185,
-    "studentCode": "HS-0126",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 186,
-    "studentCode": "HS-0092",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 187,
-    "studentCode": "HS-0137",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 188,
-    "studentCode": "HS-0143",
-    "className": "Toán 10",
-    "amount": 4200000,
-    "date": "2026-08-21",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 189,
-    "studentCode": "HS-0014",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-08-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 190,
-    "studentCode": "HS-0083",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 191,
-    "studentCode": "HS-0130",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 192,
-    "studentCode": "HS-0116",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 193,
-    "studentCode": "HS-0053",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-23",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 194,
-    "studentCode": "HS-0157",
-    "className": "Toán 11A",
-    "amount": 3000000,
-    "date": "2026-08-24",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 195,
-    "studentCode": "HS-0189",
+    "origId": 547,
+    "enrollmentId": 606,
+    "studentCode": "HS-0194",
     "className": "Toán 12",
     "amount": 3000000,
-    "date": "2026-08-24",
+    "date": "2026-08-27",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 196,
-    "studentCode": "HS-0241",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-08-24",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 197,
-    "studentCode": "HS-0126",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 198,
-    "studentCode": "HS-0295",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 199,
-    "studentCode": "HS-0156",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 200,
-    "studentCode": "HS-0134",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 201,
-    "studentCode": "HS-0051",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-25",
-    "method": "Thầy/Cô",
-    "note": ""
-  },
-  {
-    "origId": 202,
-    "studentCode": "HS-0244",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-25",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 203,
-    "studentCode": "HS-0246",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 204,
-    "studentCode": "HS-0125",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-08-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 205,
-    "studentCode": "HS-0125",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 206,
-    "studentCode": "HS-0002",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 207,
-    "studentCode": "HS-0005",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 208,
-    "studentCode": "HS-0124",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 209,
-    "studentCode": "HS-0067",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-08-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 210,
-    "studentCode": "HS-0166",
+    "origId": 548,
+    "enrollmentId": 592,
+    "studentCode": "HS-0180",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-08-27",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 211,
-    "studentCode": "HS-0178",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 212,
-    "studentCode": "HS-0188",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 213,
-    "studentCode": "HS-0243",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 214,
-    "studentCode": "HS-0251",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-08-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 216,
-    "studentCode": "HS-0150",
-    "className": "Toán 10",
-    "amount": 1500000,
-    "date": "2026-08-28",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 217,
-    "studentCode": "HS-0089",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 218,
-    "studentCode": "HS-0299",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-08-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 219,
-    "studentCode": "HS-0242",
-    "className": "Toán 9",
-    "amount": 1500000,
-    "date": "2026-08-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 220,
-    "studentCode": "HS-0007",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-03",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 221,
-    "studentCode": "HS-0208",
-    "className": "Toán 7",
-    "amount": 3000000,
-    "date": "2026-09-03",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 222,
-    "studentCode": "HS-0232",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-09-03",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 223,
-    "studentCode": "HS-0003",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-04",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 224,
-    "studentCode": "HS-0001",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 225,
-    "studentCode": "HS-0136",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 226,
-    "studentCode": "HS-0011",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 227,
-    "studentCode": "HS-0013",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 228,
-    "studentCode": "HS-0015",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 229,
-    "studentCode": "HS-0262",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-09-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 230,
-    "studentCode": "HS-0298",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-09-06",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 231,
-    "studentCode": "HS-0181",
-    "className": "Toán 12",
-    "amount": 3000000,
-    "date": "2026-09-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 232,
-    "studentCode": "HS-0216",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-09-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 233,
-    "studentCode": "HS-0008",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-08",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 234,
-    "studentCode": "HS-0012",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 235,
-    "studentCode": "HS-0255",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-09-10",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 236,
-    "studentCode": "HS-0128",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 237,
-    "studentCode": "HS-0105",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-12",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 238,
-    "studentCode": "HS-0040",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-09-14",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 239,
-    "studentCode": "HS-0224",
-    "className": "Toán 8 nâng cao",
-    "amount": 3000000,
-    "date": "2026-09-15",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 240,
-    "studentCode": "HS-0234",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-09-15",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 241,
-    "studentCode": "HS-0217",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-09-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 242,
-    "studentCode": "HS-0137",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-17",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 243,
-    "studentCode": "HS-0067",
+    "origId": 549,
+    "enrollmentId": 609,
+    "studentCode": "HS-0197",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
     "date": "2026-09-18",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 244,
-    "studentCode": "HS-0130",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-20",
+    "origId": 550,
+    "enrollmentId": 596,
+    "studentCode": "HS-0184",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-15",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 551,
+    "enrollmentId": 605,
+    "studentCode": "HS-0193",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-02",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 245,
-    "studentCode": "HS-0247",
+    "origId": 552,
+    "enrollmentId": 610,
+    "studentCode": "HS-0197",
     "className": "Toán 9 nâng cao",
     "amount": 3000000,
-    "date": "2026-09-20",
+    "date": "2026-10-27",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 246,
-    "studentCode": "HS-0089",
+    "origId": 553,
+    "enrollmentId": 609,
+    "studentCode": "HS-0197",
     "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-22",
+    "amount": 1125000,
+    "date": "2026-10-28",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 247,
-    "studentCode": "HS-0138",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 248,
-    "studentCode": "HS-0116",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-22",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 249,
-    "studentCode": "HS-0134",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-23",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 250,
-    "studentCode": "HS-0142",
-    "className": "Toán 10",
+    "origId": 554,
+    "enrollmentId": 601,
+    "studentCode": "HS-0189",
+    "className": "Anh văn 12",
     "amount": 3000000,
-    "date": "2026-09-23",
+    "date": "2026-11-01",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 251,
-    "studentCode": "HS-0154",
+    "origId": 555,
+    "enrollmentId": 617,
+    "studentCode": "HS-0201",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-04",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 556,
+    "enrollmentId": 631,
+    "studentCode": "HS-0212",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-05-26",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 557,
+    "enrollmentId": 616,
+    "studentCode": "HS-0201",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 558,
+    "enrollmentId": 628,
+    "studentCode": "HS-0209",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-06-04",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 559,
+    "enrollmentId": 630,
+    "studentCode": "HS-0211",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 560,
+    "enrollmentId": 620,
+    "studentCode": "HS-0203",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-06-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 561,
+    "enrollmentId": 619,
+    "studentCode": "HS-0202",
+    "className": "Toán 6 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 562,
+    "enrollmentId": 633,
+    "studentCode": "HS-0214",
+    "className": "Toán 7",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 563,
+    "enrollmentId": 638,
+    "studentCode": "HS-0217",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-01",
+    "method": "Tiền mặt",
+    "note": "CK thu ngân",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 564,
+    "enrollmentId": 623,
+    "studentCode": "HS-0205",
+    "className": "Toán 8 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-02",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 565,
+    "enrollmentId": 635,
+    "studentCode": "HS-0215",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-06",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 566,
+    "enrollmentId": 628,
+    "studentCode": "HS-0209",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 567,
+    "enrollmentId": 616,
+    "studentCode": "HS-0201",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 568,
+    "enrollmentId": 627,
+    "studentCode": "HS-0208",
     "className": "Toán 11A",
     "amount": 3000000,
-    "date": "2026-09-23",
-    "method": "Tiền mặt",
-    "note": ""
+    "date": "2026-08-14",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 252,
-    "studentCode": "HS-0226",
+    "origId": 569,
+    "enrollmentId": 630,
+    "studentCode": "HS-0211",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 570,
+    "enrollmentId": 613,
+    "studentCode": "HS-0198",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-09-07",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 571,
+    "enrollmentId": 615,
+    "studentCode": "HS-0200",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-09-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 572,
+    "enrollmentId": 631,
+    "studentCode": "HS-0212",
     "className": "Toán 8 nâng cao",
     "amount": 3000000,
     "date": "2026-09-23",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 253,
-    "studentCode": "HS-0004",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 254,
-    "studentCode": "HS-0017",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 255,
-    "studentCode": "HS-0044",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-09-24",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 256,
-    "studentCode": "HS-0126",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-25",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 257,
-    "studentCode": "HS-0047",
-    "className": "Anh văn 9",
-    "amount": 1500000,
-    "date": "2026-09-28",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 258,
-    "studentCode": "HS-0018",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-09-29",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 259,
-    "studentCode": "HS-0124",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-29",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 260,
-    "studentCode": "HS-0041",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-09-30",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 261,
-    "studentCode": "HS-0132",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-09-30",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 262,
-    "studentCode": "HS-0162",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-09-30",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 263,
+    "origId": 573,
+    "enrollmentId": 636,
     "studentCode": "HS-0215",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-10-01",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 264,
-    "studentCode": "HS-0233",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-10-01",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 265,
-    "studentCode": "HS-0010",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-10-02",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 266,
-    "studentCode": "HS-0136",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-02",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 267,
-    "studentCode": "HS-0046",
     "className": "Văn 9 (1)",
     "amount": 1800000,
     "date": "2026-10-04",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 268,
-    "studentCode": "HS-0159",
+    "origId": 574,
+    "enrollmentId": 627,
+    "studentCode": "HS-0208",
     "className": "Toán 11A",
     "amount": 3000000,
     "date": "2026-10-05",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 269,
-    "studentCode": "HS-0239",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-10-05",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 270,
-    "studentCode": "HS-0105",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-07",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 271,
-    "studentCode": "HS-0164",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-10-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 272,
-    "studentCode": "HS-0220",
-    "className": "Toán 8",
-    "amount": 3000000,
-    "date": "2026-10-07",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 273,
-    "studentCode": "HS-0128",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-09",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 274,
-    "studentCode": "HS-0106",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 275,
-    "studentCode": "HS-0046",
+    "origId": 575,
+    "enrollmentId": 635,
+    "studentCode": "HS-0215",
     "className": "Toán 9",
     "amount": 3000000,
     "date": "2026-10-11",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 276,
-    "studentCode": "HS-0046",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-10-12",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 277,
-    "studentCode": "HS-0189",
+    "origId": 576,
+    "enrollmentId": 630,
+    "studentCode": "HS-0211",
     "className": "Toán 12",
     "amount": 3000000,
     "date": "2026-10-12",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 278,
-    "studentCode": "HS-0133",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-13",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 279,
-    "studentCode": "HS-0139",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-10-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 280,
-    "studentCode": "HS-0141",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-10-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 281,
-    "studentCode": "HS-0150",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-10-16",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 282,
-    "studentCode": "HS-0045",
+    "origId": 577,
+    "enrollmentId": 634,
+    "studentCode": "HS-0215",
     "className": "Anh văn 9",
     "amount": 3000000,
-    "date": "2026-10-17",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 283,
-    "studentCode": "HS-0048",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-10-19",
+    "date": "2026-10-12",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 284,
-    "studentCode": "HS-0043",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-10-21",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 285,
-    "studentCode": "HS-0131",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 3000000,
-    "date": "2026-10-21",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 286,
-    "studentCode": "HS-0138",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-21",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 288,
-    "studentCode": "HS-0126",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 289,
-    "studentCode": "HS-0130",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 290,
-    "studentCode": "HS-0134",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 291,
-    "studentCode": "HS-0137",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-26",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 292,
-    "studentCode": "HS-0009",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 293,
-    "studentCode": "HS-0016",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 294,
-    "studentCode": "HS-0116",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-27",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 295,
-    "studentCode": "HS-0132",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 296,
-    "studentCode": "HS-0067",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1125000,
-    "date": "2026-10-28",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 297,
-    "studentCode": "HS-0006",
-    "className": "Anh văn 12",
-    "amount": 3000000,
-    "date": "2026-10-30",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 298,
-    "studentCode": "HS-0124",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-30",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 299,
-    "studentCode": "HS-0125",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-10-30",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 301,
-    "studentCode": "HS-0249",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 302,
-    "studentCode": "HS-0044",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 303,
-    "studentCode": "HS-0130",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 304,
-    "studentCode": "HS-0067",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 305,
-    "studentCode": "HS-0076",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-27",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 306,
-    "studentCode": "HS-0053",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-10-30",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 307,
-    "studentCode": "HS-0140",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-10-21",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 308,
-    "studentCode": "HS-0234",
-    "className": "Toán 9",
-    "amount": 3000000,
-    "date": "2026-10-30",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 309,
-    "studentCode": "HS-0167",
+    "origId": 578,
+    "enrollmentId": 638,
+    "studentCode": "HS-0217",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-10-30",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 310,
-    "studentCode": "HS-0243",
+    "origId": 579,
+    "enrollmentId": 616,
+    "studentCode": "HS-0201",
     "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-11-03",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 311,
-    "studentCode": "HS-0251",
+    "origId": 580,
+    "enrollmentId": 628,
+    "studentCode": "HS-0209",
     "className": "Toán 9 nâng cao",
     "amount": 3000000,
     "date": "2026-11-03",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 312,
-    "studentCode": "HS-0097",
-    "className": "Toán 9 nâng cao",
+    "origId": 581,
+    "enrollmentId": 645,
+    "studentCode": "HS-0223",
+    "className": "Toán 12",
     "amount": 3000000,
-    "date": "2026-11-03",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 313,
-    "studentCode": "HS-0253",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-11-03",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 314,
-    "studentCode": "HS-0243",
-    "className": "Văn 9 (2)",
-    "amount": 3000000,
-    "date": "2026-11-03",
-    "method": "Tiền mặt",
-    "note": "Chưa hoàn GV"
-  },
-  {
-    "origId": 315,
-    "studentCode": "HS-0244",
-    "className": "Toán 9 nâng cao",
-    "amount": 3000000,
-    "date": "2026-11-05",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 316,
-    "studentCode": "HS-0041",
-    "className": "Văn 9 (1)",
-    "amount": 3000000,
-    "date": "2026-06-17",
+    "date": "2026-05-21",
     "method": "Chuyển khoản",
-    "note": "Tên trong Sheets: Lê Hoàng Nguyên Nam (biến thể tên của Lê Nguyễn Hoàng Nam)"
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
   },
   {
-    "origId": 317,
-    "studentCode": "HS-0236",
-    "className": "Toán 9",
+    "origId": 582,
+    "enrollmentId": 653,
+    "studentCode": "HS-0231",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-05-23",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 583,
+    "enrollmentId": 649,
+    "studentCode": "HS-0227",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 584,
+    "enrollmentId": 648,
+    "studentCode": "HS-0226",
+    "className": "Anh văn 12",
     "amount": 3000000,
-    "date": "2026-11-05",
-    "method": "Tiền mặt",
-    "note": ""
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": "Boo Nguyen",
+    "invoiceIssued": 0
   },
   {
-    "origId": 318,
-    "studentCode": "HS-0035",
+    "origId": 585,
+    "enrollmentId": 646,
+    "studentCode": "HS-0224",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 586,
+    "enrollmentId": 644,
+    "studentCode": "HS-0222",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-01",
+    "method": "Chuyển khoản",
+    "note": "Tháng 9 mới học",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 587,
+    "enrollmentId": 639,
+    "studentCode": "HS-0218",
     "className": "Toán 12",
     "amount": 3000000,
     "date": "2026-07-16",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 319,
-    "studentCode": "HS-0233",
-    "className": "Văn 9 (1)",
-    "amount": 3600000,
-    "date": "2026-10-01",
+    "origId": 588,
+    "enrollmentId": 651,
+    "studentCode": "HS-0229",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-07-16",
     "method": "Tiền mặt",
-    "note": "Chưa hoàn GV"
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 320,
-    "studentCode": "HS-0313",
+    "origId": 589,
+    "enrollmentId": 649,
+    "studentCode": "HS-0227",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": "Tháng 8 mới học",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 590,
+    "enrollmentId": 653,
+    "studentCode": "HS-0231",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-28",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 591,
+    "enrollmentId": 649,
+    "studentCode": "HS-0227",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-25",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 592,
+    "enrollmentId": 648,
+    "studentCode": "HS-0226",
     "className": "Anh văn 12",
     "amount": 3000000,
-    "date": "2026-11-01",
-    "method": "Tiền mặt",
-    "note": ""
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 321,
-    "studentCode": "HS-0133",
+    "origId": 593,
+    "enrollmentId": 649,
+    "studentCode": "HS-0227",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
-    "date": "2026-11-13",
+    "date": "2026-09-23",
     "method": "Chuyển khoản",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 322,
-    "studentCode": "HS-0105",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-11-02",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 323,
-    "studentCode": "HS-0128",
-    "className": "Anh văn 9 chuyên C",
-    "amount": 1500000,
-    "date": "2026-11-10",
-    "method": "Chuyển khoản",
-    "note": ""
-  },
-  {
-    "origId": 324,
-    "studentCode": "HS-0228",
+    "origId": 594,
+    "enrollmentId": 642,
+    "studentCode": "HS-0220",
     "className": "Toán 9",
     "amount": 3000000,
-    "date": "2026-11-11",
-    "method": "Tiền mặt",
-    "note": ""
+    "date": "2026-10-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 325,
-    "studentCode": "HS-0047",
-    "className": "Anh văn 9",
+    "origId": 595,
+    "enrollmentId": 644,
+    "studentCode": "HS-0222",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-13",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 596,
+    "enrollmentId": 649,
+    "studentCode": "HS-0227",
+    "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
     "date": "2026-10-26",
-    "method": "Tiền mặt",
-    "note": ""
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 328,
-    "studentCode": "HS-0143",
-    "className": "Toán 10",
-    "amount": 3000000,
-    "date": "2026-11-13",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 329,
-    "studentCode": "HS-0162",
-    "className": "Toán 11B",
-    "amount": 3000000,
-    "date": "2026-11-11",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 330,
-    "studentCode": "HS-0319",
+    "origId": 597,
+    "enrollmentId": 644,
+    "studentCode": "HS-0222",
     "className": "Anh văn 9 chuyên C",
-    "amount": 3000000,
-    "date": "2026-11-11",
-    "method": "Tiền mặt",
-    "note": ""
+    "amount": 1500000,
+    "date": "2026-11-13",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 331,
-    "studentCode": "HS-0316",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-11-09",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 332,
-    "studentCode": "HS-0317",
-    "className": "Anh văn 9",
-    "amount": 3000000,
-    "date": "2026-11-09",
-    "method": "Tiền mặt",
-    "note": ""
-  },
-  {
-    "origId": 333,
-    "studentCode": "HS-0321",
+    "origId": 598,
+    "enrollmentId": 677,
+    "studentCode": "HS-0253",
     "className": "Văn 9 (1)",
     "amount": 3000000,
-    "date": "2026-11-01",
-    "method": "Tiền mặt",
-    "note": "Chưa hoàn GV"
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
   },
   {
-    "origId": 334,
-    "studentCode": "HS-0322",
+    "origId": 599,
+    "enrollmentId": 662,
+    "studentCode": "HS-0240",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 600,
+    "enrollmentId": 673,
+    "studentCode": "HS-0249",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 601,
+    "enrollmentId": 680,
+    "studentCode": "HS-0256",
+    "className": "Toán 11B",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 602,
+    "enrollmentId": 673,
+    "studentCode": "HS-0249",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 603,
+    "enrollmentId": 679,
+    "studentCode": "HS-0255",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 604,
+    "enrollmentId": 665,
+    "studentCode": "HS-0242",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-05",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 605,
+    "enrollmentId": 662,
+    "studentCode": "HS-0240",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 606,
+    "enrollmentId": 663,
+    "studentCode": "HS-0241",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-12",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 607,
+    "enrollmentId": 679,
+    "studentCode": "HS-0255",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-02",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 608,
+    "enrollmentId": 663,
+    "studentCode": "HS-0241",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-07",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 609,
+    "enrollmentId": 668,
+    "studentCode": "HS-0245",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-10",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 610,
+    "enrollmentId": 675,
+    "studentCode": "HS-0251",
     "className": "Văn 9 (1)",
     "amount": 3900000,
     "date": "2026-11-08",
     "method": "Tiền mặt",
-    "note": "Chưa hoàn GV"
+    "note": "Chưa hoàn GV",
+    "invoiceIssued": 0
   },
   {
-    "origId": 335,
-    "studentCode": "HS-0083",
-    "className": "Anh văn 9 chuyên B",
-    "amount": 1500000,
-    "date": "2026-10-11",
-    "method": "Tiền mặt",
-    "note": "Chưa hoàn GV"
-  },
-  {
-    "origId": 347,
-    "studentCode": "HS-0053",
-    "className": "Văn 9 (2)",
-    "amount": 900000,
-    "date": "2026-04-26",
-    "method": "Chuyển khoản",
-    "note": "Đóng từ tháng 4"
-  },
-  {
-    "origId": 393,
-    "studentCode": "HS-0125",
+    "origId": 611,
+    "enrollmentId": 663,
+    "studentCode": "HS-0241",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
-    "date": "2026-10-23",
+    "date": "2026-11-02",
     "method": "Chuyển khoản",
-    "note": "23/10 mới đóng do PH quên bấm xác nhận chuyển khoản"
+    "note": "",
+    "invoiceIssued": 0
   },
   {
-    "origId": 402,
-    "studentCode": "HS-0053",
-    "className": "Văn 9 (1)",
-    "amount": 2100000,
-    "date": "2026-07-04",
+    "origId": 612,
+    "enrollmentId": 702,
+    "studentCode": "HS-0276",
+    "className": "Toán 8",
+    "amount": 4200000,
+    "date": "2026-05-12",
     "method": "Chuyển khoản",
-    "note": "chuyển từ Văn 9 (2)"
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 613,
+    "enrollmentId": 682,
+    "studentCode": "HS-0258",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 614,
+    "enrollmentId": 700,
+    "studentCode": "HS-0274",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 615,
+    "enrollmentId": 699,
+    "studentCode": "HS-0273",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-09",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 616,
+    "enrollmentId": 684,
+    "studentCode": "HS-0260",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-08-07",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 617,
+    "enrollmentId": 701,
+    "studentCode": "HS-0275",
+    "className": "Toán 8",
+    "amount": 300000,
+    "date": "2026-08-12",
+    "method": "Chuyển khoản",
+    "note": "Học 1 buổi không hợp nên chuyển học phí cho Tống An Nhiên. Đã xuất hóa đơn học sinh này 3 buổi",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 618,
+    "enrollmentId": 699,
+    "studentCode": "HS-0273",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 619,
+    "enrollmentId": 682,
+    "studentCode": "HS-0258",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-08-24",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 620,
+    "enrollmentId": 688,
+    "studentCode": "HS-0263",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-09-10",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 621,
+    "enrollmentId": 699,
+    "studentCode": "HS-0273",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-17",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 622,
+    "enrollmentId": 690,
+    "studentCode": "HS-0265",
+    "className": "Anh văn 9",
+    "amount": 1500000,
+    "date": "2026-09-28",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 623,
+    "enrollmentId": 702,
+    "studentCode": "HS-0276",
+    "className": "Toán 8",
+    "amount": 3000000,
+    "date": "2026-10-07",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 624,
+    "enrollmentId": 690,
+    "studentCode": "HS-0265",
+    "className": "Anh văn 9",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 625,
+    "enrollmentId": 699,
+    "studentCode": "HS-0273",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-26",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 626,
-    "studentCode": "HS-0205",
+    "enrollmentId": 698,
+    "studentCode": "HS-0272",
     "className": "Toán 6 nâng cao",
     "amount": 1800000,
     "date": "2026-11-01",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 628,
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-06-01",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 629,
+    "enrollmentId": 708,
+    "studentCode": "HS-0281",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 630,
+    "enrollmentId": 718,
+    "studentCode": "HS-0289",
+    "className": "Toán 12",
+    "amount": 3000000,
+    "date": "2026-06-25",
+    "method": "Chuyển khoản",
+    "note": "Giao dịch tên THUY LIEN",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 631,
+    "enrollmentId": 720,
+    "studentCode": "HS-0291",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 632,
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-07-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 633,
+    "enrollmentId": 713,
+    "studentCode": "HS-0285",
+    "className": "Toán 10",
+    "amount": 1500000,
+    "date": "2026-08-07",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 634,
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-08-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 635,
+    "enrollmentId": 713,
+    "studentCode": "HS-0285",
+    "className": "Toán 10",
+    "amount": 1500000,
+    "date": "2026-08-28",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 636,
+    "enrollmentId": 708,
+    "studentCode": "HS-0281",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-06",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 637,
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 638,
+    "enrollmentId": 711,
+    "studentCode": "HS-0283",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-09-22",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 639,
+    "enrollmentId": 711,
+    "studentCode": "HS-0283",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-21",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 640,
+    "enrollmentId": 713,
+    "studentCode": "HS-0285",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-10-16",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 641,
+    "enrollmentId": 712,
+    "studentCode": "HS-0284",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-10-19",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 642,
+    "enrollmentId": 720,
+    "studentCode": "HS-0291",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 643,
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 1500000,
+    "date": "2026-10-27",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 644,
+    "enrollmentId": 726,
+    "studentCode": "HS-0296",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-11-01",
+    "method": "Tiền mặt",
+    "note": "Chưa hoàn GV",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 645,
+    "enrollmentId": 706,
+    "studentCode": "HS-0280",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Thầy/Cô",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 646,
+    "enrollmentId": 733,
+    "studentCode": "HS-0303",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-04-22",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 4",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 647,
+    "enrollmentId": 731,
+    "studentCode": "HS-0301",
+    "className": "Văn 9 (1)",
+    "amount": 3000000,
+    "date": "2026-05-20",
+    "method": "Chuyển khoản",
+    "note": "Đóng từ tháng 5",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 648,
+    "enrollmentId": 748,
+    "studentCode": "HS-0315",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-03",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 649,
+    "enrollmentId": 742,
+    "studentCode": "HS-0311",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-07-06",
+    "method": "Tiền mặt",
+    "note": "CK thu ngân",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 650,
+    "enrollmentId": 750,
+    "studentCode": "HS-0317",
+    "className": "Anh văn 9",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 651,
+    "enrollmentId": 751,
+    "studentCode": "HS-0317",
+    "className": "Toán 9",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 652,
+    "enrollmentId": 733,
+    "studentCode": "HS-0303",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-08-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 653,
+    "enrollmentId": 742,
+    "studentCode": "HS-0311",
+    "className": "Toán 9",
+    "amount": 1500000,
+    "date": "2026-08-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 654,
+    "enrollmentId": 748,
+    "studentCode": "HS-0315",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-24",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 655,
+    "enrollmentId": 733,
+    "studentCode": "HS-0303",
+    "className": "Toán 9 nâng cao",
+    "amount": 3000000,
+    "date": "2026-10-27",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 656,
+    "enrollmentId": 756,
+    "studentCode": "HS-0322",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-06-11",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 657,
+    "enrollmentId": 752,
+    "studentCode": "HS-0318",
+    "className": "Toán 10",
+    "amount": 3000000,
+    "date": "2026-07-08",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 658,
+    "enrollmentId": 756,
+    "studentCode": "HS-0322",
+    "className": "Anh văn 12",
+    "amount": 3000000,
+    "date": "2026-09-29",
+    "method": "Chuyển khoản",
+    "note": "",
+    "invoiceIssued": 0
+  },
+  {
+    "origId": 659,
+    "enrollmentId": 755,
+    "studentCode": "HS-0321",
+    "className": "Anh văn 9 chuyên C",
+    "amount": 3000000,
+    "date": "2026-11-11",
+    "method": "Tiền mặt",
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 660,
-    "studentCode": "HS-0241",
+    "enrollmentId": 682,
+    "studentCode": "HS-0258",
     "className": "Toán 9",
     "amount": 3000000,
     "date": "2026-11-19",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 661,
-    "studentCode": "HS-0005",
+    "enrollmentId": 457,
+    "studentCode": "HS-0061",
     "className": "Anh văn 12",
     "amount": 600000,
     "date": "2026-11-19",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 662,
-    "studentCode": "HS-0013",
+    "enrollmentId": 665,
+    "studentCode": "HS-0242",
     "className": "Anh văn 12",
     "amount": 600000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 663,
-    "studentCode": "HS-0106",
+    "enrollmentId": 668,
+    "studentCode": "HS-0245",
     "className": "Anh văn 9 chuyên C",
     "amount": 1125000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 664,
-    "studentCode": "HS-0044",
+    "enrollmentId": 532,
+    "studentCode": "HS-0129",
     "className": "Anh văn 9",
     "amount": 300000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 665,
-    "studentCode": "HS-0043",
+    "enrollmentId": 524,
+    "studentCode": "HS-0123",
     "className": "Anh văn 9",
     "amount": 300000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 666,
-    "studentCode": "HS-0137",
+    "enrollmentId": 699,
+    "studentCode": "HS-0273",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 667,
-    "studentCode": "HS-0130",
+    "enrollmentId": 539,
+    "studentCode": "HS-0135",
     "className": "Anh văn 9 chuyên C",
     "amount": 1125000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 668,
-    "studentCode": "HS-0017",
+    "enrollmentId": 748,
+    "studentCode": "HS-0315",
     "className": "Anh văn 12",
     "amount": 600000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 669,
-    "studentCode": "HS-0015",
+    "enrollmentId": 708,
+    "studentCode": "HS-0281",
     "className": "Anh văn 12",
     "amount": 600000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 670,
-    "studentCode": "HS-0136",
+    "enrollmentId": 679,
+    "studentCode": "HS-0255",
     "className": "Anh văn 9 chuyên C",
     "amount": 1500000,
     "date": "2026-11-20",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 671,
-    "studentCode": "HS-0124",
+    "enrollmentId": 403,
+    "studentCode": "HS-0016",
     "className": "Anh văn 9 chuyên C",
     "amount": 1125000,
     "date": "2026-11-22",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 672,
-    "studentCode": "HS-0007",
+    "enrollmentId": 541,
+    "studentCode": "HS-0136",
     "className": "Anh văn 12",
     "amount": 600000,
     "date": "2026-11-23",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 673,
-    "studentCode": "HS-0116",
+    "enrollmentId": 715,
+    "studentCode": "HS-0287",
     "className": "Anh văn 9 chuyên C",
     "amount": 1125000,
     "date": "2026-11-23",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 674,
-    "studentCode": "HS-0126",
+    "enrollmentId": 450,
+    "studentCode": "HS-0055",
     "className": "Anh văn 9 chuyên C",
     "amount": 1125000,
     "date": "2026-11-23",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 675,
-    "studentCode": "HS-0138",
+    "enrollmentId": 711,
+    "studentCode": "HS-0283",
     "className": "Anh văn 9 chuyên C",
     "amount": 750000,
     "date": "2026-11-25",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 676,
-    "studentCode": "HS-0164",
+    "enrollmentId": 554,
+    "studentCode": "HS-0147",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-11-19",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 677,
-    "studentCode": "HS-0168",
+    "enrollmentId": 680,
+    "studentCode": "HS-0256",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-11-23",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 678,
-    "studentCode": "HS-0166",
+    "enrollmentId": 592,
+    "studentCode": "HS-0180",
     "className": "Toán 11B",
     "amount": 3000000,
     "date": "2026-11-27",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 679,
-    "studentCode": "HS-0205",
+    "enrollmentId": 698,
+    "studentCode": "HS-0272",
     "className": "Toán 6 nâng cao",
     "amount": 3000000,
     "date": "2026-08-09",
     "method": "Tiền mặt",
-    "note": ""
+    "note": "",
+    "invoiceIssued": 0
   },
   {
     "origId": 680,
-    "studentCode": "HS-0205",
+    "enrollmentId": 698,
+    "studentCode": "HS-0272",
     "className": "Toán 6 nâng cao",
     "amount": 2700000,
     "date": "2026-08-12",
     "method": "Chuyển khoản",
-    "note": "Được Tống Tuấn Kiệt chuyển 2tr7"
+    "note": "",
+    "invoiceIssued": 0
   }
 ]

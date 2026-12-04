@@ -55,6 +55,50 @@ function daysInRange(from: string, to: string): string[] {
 }
 
 /**
+ * Chạy các tác vụ bất đồng bộ với giới hạn đồng thời (bounded concurrency).
+ * Dùng cho các vòng lặp buildLedger theo từng ghi danh: mỗi buildLedger độc
+ * lập (chỉ đọc dữ liệu của 1 ghi danh) nên chạy song song được, nhưng phải
+ * giới hạn để không làm nghẽn connection pool của Postgres/Neon.
+ * Kết quả giữ đúng thứ tự đầu vào; business logic không đổi.
+ */
+export const LEDGER_CONCURRENCY = 8;
+
+export async function mapLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+/**
+ * Cache theo request cho các tra cứu chỉ-đọc mà buildLedger lặp lại ở mọi
+ * ghi danh của cùng một lớp: generateSessions chỉ là hàm thuần của
+ * (slot của lớp, tháng, khoảng ngày) + trạng thái DB tại thời điểm request,
+ * và priceForMonth chỉ phụ thuộc (lớp, tháng). Memoize trong 1 request trả
+ * về kết quả Y HỆT như tính lại — chỉ tránh truy vấn trùng lặp.
+ * Mỗi request tạo 1 context riêng (createLedgerContext) và truyền xuống;
+ * không truyền context thì hành vi cũ giữ nguyên (không cache).
+ */
+export type LedgerContext = {
+  sessions: Map<string, Promise<SessionOccurrence[]>>;
+  prices: Map<string, Promise<number>>;
+};
+
+export function createLedgerContext(): LedgerContext {
+  return { sessions: new Map(), prices: new Map() };
+}
+
+/**
  * Sinh các buổi học của lớp trong khoảng ngày.
  * - Buổi theo slot weekday; lễ toàn trung tâm / lễ riêng lớp => isHoliday (không tính tiền).
  * - Override cancel => isCancelled; online => isOnline (tính tiền, không tính phòng);
@@ -65,9 +109,30 @@ function daysInRange(from: string, to: string): string[] {
 export async function generateSessions(
   cls: ClassLike,
   month: string,
-  range?: { from: string; to: string }
+  range?: { from: string; to: string },
+  ctx?: LedgerContext
 ): Promise<SessionOccurrence[]> {
   const { from, to } = range ?? monthRange(month);
+  if (!ctx) return generateSessionsFresh(cls, from, to);
+  const slotKey = cls.slots
+    .map((s) => [s.id, s.weekday, s.startTime, s.endTime, s.roomId, s.price ?? ""].join(":"))
+    .join("|");
+  const key = `${cls.id}|${slotKey}|${month}|${from}|${to}`;
+  const cached = ctx.sessions.get(key);
+  if (cached) return cached;
+  const p = generateSessionsFresh(cls, from, to);
+  ctx.sessions.set(key, p);
+  p.catch(() => {
+    if (ctx.sessions.get(key) === p) ctx.sessions.delete(key);
+  });
+  return p;
+}
+
+async function generateSessionsFresh(
+  cls: ClassLike,
+  from: string,
+  to: string
+): Promise<SessionOccurrence[]> {
   const slotIds = cls.slots.map((s) => s.id);
   const rooms = (await prisma.room.findMany()) as { id: number; name: string; gridLabel: string; defaultPrice: number }[];
   const [holidays, overrides] = await Promise.all([
@@ -170,12 +235,29 @@ export async function generateSessions(
 export async function priceForMonth(
   classId: number,
   month: string,
-  defaultTuition: number
+  defaultTuition: number,
+  ctx?: LedgerContext
 ): Promise<number> {
-  const row = await prisma.classMonthSetting.findUnique({
-    where: { classId_month: { classId, month } },
+  if (!ctx) {
+    const row = await prisma.classMonthSetting.findUnique({
+      where: { classId_month: { classId, month } },
+    });
+    return row ? row.pricePerSession : defaultTuition;
+  }
+  const key = `${classId}|${month}|${defaultTuition}`;
+  const cached = ctx.prices.get(key);
+  if (cached) return cached;
+  const p = (async () => {
+    const row = await prisma.classMonthSetting.findUnique({
+      where: { classId_month: { classId, month } },
+    });
+    return row ? row.pricePerSession : defaultTuition;
+  })();
+  ctx.prices.set(key, p);
+  p.catch(() => {
+    if (ctx.prices.get(key) === p) ctx.prices.delete(key);
   });
-  return row ? row.pricePerSession : defaultTuition;
+  return p;
 }
 
 export type MonthLedger = {
@@ -224,7 +306,8 @@ type EnrollmentLike = {
  */
 export async function buildLedger(
   enrollment: EnrollmentLike,
-  months?: string[]
+  months?: string[],
+  ctx?: LedgerContext
 ): Promise<EnrollmentLedger> {
   const startDateStr = fmtDate(enrollment.startDate);
   const endDateStr = fmtDate(enrollment.endDate);
@@ -267,10 +350,10 @@ export async function buildLedger(
 
   const monthLedgers: MonthLedger[] = [];
   for (const month of monthArr) {
-    const price = await priceForMonth(enrollment.classId, month, enrollment.class.defaultTuitionPerSession);
+    const price = await priceForMonth(enrollment.classId, month, enrollment.class.defaultTuitionPerSession, ctx);
     let sessions = 0;
     if (startDateStr && !stopAll) {
-      const all = await generateSessions(enrollment.class, month);
+      const all = await generateSessions(enrollment.class, month, undefined, ctx);
       sessions = all.filter((s) => {
         if (s.isCancelled) return false;
         if (s.date < startDateStr) return false;

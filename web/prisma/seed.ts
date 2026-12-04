@@ -45,6 +45,9 @@ type StaffSeed = {
   salaryPerSession: number;
   mgmtFeePercent: number | null;
   status?: string;
+  bankAccount?: string;
+  bankName?: string;
+  bankHolder?: string;
 };
 
 const STAFF: StaffSeed[] = [
@@ -55,7 +58,7 @@ const STAFF: StaffSeed[] = [
   { name: "Lê Thị Bích Đào", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null, status: "Đã nghỉ" },
   { name: "Phan Lê Phi Lâm", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null },
   { name: "Phạm Thị Phương Thảo", role: "Trợ giảng", subjects: [], salaryPerSession: 375000, mgmtFeePercent: null },
-  { name: "Phan Nguyễn Đăng Khoa", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null },
+  { name: "Phan Nguyễn Đăng Khoa", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null, bankAccount: "1040357286", bankName: "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)", bankHolder: "PHAN NGUYEN DANG KHOA" },
   { name: "Nguyễn Quốc Bảo Ân", role: "Trợ giảng", subjects: [], salaryPerSession: 375000, mgmtFeePercent: null },
   { name: "Trần Kỳ Bách", role: "Trợ giảng", subjects: [], salaryPerSession: 375000, mgmtFeePercent: null },
   { name: "Phạm Hà Kim Ngân", role: "Trợ giảng", subjects: ["Toán"], salaryPerSession: 375000, mgmtFeePercent: null },
@@ -134,6 +137,9 @@ async function main() {
       salaryPerSession: s.salaryPerSession,
       mgmtFeePercent: s.mgmtFeePercent,
       status: s.status ?? "Đang làm việc",
+      bankAccount: s.bankAccount ?? null,
+      bankName: s.bankName ?? null,
+      bankHolder: s.bankHolder ?? null,
     };
     const staff = existing
       ? await prisma.staff.update({ where: { id: existing.id }, data })

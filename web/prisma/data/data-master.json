@@ -1,670 +1,699 @@
 {
-  "source": "live artifact",
-  "artifactSlug": "he-thong-quan-ly-trung-tam-dao-tao",
-  "readAt": "2026-12-03",
-  "readMethod": "read-only copy of the artifact SQLite DB (app.db) at workspace/ts-spaces/he-thong-quan-ly-trung-tam-dao-tao/app.db; artifact.inspect tool was not available to this subagent, so the on-disk live DB copy was read instead. No writes to the artifact.",
-  "counts": {
-    "classes": 18,
-    "classSessions": 18,
-    "classTeachers": 29,
-    "rooms": 5,
-    "staff": 11,
-    "holidays": 5,
-    "settingsKeys": 16
+ "source": "live app.db",
+ "artifactSlug": "he-thong-quan-ly-trung-tam-dao-tao",
+ "readAt": "2026-12-04",
+ "readMethod": "read-only copy of the live original SQLite DB (app.db) at workspace/ts-spaces/he-thong-quan-ly-trung-tam-dao-tao/app.db. Student/enrollment/payment/attendance ids are the LIVE ids (students 326-649, enrollments 382-759, payments 338-680, attendance 9339-12443).",
+ "counts": {
+  "classes": 18,
+  "classSessions": 18,
+  "classTeachers": 29,
+  "rooms": 5,
+  "staff": 11,
+  "holidays": 5,
+  "settingsKeys": 16
+ },
+ "notes": [
+  "Live weekday encoding is 1=Mon .. 7=Sun (ISO); seed.ts uses 0=Sun .. 6=Sat. Values below are the raw live values.",
+  "Live class type values are lien_ket / tu_mo; seed.ts uses \"Liên kết\" / \"Tự mở\" (new Prisma schema default).",
+  "Live settings keys are snake_case and differ in naming from the new app camelCase keys; values compared semantically (see report). Live also has org_name and 2 security_* keys, which the new app does not use.",
+  "Staff rows below contain ONLY name/role/subject/status/salary/mgmtFee — no CCCD, email, phone data was read or stored. EXCEPTION: bank data for staff id 8 (Phan Nguyễn Đăng Khoa) was added 2026-12-04 from the live DB (Vietcombank 1040357286, holder PHAN NGUYEN DANG KHOA), per the user’s QR.",
+  "Live room_price is per class session: Anh văn 9 chuyên A uses Hội trường at 800000 while Anh văn 9 chuyên B uses Hội trường at 1100000; the new schema has no per-slot price (room.defaultPrice only)."
+ ],
+ "settings": [
+  {
+   "key": "cycle_close_day",
+   "value": "25"
   },
-  "notes": [
-    "Live weekday encoding is 1=Mon .. 7=Sun (ISO); seed.ts uses 0=Sun .. 6=Sat. Values below are the raw live values.",
-    "Live class type values are lien_ket / tu_mo; seed.ts uses \"Liên kết\" / \"Tự mở\" (new Prisma schema default).",
-    "Live settings keys are snake_case and differ in naming from the new app camelCase keys; values compared semantically (see report). Live also has org_name and 2 security_* keys, which the new app does not use.",
-    "Staff rows below contain ONLY name/role/subject/status/salary/mgmtFee — no CCCD, email, phone, bank data was read or stored.",
-    "Live room_price is per class session: Anh văn 9 chuyên A uses Hội trường at 800000 while Anh văn 9 chuyên B uses Hội trường at 1100000; the new schema has no per-slot price (room.defaultPrice only)."
-  ],
-  "settings": [
+  {
+   "key": "default_ta_salary",
+   "value": "375000"
+  },
+  {
+   "key": "default_tuition",
+   "value": "300000"
+  },
+  {
+   "key": "office_rent",
+   "value": "12800000"
+  },
+  {
+   "key": "office_session_rate",
+   "value": "400000"
+  },
+  {
+   "key": "org_name",
+   "value": "Công ty TNHH Đào tạo Đắc Thành"
+  },
+  {
+   "key": "refund_after_1_2",
+   "value": "50"
+  },
+  {
+   "key": "refund_after_3_plus",
+   "value": "0"
+  },
+  {
+   "key": "refund_before_first",
+   "value": "100"
+  },
+  {
+   "key": "refund_none_from_sessions",
+   "value": "3"
+  },
+  {
+   "key": "refund_partial_max_sessions",
+   "value": "2"
+  },
+  {
+   "key": "security_admin_default_rotated",
+   "value": "1"
+  },
+  {
+   "key": "security_admin_password_reset_20261203",
+   "value": "1"
+  },
+  {
+   "key": "vat_b4",
+   "value": "10"
+  },
+  {
+   "key": "vat_room",
+   "value": "8"
+  },
+  {
+   "key": "vat_teacher",
+   "value": "10"
+  }
+ ],
+ "rooms": [
+  {
+   "id": 1,
+   "name": "Hội trường",
+   "gridLabel": "P.80",
+   "defaultPrice": 1100000
+  },
+  {
+   "id": 2,
+   "name": "Phòng 5",
+   "gridLabel": "P.40",
+   "defaultPrice": 600000
+  },
+  {
+   "id": 3,
+   "name": "Phòng 6",
+   "gridLabel": "P.40",
+   "defaultPrice": 600000
+  },
+  {
+   "id": 4,
+   "name": "Phòng 4",
+   "gridLabel": "P.20",
+   "defaultPrice": 400000
+  },
+  {
+   "id": 5,
+   "name": "Phòng 4 - VP",
+   "gridLabel": "P.20",
+   "defaultPrice": 0
+  }
+ ],
+ "staff": [
+  {
+   "id": 1,
+   "name": "Nguyễn Chí Trung",
+   "role": "Giáo viên",
+   "subject": "Toán",
+   "status": "Đang làm việc",
+   "salaryPerSession": 1500000,
+   "mgmtFeePercent": 10.0
+  },
+  {
+   "id": 2,
+   "name": "Đoàn Thị Hải Lý",
+   "role": "Giáo viên",
+   "subject": "Văn",
+   "status": "Đang làm việc",
+   "salaryPerSession": 1000000,
+   "mgmtFeePercent": 10.0
+  },
+  {
+   "id": 3,
+   "name": "Nguyễn Tuấn Anh",
+   "role": "Giáo viên",
+   "subject": "Anh văn",
+   "status": "Đang làm việc",
+   "salaryPerSession": 1500000,
+   "mgmtFeePercent": 12.5
+  },
+  {
+   "id": 4,
+   "name": "Nguyễn Thị Thanh Tâm",
+   "role": "Giáo viên",
+   "subject": "Anh văn",
+   "status": "Đang làm việc",
+   "salaryPerSession": 2000000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 5,
+   "name": "Lê Thị Bích Đào",
+   "role": "Giáo viên",
+   "subject": "",
+   "status": "Đã nghỉ",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 6,
+   "name": "Phan Lê Phi Lâm",
+   "role": "Trợ giảng",
+   "subject": "",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 7,
+   "name": "Phạm Thị Phương Thảo",
+   "role": "Trợ giảng",
+   "subject": "",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 8,
+   "name": "Phan Nguyễn Đăng Khoa",
+   "role": "Trợ giảng",
+   "subject": "Toán",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null,
+   "bankAccount": "1040357286",
+   "bankName": "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+   "bankHolder": "PHAN NGUYEN DANG KHOA"
+  },
+  {
+   "id": 9,
+   "name": "Nguyễn Quốc Bảo Ân",
+   "role": "Trợ giảng",
+   "subject": "",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 10,
+   "name": "Trần Kỳ Bách",
+   "role": "Trợ giảng",
+   "subject": "",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  },
+  {
+   "id": 11,
+   "name": "Phạm Hà Kim Ngân",
+   "role": "Trợ giảng",
+   "subject": "",
+   "status": "Đang làm việc",
+   "salaryPerSession": 375000,
+   "mgmtFeePercent": null
+  }
+ ],
+ "classes": [
+  {
+   "classId": 1,
+   "name": "Toán 7",
+   "subject": "Toán",
+   "grade": "7",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 5,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
     {
-      "key": "cycle_close_day",
-      "value": "25"
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1000000
     },
     {
-      "key": "default_ta_salary",
-      "value": "375000"
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "GV phụ",
+     "salary": 1000000
     },
     {
-      "key": "default_tuition",
-      "value": "300000"
-    },
-    {
-      "key": "office_rent",
-      "value": "12800000"
-    },
-    {
-      "key": "office_session_rate",
-      "value": "400000"
-    },
-    {
-      "key": "org_name",
-      "value": "Công ty TNHH Đào tạo Đắc Thành"
-    },
-    {
-      "key": "refund_after_1_2",
-      "value": "50"
-    },
-    {
-      "key": "refund_after_3_plus",
-      "value": "0"
-    },
-    {
-      "key": "refund_before_first",
-      "value": "100"
-    },
-    {
-      "key": "refund_none_from_sessions",
-      "value": "3"
-    },
-    {
-      "key": "refund_partial_max_sessions",
-      "value": "2"
-    },
-    {
-      "key": "security_admin_default_rotated",
-      "value": "1"
-    },
-    {
-      "key": "security_admin_password_reset_20261203",
-      "value": "1"
-    },
-    {
-      "key": "vat_b4",
-      "value": "10"
-    },
-    {
-      "key": "vat_room",
-      "value": "8"
-    },
-    {
-      "key": "vat_teacher",
-      "value": "10"
+     "staffName": "Phạm Hà Kim Ngân",
+     "role": "Trợ giảng",
+     "salary": 375000
     }
-  ],
-  "rooms": [
+   ]
+  },
+  {
+   "classId": 2,
+   "name": "Toán 8",
+   "subject": "Toán",
+   "grade": "8",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 4,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
     {
-      "id": 1,
-      "name": "Hội trường",
-      "gridLabel": "P.80",
-      "defaultPrice": 1100000
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
     },
     {
-      "id": 2,
-      "name": "Phòng 5",
-      "gridLabel": "P.40",
-      "defaultPrice": 600000
-    },
-    {
-      "id": 3,
-      "name": "Phòng 6",
-      "gridLabel": "P.40",
-      "defaultPrice": 600000
-    },
-    {
-      "id": 4,
-      "name": "Phòng 4",
-      "gridLabel": "P.20",
-      "defaultPrice": 400000
-    },
-    {
-      "id": 5,
-      "name": "Phòng 4 - VP",
-      "gridLabel": "P.20",
-      "defaultPrice": 0
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "Trợ giảng",
+     "salary": 375000
     }
-  ],
-  "staff": [
+   ]
+  },
+  {
+   "classId": 3,
+   "name": "Toán 9",
+   "subject": "Toán",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 4,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 5",
+   "roomPrice": 600000,
+   "teachers": [
     {
-      "id": 1,
-      "name": "Nguyễn Chí Trung",
-      "role": "Giáo viên",
-      "subject": "Toán",
-      "status": "Đang làm việc",
-      "salaryPerSession": 1500000,
-      "mgmtFeePercent": 10.0
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
     },
     {
-      "id": 2,
-      "name": "Đoàn Thị Hải Lý",
-      "role": "Giáo viên",
-      "subject": "Văn",
-      "status": "Đang làm việc",
-      "salaryPerSession": 1000000,
-      "mgmtFeePercent": 10.0
-    },
-    {
-      "id": 3,
-      "name": "Nguyễn Tuấn Anh",
-      "role": "Giáo viên",
-      "subject": "Anh văn",
-      "status": "Đang làm việc",
-      "salaryPerSession": 1500000,
-      "mgmtFeePercent": 12.5
-    },
-    {
-      "id": 4,
-      "name": "Nguyễn Thị Thanh Tâm",
-      "role": "Giáo viên",
-      "subject": "Anh văn",
-      "status": "Đang làm việc",
-      "salaryPerSession": 2000000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 5,
-      "name": "Lê Thị Bích Đào",
-      "role": "Giáo viên",
-      "subject": "",
-      "status": "Đã nghỉ",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 6,
-      "name": "Phan Lê Phi Lâm",
-      "role": "Trợ giảng",
-      "subject": "",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 7,
-      "name": "Phạm Thị Phương Thảo",
-      "role": "Trợ giảng",
-      "subject": "",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 8,
-      "name": "Phan Nguyễn Đăng Khoa",
-      "role": "Trợ giảng",
-      "subject": "Toán",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 9,
-      "name": "Nguyễn Quốc Bảo Ân",
-      "role": "Trợ giảng",
-      "subject": "",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 10,
-      "name": "Trần Kỳ Bách",
-      "role": "Trợ giảng",
-      "subject": "",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
-    },
-    {
-      "id": 11,
-      "name": "Phạm Hà Kim Ngân",
-      "role": "Trợ giảng",
-      "subject": "",
-      "status": "Đang làm việc",
-      "salaryPerSession": 375000,
-      "mgmtFeePercent": null
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "Trợ giảng",
+     "salary": 375000
     }
-  ],
-  "classes": [
+   ]
+  },
+  {
+   "classId": 4,
+   "name": "Toán 10",
+   "subject": "Toán",
+   "grade": "10",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 5,
+   "startTime": "17:30",
+   "endTime": "20:30",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
     {
-      "classId": 1,
-      "name": "Toán 7",
-      "subject": "Toán",
-      "grade": "7",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 5,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1000000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "GV phụ",
-          "salary": 1000000
-        },
-        {
-          "staffName": "Phạm Hà Kim Ngân",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
     },
     {
-      "classId": 2,
-      "name": "Toán 8",
-      "subject": "Toán",
-      "grade": "8",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 4,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 3,
-      "name": "Toán 9",
-      "subject": "Toán",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 4,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 5",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 4,
-      "name": "Toán 10",
-      "subject": "Toán",
-      "grade": "10",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 5,
-      "startTime": "17:30",
-      "endTime": "20:30",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Lê Thị Bích Đào",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 5,
-      "name": "Toán 11A",
-      "subject": "Toán",
-      "grade": "11",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 1,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Lê Thị Bích Đào",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 6,
-      "name": "Toán 11B",
-      "subject": "Toán",
-      "grade": "11",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 3,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 7,
-      "name": "Toán 12",
-      "subject": "Toán",
-      "grade": "12",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 1,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 6",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Lê Thị Bích Đào",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 8,
-      "name": "Toán 6 nâng cao",
-      "subject": "Toán",
-      "grade": "6",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 7,
-      "startTime": "13:30",
-      "endTime": "16:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        }
-      ]
-    },
-    {
-      "classId": 9,
-      "name": "Toán 8 nâng cao",
-      "subject": "Toán",
-      "grade": "8",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 3,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 1500000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 10,
-      "name": "Toán 9 nâng cao",
-      "subject": "Toán",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 2,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 5",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Chí Trung",
-          "role": "GV chính",
-          "salary": 2000000
-        },
-        {
-          "staffName": "Phan Lê Phi Lâm",
-          "role": "GV chính",
-          "salary": 2000000
-        },
-        {
-          "staffName": "Phan Nguyễn Đăng Khoa",
-          "role": "Trợ giảng",
-          "salary": 375000
-        }
-      ]
-    },
-    {
-      "classId": 11,
-      "name": "Văn 9 (1)",
-      "subject": "Văn",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 7,
-      "startTime": "13:30",
-      "endTime": "16:00",
-      "room": "Hội trường",
-      "roomPrice": 1100000,
-      "teachers": [
-        {
-          "staffName": "Đoàn Thị Hải Lý",
-          "role": "GV chính",
-          "salary": 1000000
-        }
-      ]
-    },
-    {
-      "classId": 12,
-      "name": "Văn 9 (2)",
-      "subject": "Văn",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 7,
-      "startTime": "16:30",
-      "endTime": "19:00",
-      "room": "Phòng 5",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Đoàn Thị Hải Lý",
-          "role": "GV chính",
-          "salary": 1000000
-        }
-      ]
-    },
-    {
-      "classId": 13,
-      "name": "Anh văn 8 chuyên",
-      "subject": "Anh văn",
-      "grade": "8",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 2,
-      "startTime": "17:35",
-      "endTime": "19:35",
-      "room": "Phòng 6",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Tuấn Anh",
-          "role": "GV chính",
-          "salary": 1500000
-        }
-      ]
-    },
-    {
-      "classId": 14,
-      "name": "Anh văn 9 chuyên A",
-      "subject": "Anh văn",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 1,
-      "startTime": "17:35",
-      "endTime": "19:35",
-      "room": "Hội trường",
-      "roomPrice": 800000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Tuấn Anh",
-          "role": "GV chính",
-          "salary": 1500000
-        }
-      ]
-    },
-    {
-      "classId": 15,
-      "name": "Anh văn 9 chuyên B",
-      "subject": "Anh văn",
-      "grade": "9",
-      "type": "lien_ket",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 4,
-      "startTime": "17:35",
-      "endTime": "19:35",
-      "room": "Hội trường",
-      "roomPrice": 1100000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Tuấn Anh",
-          "role": "GV chính",
-          "salary": 1500000
-        }
-      ]
-    },
-    {
-      "classId": 16,
-      "name": "Anh văn 9 chuyên C",
-      "subject": "Anh văn",
-      "grade": "9",
-      "type": "tu_mo",
-      "tuitionPerSession": 375000,
-      "weekday_live_1_7": 3,
-      "startTime": "17:30",
-      "endTime": "20:30",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Thị Thanh Tâm",
-          "role": "GV chính",
-          "salary": 2000000
-        }
-      ]
-    },
-    {
-      "classId": 17,
-      "name": "Anh văn 9",
-      "subject": "Anh văn",
-      "grade": "9",
-      "type": "tu_mo",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 1,
-      "startTime": "17:30",
-      "endTime": "20:00",
-      "room": "Phòng 4",
-      "roomPrice": 400000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Thị Thanh Tâm",
-          "role": "GV chính",
-          "salary": 2000000
-        }
-      ]
-    },
-    {
-      "classId": 18,
-      "name": "Anh văn 12",
-      "subject": "Anh văn",
-      "grade": "12",
-      "type": "tu_mo",
-      "tuitionPerSession": 300000,
-      "weekday_live_1_7": 7,
-      "startTime": "13:30",
-      "endTime": "16:00",
-      "room": "Phòng 5",
-      "roomPrice": 600000,
-      "teachers": [
-        {
-          "staffName": "Nguyễn Thị Thanh Tâm",
-          "role": "GV chính",
-          "salary": 2000000
-        }
-      ]
+     "staffName": "Lê Thị Bích Đào",
+     "role": "Trợ giảng",
+     "salary": 375000
     }
-  ],
-  "holidays": [
+   ]
+  },
+  {
+   "classId": 5,
+   "name": "Toán 11A",
+   "subject": "Toán",
+   "grade": "11",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 1,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
     {
-      "id": 3,
-      "date": "2026-08-31",
-      "name": "Nghỉ toàn trung tâm",
-      "classId": null
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
     },
     {
-      "id": 5,
-      "date": "2026-09-01",
-      "name": "Nghỉ toàn trung tâm",
-      "classId": null
-    },
-    {
-      "id": 1,
-      "date": "2026-09-02",
-      "name": "Quốc khánh",
-      "classId": null
-    },
-    {
-      "id": 4,
-      "date": "2026-11-20",
-      "name": "Nghỉ toàn trung tâm",
-      "classId": null
-    },
-    {
-      "id": 2,
-      "date": "2026-11-24",
-      "name": "Nghỉ toàn trung tâm",
-      "classId": null
+     "staffName": "Lê Thị Bích Đào",
+     "role": "Trợ giảng",
+     "salary": 375000
     }
-  ]
+   ]
+  },
+  {
+   "classId": 6,
+   "name": "Toán 11B",
+   "subject": "Toán",
+   "grade": "11",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 3,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
+    },
+    {
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "Trợ giảng",
+     "salary": 375000
+    }
+   ]
+  },
+  {
+   "classId": 7,
+   "name": "Toán 12",
+   "subject": "Toán",
+   "grade": "12",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 1,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 6",
+   "roomPrice": 600000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
+    },
+    {
+     "staffName": "Lê Thị Bích Đào",
+     "role": "Trợ giảng",
+     "salary": 375000
+    }
+   ]
+  },
+  {
+   "classId": 8,
+   "name": "Toán 6 nâng cao",
+   "subject": "Toán",
+   "grade": "6",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 7,
+   "startTime": "13:30",
+   "endTime": "16:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
+    }
+   ]
+  },
+  {
+   "classId": 9,
+   "name": "Toán 8 nâng cao",
+   "subject": "Toán",
+   "grade": "8",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 3,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 1500000
+    },
+    {
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "Trợ giảng",
+     "salary": 375000
+    }
+   ]
+  },
+  {
+   "classId": 10,
+   "name": "Toán 9 nâng cao",
+   "subject": "Toán",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 2,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 5",
+   "roomPrice": 600000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Chí Trung",
+     "role": "GV chính",
+     "salary": 2000000
+    },
+    {
+     "staffName": "Phan Lê Phi Lâm",
+     "role": "GV chính",
+     "salary": 2000000
+    },
+    {
+     "staffName": "Phan Nguyễn Đăng Khoa",
+     "role": "Trợ giảng",
+     "salary": 375000
+    }
+   ]
+  },
+  {
+   "classId": 11,
+   "name": "Văn 9 (1)",
+   "subject": "Văn",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 7,
+   "startTime": "13:30",
+   "endTime": "16:00",
+   "room": "Hội trường",
+   "roomPrice": 1100000,
+   "teachers": [
+    {
+     "staffName": "Đoàn Thị Hải Lý",
+     "role": "GV chính",
+     "salary": 1000000
+    }
+   ]
+  },
+  {
+   "classId": 12,
+   "name": "Văn 9 (2)",
+   "subject": "Văn",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 7,
+   "startTime": "16:30",
+   "endTime": "19:00",
+   "room": "Phòng 5",
+   "roomPrice": 600000,
+   "teachers": [
+    {
+     "staffName": "Đoàn Thị Hải Lý",
+     "role": "GV chính",
+     "salary": 1000000
+    }
+   ]
+  },
+  {
+   "classId": 13,
+   "name": "Anh văn 8 chuyên",
+   "subject": "Anh văn",
+   "grade": "8",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 2,
+   "startTime": "17:35",
+   "endTime": "19:35",
+   "room": "Phòng 6",
+   "roomPrice": 600000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Tuấn Anh",
+     "role": "GV chính",
+     "salary": 1500000
+    }
+   ]
+  },
+  {
+   "classId": 14,
+   "name": "Anh văn 9 chuyên A",
+   "subject": "Anh văn",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 1,
+   "startTime": "17:35",
+   "endTime": "19:35",
+   "room": "Hội trường",
+   "roomPrice": 800000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Tuấn Anh",
+     "role": "GV chính",
+     "salary": 1500000
+    }
+   ]
+  },
+  {
+   "classId": 15,
+   "name": "Anh văn 9 chuyên B",
+   "subject": "Anh văn",
+   "grade": "9",
+   "type": "lien_ket",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 4,
+   "startTime": "17:35",
+   "endTime": "19:35",
+   "room": "Hội trường",
+   "roomPrice": 1100000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Tuấn Anh",
+     "role": "GV chính",
+     "salary": 1500000
+    }
+   ]
+  },
+  {
+   "classId": 16,
+   "name": "Anh văn 9 chuyên C",
+   "subject": "Anh văn",
+   "grade": "9",
+   "type": "tu_mo",
+   "tuitionPerSession": 375000,
+   "weekday_live_1_7": 3,
+   "startTime": "17:30",
+   "endTime": "20:30",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Thị Thanh Tâm",
+     "role": "GV chính",
+     "salary": 2000000
+    }
+   ]
+  },
+  {
+   "classId": 17,
+   "name": "Anh văn 9",
+   "subject": "Anh văn",
+   "grade": "9",
+   "type": "tu_mo",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 1,
+   "startTime": "17:30",
+   "endTime": "20:00",
+   "room": "Phòng 4",
+   "roomPrice": 400000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Thị Thanh Tâm",
+     "role": "GV chính",
+     "salary": 2000000
+    }
+   ]
+  },
+  {
+   "classId": 18,
+   "name": "Anh văn 12",
+   "subject": "Anh văn",
+   "grade": "12",
+   "type": "tu_mo",
+   "tuitionPerSession": 300000,
+   "weekday_live_1_7": 7,
+   "startTime": "13:30",
+   "endTime": "16:00",
+   "room": "Phòng 5",
+   "roomPrice": 600000,
+   "teachers": [
+    {
+     "staffName": "Nguyễn Thị Thanh Tâm",
+     "role": "GV chính",
+     "salary": 2000000
+    }
+   ]
+  }
+ ],
+ "holidays": [
+  {
+   "id": 3,
+   "date": "2026-08-31",
+   "name": "Nghỉ toàn trung tâm",
+   "classId": null
+  },
+  {
+   "id": 5,
+   "date": "2026-09-01",
+   "name": "Nghỉ toàn trung tâm",
+   "classId": null
+  },
+  {
+   "id": 1,
+   "date": "2026-09-02",
+   "name": "Quốc khánh",
+   "classId": null
+  },
+  {
+   "id": 4,
+   "date": "2026-11-20",
+   "name": "Nghỉ toàn trung tâm",
+   "classId": null
+  },
+  {
+   "id": 2,
+   "date": "2026-11-24",
+   "name": "Nghỉ toàn trung tâm",
+   "classId": null
+  }
+ ],
+ "expenses": [
+  {
+   "id": 1,
+   "month": "2026-11",
+   "amount": 28354000,
+   "name": "Chi phí chung tháng 11/2026",
+   "note": ""
+  }
+ ],
+ "adjustments": [
+  {
+   "id": 1,
+   "month": "2026-11",
+   "amount": 400000,
+   "note": "Cộng thêm 1 phòng nhỏ 400 do chênh lệch hợp đồng"
+  }
+ ],
+ "staffAttendance": [
+  {
+   "id": 1,
+   "staffId": 1,
+   "staffName": "Nguyễn Chí Trung",
+   "date": "2026-11-01",
+   "status": "present"
+  }
+ ]
 }

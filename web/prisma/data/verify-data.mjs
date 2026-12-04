@@ -1,5 +1,9 @@
 // verify-data.mjs — kiểm tra toàn bộ dữ liệu thật (prisma/data/*.json)
 // bằng Node thuần, KHÔNG cần Prisma/DB. Thoát 1 nếu bất kỳ mốc nào FAIL.
+//
+// Nguồn: database LIVE của hệ thống gốc (app.db), đọc lại 2026-12-04.
+// Id LIVE (khác bản seed cũ lấy từ bản copy khác): HS 326-649,
+// ghi danh 382-759, khoản đóng 338-680, điểm danh 9339-12443.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +32,32 @@ check("payments", 341, payments.length);
 check("attendance", 3105, attendance.length);
 check("overrides", 12, overrides.length);
 check("master classes", 18, master.classes.length);
+check("expenses", 1, (master.expenses ?? []).length);
+check("expense total", 28354000, (master.expenses ?? []).reduce((s, e) => s + e.amount, 0));
+check("expense month", "2026-11", master.expenses?.[0]?.month);
+check("expense name", "Chi phí chung tháng 11/2026", master.expenses?.[0]?.name);
+
+// ---- Điều chỉnh nghiệm thu (A1) + chấm công nhân sự (A2) + ngân hàng Đăng Khoa (A3) ----
+check("adjustments", 1, (master.adjustments ?? []).length);
+check("adjustment total", 400000, (master.adjustments ?? []).reduce((s, a) => s + a.amount, 0));
+check("adjustment month", "2026-11", master.adjustments?.[0]?.month);
+check(
+  "adjustment note",
+  "Cộng thêm 1 phòng nhỏ 400 do chênh lệch hợp đồng",
+  master.adjustments?.[0]?.note
+);
+check("staffAttendance", 1, (master.staffAttendance ?? []).length);
+check("staffAttendance staffId=1 (Chí Trung)", 1, master.staffAttendance?.[0]?.staffId);
+check("staffAttendance date 2026-11-01", "2026-11-01", master.staffAttendance?.[0]?.date);
+check("staffAttendance status present", "present", master.staffAttendance?.[0]?.status);
+const dangKhoa = (master.staff ?? []).find((s) => s.id === 8);
+check("Đăng Khoa bankAccount", "1040357286", dangKhoa?.bankAccount);
+check(
+  "Đăng Khoa bankName",
+  "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+  dangKhoa?.bankName
+);
+check("Đăng Khoa bankHolder", "PHAN NGUYEN DANG KHOA", dangKhoa?.bankHolder);
 
 // ---- Tiền ----
 const total = payments.reduce((s, p) => s + p.amount, 0);
@@ -39,15 +69,42 @@ check("total Tiền mặt", 335225000, byMethod["Tiền mặt"] ?? 0);
 check("total Thầy/Cô", 9000000, byMethod["Thầy/Cô"] ?? 0);
 check("methods (chỉ 3 loại)", 3, Object.keys(byMethod).length);
 
-// ---- Id / code duy nhất ----
+// ---- Id / code duy nhất — id LIVE ----
 check("student origId duy nhất", students.length, new Set(students.map((s) => s.origId)).size);
 check("student code duy nhất", students.length, new Set(students.map((s) => s.code)).size);
 check("payment origId duy nhất", payments.length, new Set(payments.map((p) => p.origId)).size);
+check("attendance origId duy nhất", attendance.length, new Set(attendance.map((a) => a.origId)).size);
+check("enrollment id duy nhất", enrollments.length, new Set(enrollments.map((e) => e.id)).size);
 check("override origId duy nhất", overrides.length, new Set(overrides.map((o) => o.origId)).size);
 const ids = students.map((s) => s.origId);
-check("student id nhỏ nhất", 1, Math.min(...ids));
-check("student id lớn nhất", 325, Math.max(...ids));
-check("student id thiếu duy nhất 213", "213", ids.filter((i) => i >= 1 && i <= 325).length === 324 && [213].filter((i) => !ids.includes(i)).join(","));
+check("student id nhỏ nhất", 326, Math.min(...ids));
+check("student id lớn nhất", 649, Math.max(...ids));
+check(
+  "student id liên tục 326-649 (không thiếu)",
+  "326-649",
+  `${Math.min(...ids)}-${Math.max(...ids)}${ids.length === 324 ? "" : " (thiếu)"}`
+);
+const enrIds = enrollments.map((e) => e.id);
+check("enrollment id nhỏ nhất", 382, Math.min(...enrIds));
+check("enrollment id lớn nhất", 759, Math.max(...enrIds));
+const payIds = payments.map((p) => p.origId);
+check("payment id nhỏ nhất", 338, Math.min(...payIds));
+check("payment id lớn nhất", 680, Math.max(...payIds));
+const attIds = attendance.map((a) => a.origId);
+check("attendance id nhỏ nhất", 9339, Math.min(...attIds));
+check("attendance id lớn nhất", 12443, Math.max(...attIds));
+
+// ---- Mã HS tra cứu ----
+check("HS-0281 = Võ Ngọc Huy", "Võ Ngọc Huy", students.find((s) => s.code === "HS-0281")?.name);
+check("HS-0258 = Trần Thế Vinh", "Trần Thế Vinh", students.find((s) => s.code === "HS-0258")?.name);
+const huyPay = payments.filter((p) => p.studentCode === "HS-0281");
+check("Võ Ngọc Huy: 3 khoản", 3, huyPay.length);
+check("Võ Ngọc Huy: tổng 6.600.000đ", 6600000, huyPay.reduce((s, p) => s + p.amount, 0));
+check(
+  "Võ Ngọc Huy: các ngày 21/06, 06/09, 20/11",
+  "2026-06-21,2026-09-06,2026-11-20",
+  huyPay.map((p) => p.date).sort().join(",")
+);
 
 // ---- Lớp ----
 const classNames = new Set(master.classes.map((c) => c.name));
@@ -60,9 +117,10 @@ check("attendance className thuộc 18 lớp", 0, badAttClass.length);
 const badOvClass = overrides.filter((o) => !classNames.has(o.className));
 check("override className thuộc 18 lớp", 0, badOvClass.length);
 
-// ---- Enrollment (student, lớp) duy nhất ----
+// ---- Enrollment (student, lớp) duy nhất + id khớp ----
 const enrKeys = enrollments.map((e) => `${e.code}|${e.className}`);
 check("enrollment (student, lớp) duy nhất", enrollments.length, new Set(enrKeys).size);
+const enrById = new Map(enrollments.map((e) => [e.id, e]));
 const enrSet = new Set(enrKeys);
 const studentCodes = new Set(students.map((s) => s.code));
 const unresolvablePay = payments.filter(
@@ -73,6 +131,32 @@ const unresolvableAtt = attendance.filter(
   (a) => !studentCodes.has(a.studentCode) || !enrSet.has(`${a.studentCode}|${a.className}`)
 );
 check("attendance resolve được enrollment", 0, unresolvableAtt.length);
+check(
+  "payment enrollmentId khớp ghi danh",
+  0,
+  payments.filter((p) => !enrById.has(p.enrollmentId)).length
+);
+check(
+  "attendance enrollmentId khớp ghi danh",
+  0,
+  attendance.filter((a) => !enrById.has(a.enrollmentId)).length
+);
+check(
+  "payment enrollmentId khớp (HS, lớp)",
+  0,
+  payments.filter((p) => {
+    const e = enrById.get(p.enrollmentId);
+    return !e || e.code !== p.studentCode || e.className !== p.className;
+  }).length
+);
+check(
+  "attendance enrollmentId khớp (HS, lớp)",
+  0,
+  attendance.filter((a) => {
+    const e = enrById.get(a.enrollmentId);
+    return !e || e.code !== a.studentCode || e.className !== a.className;
+  }).length
+);
 
 // ---- Attendance: không trùng (enrollment, date) ----
 const attKeys = attendance.map((a) => `${a.studentCode}|${a.className}|${a.date}`);
@@ -80,8 +164,8 @@ check("attendance (enrollment, date) duy nhất", attendance.length, new Set(att
 const attStatuses = new Set(attendance.map((a) => a.status));
 check("attendance status chỉ present/unexcused", "present,unexcused", [...attStatuses].sort().join(","));
 
-// ---- Kiểm tra riêng: Hoàng Mạc Nguyên / AV9C ----
-const hmn = payments.filter((p) => p.studentCode === "HS-0125" && p.className === "Anh văn 9 chuyên C");
+// ---- Kiểm tra riêng: Hoàng Mạc Nguyên / AV9C (LIVE: HS-0022) ----
+const hmn = payments.filter((p) => p.studentCode === "HS-0022" && p.className === "Anh văn 9 chuyên C");
 check("HMN AV9C: 5 khoản", 5, hmn.length);
 check(
   "HMN AV9C: các ngày 16/06, 22/07, 26/08, 23/10, 30/10",
@@ -89,11 +173,21 @@ check(
   hmn.map((p) => p.date).sort().join(",")
 );
 check("HMN AV9C: mỗi khoản 1.500.000đ", 7500000, hmn.reduce((s, p) => s + p.amount, 0));
-const hmnStudent = students.find((s) => s.code === "HS-0125");
+const hmnStudent = students.find((s) => s.code === "HS-0022");
+check("HS-0022 = Hoàng Mạc Nguyên", "Hoàng Mạc Nguyên", hmnStudent?.name);
 check(
   "HMN có ghi danh AV9C",
   true,
   hmnStudent?.enrollments.some((e) => e.className === "Anh văn 9 chuyên C") ?? false
+);
+
+// ---- Trịnh Khiết Tường: end_date gốc là chuỗi 'Con GV' ----
+const conGv = enrollments.filter((e) => e.endDate === "Con GV");
+check("end_date 'Con GV' đúng 1 ghi danh", 1, conGv.length);
+check(
+  "ghi danh 'Con GV' là Trịnh Khiết Tường / AV8C",
+  "Trịnh Khiết Tường|Anh văn 8 chuyên",
+  conGv.map((e) => `${students.find((s) => s.code === e.code)?.name}|${e.className}`).join(",")
 );
 
 // ---- Overrides ----
@@ -103,6 +197,14 @@ check(
   "override id giữ nguyên (không đánh lại 1–12)",
   "1,2,3,4,5,8,9,10,11,13,14,15",
   overrides.map((o) => o.origId).sort((a, b) => a - b).join(",")
+);
+check(
+  "override teacher/room/price/time đều null (hệ gốc không có)",
+  0,
+  overrides.filter(
+    (o) =>
+      o.teacherId !== null || o.roomId !== null || o.roomPrice !== null || o.startTime !== null || o.endTime !== null
+  ).length
 );
 
 // ---- Slot price: chỉ AV9A khác giá mặc định ----
