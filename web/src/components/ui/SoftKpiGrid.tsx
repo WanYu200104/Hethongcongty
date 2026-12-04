@@ -49,7 +49,7 @@ export function KpiCard({ item }: { item: KpiItem }) {
               className="h-full rounded-full transition-[width] duration-500 ease-[var(--ease-snap)]"
               style={{
                 width: `${Math.max(0, Math.min(100, item.progress))}%`,
-                background: "var(--accent-gradient)",
+                background: "var(--accent-bg)",
               }}
             />
           </div>

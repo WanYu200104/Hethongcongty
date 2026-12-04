@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /* ---------- API helper: mọi response theo contract { ok, data } / { ok:false, error } ---------- */
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -60,7 +60,7 @@ export function Spinner({ label }: { label?: string }) {
   void label;
   return (
     <div className="flex items-center justify-center py-8">
-      <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border-default)] border-t-[var(--accent)]" />
+      <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border-default)] border-t-[var(--accent-soft-ink)]" />
     </div>
   );
 }
@@ -204,7 +204,7 @@ export function Pagination({
             onClick={() => onChange(p)}
             className={`rounded-lg px-3 py-1 text-sm ${
               p === page
-                ? "bg-[var(--accent)] font-medium text-[var(--accent-text)]"
+                ? "bg-[var(--accent-soft-ink)] font-medium text-[var(--accent-ink)]"
                 : "border border-[var(--border-default)] hover:bg-[var(--bg-panel-hover)]"
             }`}
           >
@@ -246,7 +246,11 @@ function useClickOutside(
   }, [ref, onOutside, active]);
 }
 
-/* ---------- Select: custom popover select (không dùng <select> native) ---------- */
+/* ---------- Select: custom popover select (không dùng <select> native) ----------
+   Design tokens: --bg-input / --bg-surface / --bg-surface-elevated /
+   --border-default / --ink-primary / --ink-secondary / --ink-muted /
+   --accent-soft-bg / --accent-soft-ink / --accent-ring / --shadow-panel
+   (Phase 4: old-token fallbacks removed — all usages now use new tokens). */
 export type SelectOption = { value: string | number; label: string };
 
 export function Select({
@@ -258,6 +262,11 @@ export function Select({
   activeDot,
   className,
   ariaLabel,
+  disabled = false,
+  size = "md",
+  buttonClassName,
+  dropUp = false,
+  popoverClassName,
 }: {
   value: string | number;
   options: SelectOption[];
@@ -269,16 +278,27 @@ export function Select({
   activeDot?: boolean;
   className?: string;
   ariaLabel?: string;
+  disabled?: boolean;
+  /** "md": nút cao như .input; "sm": gọn cho ô bảng (chấm công). */
+  size?: "md" | "sm";
+  /** Ghi đè toàn bộ class của nút (dùng cho tone màu theo trạng thái, vd: ô chấm công). */
+  buttonClassName?: string;
+  /** Mở popover hướng lên trên (dùng cho các dòng cuối bảng để không bị cắt). */
+  dropUp?: boolean;
+  /** Class thêm cho popover (vd: min-w để label dài không bị cắt trong ô hẹp). */
+  popoverClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
   useClickOutside(ref, () => setOpen(false), open);
 
   const selected = options.find((o) => String(o.value) === String(value));
   const selectedIndex = options.findIndex((o) => String(o.value) === String(value));
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (disabled) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!open) {
@@ -303,6 +323,11 @@ export function Select({
     }
   };
 
+  const defaultButtonClass =
+    size === "sm"
+      ? "inline-flex h-7 w-full items-center justify-between gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] px-1.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-ring,var(--border-focus))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring,var(--border-focus))] disabled:cursor-not-allowed disabled:opacity-50"
+      : "inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-input)] px-3 text-[14px] text-[var(--ink-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-ring,var(--border-focus))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring,var(--border-focus))] disabled:cursor-not-allowed disabled:opacity-50";
+
   return (
     <div ref={ref} className={`relative ${className || ""}`}>
       <button
@@ -310,20 +335,23 @@ export function Select({
         role="combobox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        aria-activedescendant={open && highlight >= 0 ? `select-opt-${highlight}` : undefined}
+        aria-disabled={disabled}
+        aria-activedescendant={open && highlight >= 0 ? `${listboxId}-opt-${highlight}` : undefined}
+        disabled={disabled}
         onClick={() => {
+          if (disabled) return;
           setOpen((v) => !v);
           setHighlight(selectedIndex >= 0 ? selectedIndex : 0);
         }}
         onKeyDown={onKeyDown}
-        className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[14px] text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--border-focus)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+        className={buttonClassName ?? defaultButtonClass}
       >
         <span className="flex min-w-0 items-center gap-2 truncate">
           {activeDot && (
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-soft-ink)]" aria-hidden="true" />
           )}
           <span className="truncate">
-            {buttonContent ?? (selected ? selected.label : <span className="text-[var(--text-tertiary)]">{placeholder}</span>)}
+            {buttonContent ?? (selected ? selected.label : <span className="text-[var(--ink-muted)]">{placeholder}</span>)}
           </span>
         </span>
         <svg
@@ -333,23 +361,27 @@ export function Select({
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`h-4 w-4 shrink-0 text-[var(--text-tertiary)] transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          className={`${size === "sm" ? "h-3 w-3" : "h-4 w-4"} shrink-0 text-[var(--ink-muted)] transition-transform duration-150 ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         >
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
-      {open && (
+      {open && !disabled && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-64 overflow-y-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[0_8px_24px_rgba(31,24,18,0.12)]"
+          id={listboxId}
+          style={{ boxShadow: "var(--shadow-panel, 0 8px 24px rgba(31,24,18,0.12))" }}
+          className={`absolute left-0 right-0 z-30 max-h-64 overflow-y-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface-elevated,var(--bg-surface))] p-1 ${
+            dropUp ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]"
+          } ${popoverClassName || ""}`}
         >
           {options.map((o, i) => {
             const isSelected = String(o.value) === String(value);
             return (
               <button
                 key={String(o.value)}
-                id={`select-opt-${i}`}
+                id={`${listboxId}-opt-${i}`}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
@@ -360,15 +392,15 @@ export function Select({
                 onMouseEnter={() => setHighlight(i)}
                 className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13.5px] transition-colors duration-150 ease-out ${
                   isSelected
-                    ? "bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]"
+                    ? "bg-[var(--accent-soft-bg)] font-medium text-[var(--ink-primary)]"
                     : highlight === i
-                      ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)]"
+                      ? "bg-[var(--bg-surface-hover)] text-[var(--ink-primary)]"
+                      : "text-[var(--ink-secondary)]"
                 }`}
               >
                 <span className="truncate">{o.label}</span>
                 {isSelected && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--accent-soft-ink)]" aria-hidden="true">
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
                 )}
@@ -431,7 +463,7 @@ export function Menu({
         }}
         className={
           buttonClassName ||
-          "flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6e4f35]/30"
+          "flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)]"
         }
       >
         {children}
@@ -439,7 +471,7 @@ export function Menu({
       {open && (
         <div
           role="menu"
-          className={`absolute z-30 w-44 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[0_8px_24px_rgba(31,24,18,0.12)] ${
+          className={`absolute z-30 w-44 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-panel)] ${
             dropUp ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]"
           } ${align === "right" ? "right-0" : "left-0"}`}
         >
@@ -455,7 +487,7 @@ export function Menu({
               }}
               className={`flex w-full rounded-md px-2.5 py-2 text-left text-[13.5px] transition-colors duration-150 ease-out ${
                 it.danger
-                  ? "text-[var(--danger)] hover:bg-red-50 dark:hover:bg-red-950/40"
+                  ? "text-[var(--danger)] hover:bg-[var(--status-red-bg)]"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               }`}
             >

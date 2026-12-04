@@ -63,10 +63,10 @@ export default function StaffListPage() {
                   className="cursor-pointer border-b border-[var(--hairline)] transition-colors last:border-0 hover:bg-[var(--surface-hover)]"
                   onClick={() => router.push(`/staff/${s.id}`)}
                 >
-                  <td className="px-4 py-2.5 font-medium text-[var(--ink-primary)]">{s.name}</td>
-                  <td className="px-4 py-2.5">{s.role}</td>
-                  <td className="px-4 py-2.5">{s.subjects.length ? s.subjects.join(", ") : "—"}</td>
-                  <td className="px-4 py-2.5">{s.status}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--ink-primary)]">{s.name}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{s.role}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{s.subjects.length ? s.subjects.join(", ") : "—"}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{s.status}</td>
                 </tr>
               ))}
             </tbody>

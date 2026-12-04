@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { apiFetch, EmptyState, Modal, toast } from "@/components/ui";
+import { apiFetch, EmptyState, Modal, Select, toast } from "@/components/ui";
 import { formatVND } from "@/components/ui/format";
 import { PageHeader, TableSkeleton } from "@/components/primitives";
 import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
@@ -140,7 +140,7 @@ function SettlementTable({ data, mgmtFeePercent }: { data: SettlementData; mgmtF
           <tbody>
             {data.rows.map((r) => (
               <tr key={r.classId} className="border-b border-[var(--hairline)] last:border-0">
-                <td className="px-3 py-2.5 font-medium">{r.className}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 font-medium">{r.className}</td>
                 <td className="tnum px-3 py-2.5 text-right">{r.sessions}</td>
                 <td className="tnum px-3 py-2.5 text-right">{formatVND(r.tuitionGross)}</td>
                 <td className="tnum px-3 py-2.5 text-right">−{formatVND(r.mgmtFee)}</td>
@@ -208,11 +208,16 @@ function TransferFormModal({ staffId, onClose }: { staffId: number; onClose: () 
           <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày nộp hoàn" className="w-full" />
         </div>
         <div>
-          <label className="label" htmlFor="tf-kind">Loại</label>
-          <select id="tf-kind" className="input" value={direction} onChange={(e) => setDirection(e.target.value as "nop" | "hoan")}>
-            <option value="nop">Giáo viên nộp cho trung tâm</option>
-            <option value="hoan">Trung tâm hoàn cho giáo viên</option>
-          </select>
+          <label className="label">Loại</label>
+          <Select
+            value={direction}
+            options={[
+              { value: "nop", label: "Giáo viên nộp cho trung tâm" },
+              { value: "hoan", label: "Trung tâm hoàn cho giáo viên" },
+            ]}
+            onChange={(v) => setDirection(v as "nop" | "hoan")}
+            ariaLabel="Loại"
+          />
         </div>
         <div>
           <label className="label" htmlFor="tf-amount">Số tiền (đ)</label>
@@ -357,10 +362,10 @@ export default function StaffDetailPage() {
             <tbody>
               {data.classes.map((c, i) => (
                 <tr key={`${c.classId}-${i}`} className="border-b border-[var(--hairline)] last:border-0">
-                  <td className="px-4 py-2.5 font-medium">{c.className}</td>
-                  <td className="px-4 py-2.5">{c.weekday != null ? WEEKDAY_NAMES[c.weekday] : "—"}</td>
-                  <td className="tnum px-4 py-2.5">{c.startTime && c.endTime ? `${c.startTime}–${c.endTime}` : "—"}</td>
-                  <td className="px-4 py-2.5">{c.roleInClass}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 font-medium">{c.className}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{c.weekday != null ? WEEKDAY_NAMES[c.weekday] : "—"}</td>
+                  <td className="tnum whitespace-nowrap px-4 py-2.5">{c.startTime && c.endTime ? `${c.startTime}–${c.endTime}` : "—"}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{c.roleInClass}</td>
                 </tr>
               ))}
               {data.classes.length === 0 && (

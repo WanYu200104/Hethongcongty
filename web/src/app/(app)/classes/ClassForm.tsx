@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/components/ui";
 import { Select } from "@/components/ui";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 export type ClassListItem = {
   id: number;
@@ -223,11 +224,11 @@ export default function ClassForm({
           </div>
           <div>
             <label className="label">Ngày bắt đầu</label>
-            <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-label="Ngày bắt đầu" />
+            <VietnameseDatePicker value={startDate} onChange={setStartDate} ariaLabel="Ngày bắt đầu" className="w-full" />
           </div>
           <div>
             <label className="label">Ngày kết thúc</label>
-            <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-label="Ngày kết thúc" />
+            <VietnameseDatePicker value={endDate} onChange={setEndDate} ariaLabel="Ngày kết thúc" className="w-full" />
           </div>
           <div>
             <label className="label">Học phí mặc định/buổi (đ) — áp dụng cho mọi tháng chưa đặt giá riêng</label>

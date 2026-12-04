@@ -292,10 +292,10 @@ export default function AccountsPage() {
                   <TD>
                     <span className="flex items-center gap-2.5">
                       <AvatarBadge avatar={a.avatar} name={a.username} size={32} />
-                      <span className="font-medium">{a.username}</span>
+                      <span className="font-medium whitespace-nowrap">{a.username}</span>
                     </span>
                   </TD>
-                  <TD>{a.staffName || "—"}</TD>
+                  <TD className="whitespace-nowrap">{a.staffName || "—"}</TD>
                   <TD>
                     <div className="flex max-w-md flex-wrap gap-1">
                       {a.permissions.length === 0 && (
@@ -304,14 +304,14 @@ export default function AccountsPage() {
                       {a.permissions.map((p) => (
                         <span
                           key={p}
-                          className="rounded bg-[#7C4A21]/10 px-1.5 py-0.5 text-xs font-medium text-[var(--accent)]"
+                          className="whitespace-nowrap rounded bg-[var(--badge-linked-bg)] px-1.5 py-0.5 text-xs font-medium text-[var(--badge-linked-text)]"
                         >
                           {labelOf(p)}
                         </span>
                       ))}
                     </div>
                   </TD>
-                  <TD>{a.active ? "Đang hoạt động" : "Đã khóa"}</TD>
+                  <TD className="whitespace-nowrap">{a.active ? "Đang hoạt động" : "Đã khóa"}</TD>
                   <TD>
                     <div className="flex gap-2 whitespace-nowrap">
                       <button
@@ -463,7 +463,7 @@ export default function AccountsPage() {
                       type="checkbox"
                       checked={modal.form.permissions.includes(p.key)}
                       onChange={() => togglePerm(p.key)}
-                      className="accent-[var(--accent)]"
+                      className="accent-[var(--accent-soft-ink)]"
                       aria-label={`Cấp tab ${p.label}`}
                     />
                     {p.label}
@@ -476,7 +476,7 @@ export default function AccountsPage() {
                 type="checkbox"
                 checked={modal.form.active}
                 onChange={(e) => setModal({ ...modal, form: { ...modal.form, active: e.target.checked } })}
-                className="accent-[var(--accent)]"
+                className="accent-[var(--accent-soft-ink)]"
               />
               Tài khoản đang hoạt động (bỏ tick = khóa đăng nhập)
             </label>

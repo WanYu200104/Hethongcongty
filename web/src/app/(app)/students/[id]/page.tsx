@@ -6,6 +6,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { apiFetch, Select } from "@/components/ui";
 import { DataTable, THead, TR, TH, TD, VietnameseMonthPicker, type MonthValue } from "@/components/primitives";
 import { formatVND } from "@/components/ui/format";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
+import MonthPickerInput from "@/components/ui/MonthPickerInput";
 import { PAYMENT_METHODS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
@@ -308,10 +310,10 @@ function EnrollmentCard({
   return (
     <section className="card space-y-4 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="text-[16px] font-semibold text-[var(--accent)]" onClick={() => router.push(`/classes/${enr.classId}`)}>
+        <button type="button" className="text-[16px] font-semibold text-[var(--accent-soft-ink)]" onClick={() => router.push(`/classes/${enr.classId}`)}>
           {enr.className}
         </button>
-        <span className="rounded bg-[#7C4A21]/10 px-1.5 py-0.5 text-xs font-medium text-[var(--accent)]">{enr.classType}</span>
+        <span className="rounded bg-[var(--badge-linked-bg)] px-1.5 py-0.5 text-xs font-medium text-[var(--badge-linked-text)]">{enr.classType}</span>
         <span className="text-sm text-[var(--ink-muted)]">{enr.status}</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <button type="button" className="btn-primary" onClick={onPay}>Thu tiền</button>
@@ -371,7 +373,7 @@ function EnrollmentCard({
             <tbody>
               {enr.months.map((mo) => (
                 <TR key={mo.month}>
-                  <TD className="font-medium">{monthLabel(mo.month)}</TD>
+                  <TD className="font-medium whitespace-nowrap">{monthLabel(mo.month)}</TD>
                   <TD align="right" className="tabular-nums">{mo.sessions}</TD>
                   <TD align="right" className="tabular-nums">{formatVND(mo.pricePerSession)}</TD>
                   <TD align="right" className="tabular-nums">{formatVND(mo.due)}</TD>
@@ -430,13 +432,13 @@ function EnrollmentCard({
             <tbody>
               {enr.payments.map((p) => (
                 <TR key={p.id}>
-                  <TD>{fmtDate(p.date)}</TD>
+                  <TD className="whitespace-nowrap">{fmtDate(p.date)}</TD>
                   <TD align="right" className="tabular-nums">{formatVND(p.amount)}</TD>
-                  <TD>{p.method}</TD>
-                  <TD>{p.invoiceIssued ? "Đã xuất" : "—"}</TD>
-                  <TD className="text-[var(--ink-muted)]">{p.note}</TD>
+                  <TD className="whitespace-nowrap">{p.method}</TD>
+                  <TD className="whitespace-nowrap">{p.invoiceIssued ? "Đã xuất" : "—"}</TD>
+                  <TD className="text-[var(--ink-muted)]"><span className="block max-w-[300px]">{p.note}</span></TD>
                   <TD align="right" className="whitespace-nowrap">
-                    <button type="button" className="mr-2 text-sm text-[var(--accent)]" onClick={() => onEditPay(p)}>
+                    <button type="button" className="mr-2 text-sm text-[var(--accent-soft-ink)]" onClick={() => onEditPay(p)}>
                       Sửa
                     </button>
                     <button type="button" className="text-sm text-[var(--danger)]" onClick={() => onDeletePay(p)}>
@@ -462,7 +464,7 @@ function EnrollmentCard({
                   {t.toClassName ? ` · lớp ${t.toClassName}` : ""} ({t.kind === "class" ? "chuyển lớp" : "chuyển quyền cho học sinh khác"})
                   {t.note ? ` — ${t.note}` : ""}
                 </span>
-                <button type="button" className="text-xs text-[var(--accent)]" onClick={() => onEditTransfer(t)}>Sửa</button>
+                <button type="button" className="text-xs text-[var(--accent-soft-ink)]" onClick={() => onEditTransfer(t)}>Sửa</button>
                 <button type="button" className="text-xs text-[var(--danger)]" onClick={() => onDeleteTransfer(t)}>Xóa</button>
               </li>
             ))}
@@ -487,7 +489,7 @@ function EnrollmentCard({
                   {fmtDate(r.date)} — hoàn {formatVND(r.amount)}
                   {r.note ? ` (${r.note})` : ""}
                 </span>
-                <button type="button" className="text-xs text-[var(--accent)]" onClick={() => onEditRefund(r)}>Sửa</button>
+                <button type="button" className="text-xs text-[var(--accent-soft-ink)]" onClick={() => onEditRefund(r)}>Sửa</button>
                 <button type="button" className="text-xs text-[var(--danger)]" onClick={() => onDeleteRefund(r)}>Xóa</button>
               </li>
             ))}
@@ -509,10 +511,12 @@ function EnrollmentCard({
             <tbody>
               {enr.sessions.map((s) => (
                 <TR key={s.date}>
-                  <TD>{fmtDate(s.date)}</TD>
+                  <TD className="whitespace-nowrap">{fmtDate(s.date)}</TD>
                   <TD>
-                    {s.cancelledByHoliday ? "Lớp nghỉ (trung tâm)" : s.isMakeup ? "Học bù" : s.online ? "Buổi online" : "Buổi học"}
-                    <span className="block text-xs text-[var(--ink-muted)]">{s.startTime}–{s.endTime}</span>
+                    <span className="whitespace-nowrap">
+                      {s.cancelledByHoliday ? "Lớp nghỉ (trung tâm)" : s.isMakeup ? "Học bù" : s.online ? "Buổi online" : "Buổi học"}
+                    </span>
+                    <span className="block whitespace-nowrap text-xs text-[var(--ink-muted)]">{s.startTime}–{s.endTime}</span>
                   </TD>
                   <TD>
                     {s.cancelledByHoliday ? (
@@ -582,7 +586,7 @@ function PaymentModal({ enrollment, payment, onClose, onSaved }: { enrollment: E
       <div className="space-y-3">
         <div>
           <label className="label">Ngày đóng</label>
-          <input className="input w-full" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Ngày đóng" />
+          <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày đóng" className="w-full" />
         </div>
         <div>
           <label className="label">Số tiền (đ)</label>
@@ -777,7 +781,7 @@ function TransferModal({ enrollment, transfer, classes, onClose, onSaved }: { en
         </div>
         <div>
           <label className="label">Ngày chuyển</label>
-          <input className="input w-full" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Ngày chuyển" />
+          <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày chuyển" className="w-full" />
         </div>
         <div>
           <label className="label">Ghi chú</label>
@@ -850,7 +854,7 @@ function RefundModal({ enrollment, refund, onClose, onSaved }: { enrollment: Enr
           <>
             <div>
               <label className="label">Tháng hoàn</label>
-              <input className="input w-full" type="month" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Tháng hoàn" />
+              <MonthPickerInput value={month} onChange={setMonth} ariaLabel="Tháng hoàn" placeholder="Chọn tháng" className="w-full" />
             </div>
             <button type="button" className="btn-secondary" onClick={suggestRefund}>
               Gợi ý theo chính sách
@@ -868,7 +872,7 @@ function RefundModal({ enrollment, refund, onClose, onSaved }: { enrollment: Enr
         </div>
         <div>
           <label className="label">Ngày hoàn</label>
-          <input className="input w-full" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Ngày hoàn" />
+          <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày hoàn" className="w-full" />
         </div>
         <div>
           <label className="label">Ghi chú</label>
@@ -939,11 +943,11 @@ function DiscountModal({ enrollment, onClose, onSaved }: { enrollment: Enrollmen
         </div>
         <div>
           <label className="label">Từ tháng (để trống = từ khi bắt đầu học)</label>
-          <input className="input w-full" type="month" value={fromMonth} onChange={(e) => setFromMonth(e.target.value)} aria-label="Áp dụng từ tháng" />
+          <MonthPickerInput value={fromMonth} onChange={setFromMonth} ariaLabel="Áp dụng từ tháng" placeholder="Chọn tháng" className="w-full" />
         </div>
         <div>
           <label className="label">Đến tháng (để trống = dài hạn)</label>
-          <input className="input w-full" type="month" value={toMonth} onChange={(e) => setToMonth(e.target.value)} aria-label="Áp dụng đến tháng" />
+          <MonthPickerInput value={toMonth} onChange={setToMonth} ariaLabel="Áp dụng đến tháng" placeholder="Chọn tháng" className="w-full" />
         </div>
         <div>
           <label className="label">Lý do</label>
@@ -1081,15 +1085,15 @@ function EditStudentModal({ detail, classes, onClose, onSaved }: { detail: Stude
                 </div>
                 <div>
                   <label className="label">Ngày bắt đầu học</label>
-                  <input className="input" type="date" value={e.startDate} onChange={(ev) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, startDate: ev.target.value } : x)))} aria-label={`Ngày bắt đầu ghi danh ${i + 1}`} />
+                  <VietnameseDatePicker value={e.startDate} onChange={(v) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, startDate: v } : x)))} ariaLabel={`Ngày bắt đầu ghi danh ${i + 1}`} className="w-full" />
                 </div>
                 <div>
                   <label className="label">Ngày nghỉ học</label>
-                  <input className="input" type="date" value={e.endDate} onChange={(ev) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, endDate: ev.target.value } : x)))} aria-label={`Ngày nghỉ ghi danh ${i + 1}`} />
+                  <VietnameseDatePicker value={e.endDate} onChange={(v) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, endDate: v } : x)))} ariaLabel={`Ngày nghỉ ghi danh ${i + 1}`} className="w-full" />
                 </div>
                 <div>
                   <label className="label">Bảo lưu từ ngày</label>
-                  <input className="input" type="date" value={e.reservedFrom} onChange={(ev) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, reservedFrom: ev.target.value } : x)))} aria-label={`Ngày bảo lưu ghi danh ${i + 1}`} />
+                  <VietnameseDatePicker value={e.reservedFrom} onChange={(v) => setEnrollments(enrollments.map((x, j) => (j === i ? { ...x, reservedFrom: v } : x)))} ariaLabel={`Ngày bảo lưu ghi danh ${i + 1}`} className="w-full" />
                 </div>
                 <div>
                   <label className="label">Ghi chú ghi danh</label>

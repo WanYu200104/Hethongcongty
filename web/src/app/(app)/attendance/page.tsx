@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, Select } from "@/components/ui";
 import { DataTable, THead, TR, TH, TD } from "@/components/primitives";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 export const dynamic = "force-dynamic";
 
@@ -155,12 +156,13 @@ export default function AttendancePage() {
             Hôm nay
           </button>
         )}
-        <input
-          className="input w-40"
-          type="date"
+        <VietnameseDatePicker
           value={date}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-          aria-label="Ngày điểm danh"
+          onChange={(v) => {
+            if (v) setDate(v);
+          }}
+          ariaLabel="Ngày điểm danh"
+          className="w-40"
         />
         <button type="button" className="btn-ghost px-3" onClick={() => setDate(shiftDate(date, 1))}>
           Ngày sau ›
@@ -179,8 +181,8 @@ export default function AttendancePage() {
                 onClick={() => setSelectedClassId(s.classId)}
                 className={`rounded-[16px] border p-4 text-left ${
                   selectedClassId === s.classId
-                    ? "border-[var(--accent)] bg-[var(--accent)]/10"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-card)]"
+                    ? "border-[var(--accent-soft-ink)] bg-[var(--accent-soft-ink)]/10"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                 }`}
               >
                 <p className="text-sm tabular-nums text-[var(--ink-muted)]">
@@ -199,7 +201,7 @@ export default function AttendancePage() {
                   ) : s.done ? (
                     <span className="text-emerald-700">Đã điểm danh</span>
                   ) : s.markedCount > 0 ? (
-                    <span className="text-[var(--accent)]">
+                    <span className="text-[var(--accent-soft-ink)]">
                       Đã điểm danh {s.markedCount}/{s.studentCount}
                     </span>
                   ) : (
@@ -303,14 +305,14 @@ export default function AttendancePage() {
                               <TD>
                                 <button
                                   type="button"
-                                  className="font-medium text-[var(--accent)]"
+                                  className="font-medium whitespace-nowrap text-[var(--accent-soft-ink)]"
                                   onClick={() => router.push(`/students/${s.studentId}`)}
                                 >
                                   {s.studentName}
                                 </button>
                                 {s.note && <span className="block text-xs text-[var(--ink-muted)]">{s.note}</span>}
                               </TD>
-                              <TD>{s.studentCode}</TD>
+                              <TD className="whitespace-nowrap">{s.studentCode}</TD>
                               <TD>
                                 <div className="flex flex-wrap gap-1">
                                   {MARK_BUTTONS.map((b) => (
@@ -326,7 +328,7 @@ export default function AttendancePage() {
                                       }
                                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                                         current === b.value
-                                          ? "bg-[var(--accent)] text-white"
+                                          ? "bg-[var(--accent-soft-ink)] text-[var(--accent-ink)]"
                                           : "border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                                       }`}
                                     >

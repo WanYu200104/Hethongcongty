@@ -141,8 +141,8 @@ export default function ClassesPage() {
                   className="flex w-full flex-wrap items-baseline gap-x-3 py-2 text-left"
                   onClick={() => router.push(`/students/${s.id}`)}
                 >
-                  <span className="font-medium text-[var(--accent)]">{s.name}</span>
-                  <span className="text-xs text-[var(--ink-muted)]">{s.code}</span>
+                  <span className="font-medium whitespace-nowrap text-[var(--accent-soft-ink)]">{s.name}</span>
+                  <span className="whitespace-nowrap text-xs text-[var(--ink-muted)]">{s.code}</span>
                   <span className="text-xs text-[var(--ink-muted)]">{(s.classNames ?? []).join(", ")}</span>
                   {s.totalDebt > 0 && (
                     <span className="text-xs font-medium text-[var(--danger)]">Còn nợ {formatVND(s.totalDebt)}</span>
@@ -177,7 +177,7 @@ export default function ClassesPage() {
               {classes.map((c) => (
                 <TR key={c.id} onClick={() => router.push(`/classes/${c.id}`)} className="cursor-pointer">
                   <TD>
-                    <span className="font-medium text-[var(--accent)]">{c.name}</span>
+                    <span className="font-medium whitespace-nowrap text-[var(--accent-soft-ink)]">{c.name}</span>
                     <span className="block text-xs text-[var(--ink-muted)]">
                       {(c.slots || [])
                         .map((s) => `${weekdayName(s.weekday)} ${s.startTime}–${s.endTime}`)
@@ -186,17 +186,27 @@ export default function ClassesPage() {
                   </TD>
                   <TD>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                      className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${
                         c.type === "Tự mở"
-                          ? "bg-[#C79A3B]/20 text-[#854d0e]"
-                          : "bg-[#7C4A21]/10 text-[var(--accent)]"
+                          ? "bg-[var(--badge-open-bg)] text-[var(--badge-open-text)]"
+                          : "bg-[var(--badge-linked-bg)] text-[var(--badge-linked-text)]"
                       }`}
                     >
                       {c.type === "Tự mở" ? "Tự mở" : "Liên kết"}
                     </span>
                   </TD>
-                  <TD>{(c.teachers || []).filter((t) => t.role !== "Trợ giảng").map((t) => t.staffName).join(", ") || "—"}</TD>
-                  <TD>{(c.teachers || []).filter((t) => t.role === "Trợ giảng").map((t) => t.staffName).join(", ") || "—"}</TD>
+                  <TD>
+                    {(c.teachers || []).filter((t) => t.role !== "Trợ giảng").map((t) => (
+                      <span key={t.staffName} className="block whitespace-nowrap">{t.staffName}</span>
+                    ))}
+                    {(c.teachers || []).filter((t) => t.role !== "Trợ giảng").length === 0 && "—"}
+                  </TD>
+                  <TD>
+                    {(c.teachers || []).filter((t) => t.role === "Trợ giảng").map((t) => (
+                      <span key={t.staffName} className="block whitespace-nowrap">{t.staffName}</span>
+                    ))}
+                    {(c.teachers || []).filter((t) => t.role === "Trợ giảng").length === 0 && "—"}
+                  </TD>
                   <TD align="right" className="tabular-nums">
                     {c.studentCount}
                   </TD>
@@ -227,17 +237,17 @@ export default function ClassesPage() {
               <tbody>
                 {unmatched.map((u) => (
                   <TR key={u.id}>
-                    <TD className="font-medium">{u.studentName}</TD>
-                    <TD>{u.className}</TD>
-                    <TD>{fmtDate(u.date)}</TD>
+                    <TD className="font-medium whitespace-nowrap">{u.studentName}</TD>
+                    <TD className="whitespace-nowrap">{u.className}</TD>
+                    <TD className="whitespace-nowrap">{fmtDate(u.date)}</TD>
                     <TD align="right" className="tabular-nums">
                       {formatVND(u.amount)}
                     </TD>
-                    <TD className="text-[var(--ink-muted)]">{u.note}</TD>
+                    <TD className="text-[var(--ink-muted)]"><span className="block max-w-[300px]">{u.note}</span></TD>
                     <TD align="right" className="whitespace-nowrap">
                       <button
                         type="button"
-                        className="mr-2 text-sm text-[var(--accent)]"
+                        className="mr-2 text-sm text-[var(--accent-soft-ink)]"
                         onClick={() => {
                           setResolveTarget(u.id);
                           setResolveEnrollment("");

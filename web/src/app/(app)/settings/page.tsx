@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, toast } from "@/components/ui";
+import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, Select, toast } from "@/components/ui";
 import { TopBarActions } from "@/components/TopBarActions";
 import { formatVND } from "@/components/ui/format";
 import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
@@ -111,7 +111,7 @@ function SettingInput({
   const suffix = kind === "currency" ? "₫" : kind === "percent" ? "%" : null;
   const display = kind === "currency" ? groupDigits(value) : value;
   return (
-    <div className="flex h-11 items-center rounded-[14px] bg-[var(--surface-subtle)] transition-all duration-150 ease-[var(--ease-snap)] focus-within:bg-[var(--surface-sheet)] focus-within:shadow-[var(--accent-focus-ring)]">
+    <div className="flex h-11 items-center rounded-[14px] bg-[var(--surface-subtle)] transition-all duration-150 ease-[var(--ease-snap)] focus-within:bg-[var(--surface-sheet)] focus-within:shadow-[0 0 0 3px var(--accent-ring)]">
       <input
         id={id}
         className="tnum h-full min-w-0 flex-1 bg-transparent px-3.5 text-[14px] text-[var(--ink-primary)] outline-none"
@@ -428,7 +428,7 @@ export default function SettingsPage() {
         <button
           type="button"
           className={`btn-primary transition-shadow duration-200 ${
-            dirty ? "shadow-[0_0_0_3px_var(--focus-halo),var(--accent-shadow)]" : ""
+            dirty ? "shadow-[0_0_0_3px_var(--focus-halo),0 6px 16px var(--accent-ring)]" : ""
           }`}
           onClick={saveSettings}
           disabled={saving || loading}
@@ -487,7 +487,7 @@ export default function SettingsPage() {
             </SettingSection>
           ))}
 
-          <div className="rounded-[22px] border-2 border-[var(--accent)] bg-[#7C4A21]/5 p-4">
+          <div className="rounded-[22px] border-2 border-[var(--accent-soft-ink)] bg-[var(--accent-soft-bg)] p-4">
             <p className="text-[14px] text-[var(--ink-primary)]">
               <b>Lịch học cố định, phòng và giá phòng của từng lớp</b> được thiết lập riêng cho từng lớp trong mục{" "}
               <b>Thiết lập lớp học</b> bên dưới (hoặc qua mục Lớp học). Hệ thống tự sinh lưới nghiệm thu phòng theo tháng
@@ -515,16 +515,16 @@ export default function SettingsPage() {
                 <tbody>
                   {classes.map((c) => (
                     <tr key={c.id} className="border-b border-[var(--hairline)] last:border-0">
-                      <td className="px-4 py-2.5 font-medium">{c.name}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 font-medium">{c.name}</td>
                       <td className="px-4 py-2.5 text-[var(--ink-muted)]">
                         {c.slots.length
-                          ? c.slots
-                              .map((s) => {
-                                const teacher = s.teacherId != null ? staffById.get(s.teacherId) : undefined;
-                                const price = s.roomPrice || roomById.get(s.roomId)?.defaultPrice || 0;
-                                return `${WEEKDAY_NAMES[s.weekday]} ${s.startTime}–${s.endTime} · ${teacher || "—"} · ${s.roomName || "—"} · ${formatVND(price)}`;
-                              })
-                              .join("; ")
+                          ? c.slots.map((s) => {
+                              const teacher = s.teacherId != null ? staffById.get(s.teacherId) : undefined;
+                              const price = s.roomPrice || roomById.get(s.roomId)?.defaultPrice || 0;
+                              return `${WEEKDAY_NAMES[s.weekday]} ${s.startTime}–${s.endTime} · ${teacher || "—"} · ${s.roomName || "—"} · ${formatVND(price)}`;
+                            }).map((line, i) => (
+                              <span key={i} className="block whitespace-nowrap">{line}</span>
+                            ))
                           : "Chưa set lịch"}
                       </td>
                       <td className="px-4 py-2.5 text-right">
@@ -559,13 +559,17 @@ export default function SettingsPage() {
                 <input id="hol-name" className="input" value={holName} onChange={(e) => setHolName(e.target.value)} placeholder="VD: Nghỉ lễ 2/9" />
               </div>
               <div>
-                <label className="label" htmlFor="hol-class">Phạm vi</label>
-                <select id="hol-class" className="input w-56" value={holClassId} onChange={(e) => setHolClassId(e.target.value)}>
-                  <option value="">Nghỉ chung toàn trung tâm</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>Riêng lớp {c.name}</option>
-                  ))}
-                </select>
+                <label className="label">Phạm vi</label>
+                <Select
+                  value={holClassId}
+                  options={[
+                    { value: "", label: "Nghỉ chung toàn trung tâm" },
+                    ...classes.map((c) => ({ value: String(c.id), label: `Riêng lớp ${c.name}` })),
+                  ]}
+                  onChange={(v) => setHolClassId(String(v))}
+                  ariaLabel="Phạm vi ngày nghỉ"
+                  className="w-56"
+                />
               </div>
               <button type="submit" className="btn-ghost" disabled={countAttendanceMutation.isPending || addHolidayMutation.isPending}>
                 {countAttendanceMutation.isPending ? "Đang kiểm tra..." : "Thêm ngày nghỉ"}
@@ -596,7 +600,7 @@ export default function SettingsPage() {
                 {holidays.map((h) => (
                   <div key={h.id} className="group flex items-center gap-3 px-5 py-3.5">
                     <span className="tnum w-28 shrink-0 text-[14px] text-[var(--ink-primary)]">{fmtDate(h.date)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--ink-primary)]">{h.name}</span>
+                    <span className="min-w-0 flex-1 text-[14px] text-[var(--ink-primary)]">{h.name}</span>
                     <span className="shrink-0 text-[13px] text-[var(--ink-muted)]">
                       {h.classId == null
                         ? "Nghỉ chung toàn trung tâm"
@@ -634,8 +638,8 @@ export default function SettingsPage() {
                 {rooms.map((r) => (
                   <div key={r.id} className="group flex items-center gap-3 px-5 py-3.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-medium text-[var(--ink-primary)]">{r.name}</span>
-                      <span className="mt-0.5 block truncate text-[13px] text-[var(--ink-muted)]">{r.gridLabel}</span>
+                      <span className="block text-[14px] font-medium text-[var(--ink-primary)]">{r.name}</span>
+                      <span className="mt-0.5 block text-[13px] text-[var(--ink-muted)]">{r.gridLabel}</span>
                     </span>
                     <span className="tnum shrink-0 text-[14px] text-[var(--ink-primary)]">{formatVND(r.defaultPrice)}</span>
                     <span className="flex shrink-0 justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">

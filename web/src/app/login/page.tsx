@@ -41,7 +41,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4">
       <div className="w-full max-w-[360px]">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--accent)] text-[22px] font-semibold text-white">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--accent-soft-ink)] text-[22px] font-semibold text-[var(--accent-ink)]">
             Đ
           </div>
           <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--ink-primary)]">

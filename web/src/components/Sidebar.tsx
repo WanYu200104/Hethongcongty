@@ -309,9 +309,12 @@ export default function Sidebar({
             : "md:w-[252px]"
         }`}
       >
-        {/* Brand header: 32×32 glossy espresso monogram Đ + "Đắc Thành" 16px */}
+        {/* Brand header: 32×32 accent monogram Đ + "Đắc Thành" 16px */}
         <div className="mb-2 flex h-11 shrink-0 items-center gap-2.5 px-1">
-          <div className="glossy-espresso flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold text-white">
+          <div
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold"
+            style={{ background: "var(--accent-bg)", color: "var(--accent-ink)" }}
+          >
             Đ
           </div>
           <p className="min-w-0 flex-1 truncate text-[16px] font-semibold text-[var(--ink-primary)]">
@@ -419,7 +422,7 @@ export default function Sidebar({
               >
                 <span>Sáng / Tối</span>
                 <span
-                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-150 ${dark ? "bg-[var(--accent)]" : "bg-[var(--border-default)]"}`}
+                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-150 ${dark ? "bg-[var(--accent-soft-ink)]" : "bg-[var(--border-default)]"}`}
                   aria-hidden="true"
                 >
                   <span

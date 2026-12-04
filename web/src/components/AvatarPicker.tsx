@@ -56,8 +56,8 @@ export function AvatarBadge({
   return (
     <span
       aria-hidden="true"
-      className="glossy-espresso flex shrink-0 items-center justify-center rounded-full text-white"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
+      className="flex shrink-0 items-center justify-center rounded-full"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.45), background: "var(--accent-bg)", color: "var(--accent-ink)" }}
     >
       {initial}
     </span>

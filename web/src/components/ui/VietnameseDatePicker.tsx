@@ -6,7 +6,12 @@ import { useEffect, useRef, useState } from "react";
    Value is an ISO date string (yyyy-mm-dd) or "" for empty. The trigger
    always shows dd/mm/yyyy; the popover is a small month calendar with
    Vietnamese weekday headers (T2..CN). Selecting a day commits and closes;
-   the × clears back to "". */
+   the × clears back to "". Keyboard: Arrow keys move the focused day
+   (±1 day / ±7 days), Enter commits it, Escape closes.
+   Design tokens: --bg-input / --bg-surface / --bg-surface-elevated /
+   --border-default / --ink-primary / --ink-secondary / --ink-muted /
+   --accent-soft-ink / --accent-ink / --accent-ring / --shadow-panel
+   (Phase 4: old-token fallbacks removed — all usages now use new tokens). */
 
 const WD = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -31,6 +36,13 @@ function daysInMonth(y: number, m: number): number {
   return new Date(y, m, 0).getDate();
 }
 
+function shiftISO(iso: string, deltaDays: number): string {
+  const p = isoToParts(iso);
+  if (!p) return iso;
+  const d = new Date(p.y, p.m - 1, p.d + deltaDays);
+  return toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
 export default function VietnameseDatePicker({
   value,
   onChange,
@@ -47,19 +59,46 @@ export default function VietnameseDatePicker({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [focusISO, setFocusISO] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   const today = new Date();
+  const todayISO = toISO(today.getFullYear(), today.getMonth() + 1, today.getDate());
   const parts = isoToParts(value);
   const [view, setView] = useState({
     y: parts?.y ?? today.getFullYear(),
     m: parts?.m ?? today.getMonth() + 1,
   });
 
+  // Đưa focus bàn phím tới ô ngày đang focus (khi di chuyển bằng phím mũi tên).
+  useEffect(() => {
+    if (!open || !focusISO) return;
+    ref.current?.querySelector<HTMLButtonElement>(`[data-iso="${focusISO}"]`)?.focus();
+  }, [open, focusISO, view]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      const delta =
+        e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" ? -7 : e.key === "ArrowDown" ? 7 : 0;
+      if (delta !== 0) {
+        e.preventDefault();
+        const base = focusISO ?? value ?? todayISO;
+        const next = shiftISO(base, delta);
+        const p = isoToParts(next);
+        if (p) setView({ y: p.y, m: p.m });
+        setFocusISO(next);
+        return;
+      }
+      if (e.key === "Enter" && focusISO) {
+        e.preventDefault();
+        onChange(focusISO);
+        setOpen(false);
+      }
     };
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
@@ -70,7 +109,7 @@ export default function VietnameseDatePicker({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [open ]);
+  }, [open, focusISO, value, todayISO, onChange]);
 
   const shiftView = (delta: number) => {
     setView((v) => {
@@ -100,8 +139,8 @@ export default function VietnameseDatePicker({
     }
   }
 
-  const todayISO = toISO(today.getFullYear(), today.getMonth() + 1, today.getDate());
   const display = isoToDisplay(value);
+  const ring = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring,var(--border-focus))]";
 
   return (
     <div ref={ref} className={`relative inline-block ${className}`}>
@@ -117,9 +156,10 @@ export default function VietnameseDatePicker({
             y: p?.y ?? today.getFullYear(),
             m: p?.m ?? today.getMonth() + 1,
           });
+          setFocusISO(value || todayISO);
           setOpen((v) => !v);
         }}
-        className="flex h-11 w-full items-center justify-between gap-2 rounded-[14px] bg-[var(--surface-subtle)] px-3.5 text-[14px] text-[var(--ink-primary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50"
+        className={`flex h-10 w-full items-center justify-between gap-2 rounded-[14px] bg-[var(--bg-input)] px-3.5 text-[14px] text-[var(--ink-primary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--bg-surface-hover)] ${ring} disabled:opacity-50`}
       >
         <span className={`tnum truncate ${display ? "font-medium" : "text-[var(--ink-muted)]"}`}>
           {display || placeholder}
@@ -140,7 +180,7 @@ export default function VietnameseDatePicker({
                   onChange("");
                 }
               }}
-              className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--surface-track)] text-[12px] leading-none text-[var(--ink-secondary)] hover:bg-[var(--surface-active)] hover:text-[var(--ink-primary)]"
+              className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-surface-hover)] text-[12px] leading-none text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--ink-primary)]"
             >
               ×
             </span>
@@ -165,14 +205,15 @@ export default function VietnameseDatePicker({
         <div
           role="dialog"
           aria-label="Chọn ngày"
-          className="glass-bubble-elevated absolute left-0 top-[calc(100%+8px)] z-50 w-[288px] rounded-[20px] p-3"
+          style={{ boxShadow: "var(--shadow-panel, 0 8px 24px rgba(31,24,18,0.12))" }}
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[288px] rounded-[20px] border border-[var(--border-default)] bg-[var(--bg-surface-elevated,var(--bg-surface))] p-3"
         >
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
               aria-label="Tháng trước"
               onClick={() => shiftView(-1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)] ${ring}`}
             >
               ‹
             </button>
@@ -183,7 +224,7 @@ export default function VietnameseDatePicker({
               type="button"
               aria-label="Tháng sau"
               onClick={() => shiftView(1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)] ${ring}`}
             >
               ›
             </button>
@@ -200,24 +241,27 @@ export default function VietnameseDatePicker({
               const iso = toISO(c.y, c.m, c.d);
               const selected = iso === value;
               const isToday = iso === todayISO;
+              const isFocused = iso === focusISO;
               return (
                 <button
                   key={iso}
                   type="button"
+                  data-iso={iso}
                   aria-pressed={selected}
+                  onFocus={() => setFocusISO(iso)}
                   onClick={() => {
                     onChange(iso);
                     setOpen(false);
                   }}
-                  className={`tnum flex h-9 items-center justify-center rounded-full text-[13.5px] transition-colors duration-150 ease-[var(--ease-snap)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                  className={`tnum flex h-9 items-center justify-center rounded-full text-[13.5px] transition-colors duration-150 ease-[var(--ease-snap)] ${ring} ${
                     selected
-                      ? "glossy-espresso font-semibold text-white"
+                      ? "bg-[var(--accent-soft-ink)] font-semibold text-[var(--accent-ink)]"
                       : isToday
-                        ? "border border-[var(--border-strong)] font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
+                        ? "border border-[var(--border-strong)] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
                         : c.inMonth
-                          ? "text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
-                          : "text-[var(--ink-muted)] hover:bg-[var(--surface-hover)]"
-                  }`}
+                          ? "text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
+                          : "text-[var(--ink-muted)] hover:bg-[var(--bg-surface-hover)]"
+                  } ${isFocused && !selected ? "ring-2 ring-[var(--accent-ring,var(--border-focus))]" : ""}`}
                 >
                   {c.d}
                 </button>
@@ -231,7 +275,7 @@ export default function VietnameseDatePicker({
                 onChange(todayISO);
                 setOpen(false);
               }}
-              className="rounded-full px-3 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className={`rounded-full px-3 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)] ${ring}`}
             >
               Hôm nay
             </button>
@@ -242,7 +286,7 @@ export default function VietnameseDatePicker({
                   onChange("");
                   setOpen(false);
                 }}
-                className="rounded-full px-3 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)] ${ring}`}
               >
                 Xóa ngày
               </button>

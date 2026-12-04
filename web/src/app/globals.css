@@ -10,50 +10,59 @@
                Sidebar, Top Bar, Popovers, Modals, Slide-Over Drawers,
                Floating Docks — NEVER blur on table rows / small cells)
      Plane 3 — soft panels (content surfaces, no blur)
-   NOTE: the "ĐẮC THÀNH OS" spec document itself is not in this repo, so
-   the hex values below are a faithful reconstruction from the spec's named
-   tokens + the existing warm-espresso palette. Token NAMES follow the spec.
+   NOTE (Phase 1, 2026-12-04; aliases removed Phase 4, 2026-12-04): the
+  canvas/surface/border/ink/accent tokens below are the user-supplied
+  values verbatim. The old warm-espresso (muddy-brown) palette is retired;
+  the old accent names were deleted in Phase 4 once every usage was
+  remapped to the new tokens. Token NAMES follow the spec.
    ========================================================================== */
 :root {
-  /* ---- Plane 1 — desk gradient (light: warm alabaster) ---- */
-  --bg-desk: #f4f1ea;
-  --bg-desk-gradient: linear-gradient(180deg, #f8f5ef 0%, #f2ede2 55%, #eae3d3 100%);
+  /* ---- New tokens (Phase 1) — user-supplied values, verbatim ---- */
+  --bg-canvas: #F4F3F0;
+  --bg-canvas-glow: radial-gradient(60% 45% at 20% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(244, 243, 240, 0) 100%);
+  --bg-sidebar: rgba(255, 254, 252, 0.78);
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FAF9F6;
+  --bg-surface-hover: #F3F1EC;
+  --bg-input: #F7F6F2;
+  --border-subtle: rgba(20, 18, 16, 0.065);
+  --border-default: rgba(20, 18, 16, 0.12);
+  --border-specular-top: rgba(255, 255, 255, 0.95);
+  --shadow-panel: 0 1px 0 0 inset rgba(255, 255, 255, 0.95), 0 12px 32px -14px rgba(20, 18, 16, 0.08), 0 0 0 1px rgba(20, 18, 16, 0.06);
+  --ink-primary: #111113;
+  --ink-secondary: #52525B;
+  --ink-muted: #8E8E98;
+  --accent-bg: linear-gradient(180deg, #4A3625 0%, #322317 100%);
+  --accent-bg-hover: linear-gradient(180deg, #3D2C1E 0%, #261A11 100%);
+  --accent-ink: #FFFFFF;
+  --accent-soft-bg: rgba(74, 54, 37, 0.08);
+  --accent-soft-ink: #4A3625;
+  --accent-ring: rgba(74, 54, 37, 0.35);
+
+  /* ---- Plane 1 — desk (alias onto canvas) ---- */
+  --bg-desk: var(--bg-canvas);
+  --bg-desk-gradient: var(--bg-canvas-glow), var(--bg-canvas);
 
   /* ---- Plane 2 — glass bubbles (light) ---- */
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-elevated: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(20, 18, 16, 0.08);
+  --glass-border: var(--border-subtle);
   --glass-ring: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --glass-shadow:
-    0 8px 32px rgba(46, 33, 24, 0.1),
-    0 2px 8px rgba(46, 33, 24, 0.06);
+    0 8px 32px rgba(20, 18, 16, 0.1),
+    0 2px 8px rgba(20, 18, 16, 0.06);
 
-  /* ---- Plane 3 — soft panels (light) ---- */
-  --surface-sheet: #fffdf9;
-  --surface-subtle: #f7f3ea;
-  --surface-hover: #f2ede1;
-  --surface-active: #eae3d2;
-  --surface-track: #ece7da;
-  --panel-shadow:
-    0 1px 2px rgba(46, 33, 24, 0.05),
-    0 8px 24px rgba(46, 33, 24, 0.06);
+  /* ---- Plane 3 — soft panels (light, aliased onto new surfaces) ---- */
+  --surface-sheet: var(--bg-surface);
+  --surface-subtle: var(--bg-surface-elevated);
+  --surface-hover: var(--bg-surface-hover);
+  --surface-active: var(--bg-surface-hover);
+  --surface-track: var(--bg-surface-hover);
+  --panel-shadow: var(--shadow-panel);
 
   /* ---- Hairlines ---- */
-  --hairline: rgba(20, 18, 16, 0.08);
+  --hairline: var(--border-subtle);
   --hairline-strong: rgba(20, 18, 16, 0.16);
-
-  /* ---- Ink hierarchy (light) ---- */
-  --ink-primary: #1c1a17;
-  --ink-secondary: #57534a;
-  --ink-muted: #8a8378;
-
-  /* ---- Espresso accent (light) ---- */
-  --accent: #3f2d1e;
-  --accent-hover: #2c1f14;
-  --accent-text: #ffffff;
-  --accent-gradient: linear-gradient(135deg, #5b4128 0%, #3f2d1e 55%, #2c1f14 100%);
-  --accent-shadow: 0 6px 16px rgba(63, 45, 30, 0.35);
-  --accent-focus-ring: 0 0 0 3px rgba(63, 45, 30, 0.18);
 
   /* ---- Semantic tints (light) ---- */
   --status-green-bg: #e7f5ec;
@@ -92,35 +101,28 @@
   --semantic-warning: #b45309;
   --semantic-danger: #dc2626;
   --semantic-info: #2563eb;
-  --focus-halo: rgba(63, 45, 30, 0.14);
+  --focus-halo: rgba(74, 54, 37, 0.14);
 
-  /* ---- OLD token names — aliases onto the new system so pages not yet
+  /* ---- Compat aliases onto the new system so pages not yet
      refactored keep rendering correctly. ---- */
-  --bg-sidebar: #faf9f6;
-  --bg-canvas: #f4f3ef;
-  --bg-panel: var(--surface-sheet);
-  --bg-panel-hover: var(--surface-hover);
-  --bg-input: var(--surface-sheet);
-  --bg-subtle: var(--surface-subtle);
-  --border-subtle: var(--hairline);
-  --border-default: rgba(20, 18, 16, 0.13);
+  --bg-panel: var(--bg-surface);
+  --bg-panel-hover: var(--bg-surface-hover);
+  --bg-subtle: var(--bg-surface-elevated);
   --border-strong: rgba(20, 18, 16, 0.24);
-  --bg-nav-active: var(--surface-sheet);
+  --bg-nav-active: var(--bg-surface);
 
   /* Legacy aliases */
   --bg-app: var(--bg-sidebar);
-  --bg-surface: var(--bg-panel);
-  --bg-surface-hover: var(--bg-panel-hover);
   --bg-surface-active: var(--bg-nav-active);
-  --border-focus: #3f2d1e;
+  --border-focus: #4A3625;
   --text-primary: var(--ink-primary);
   --text-secondary: var(--ink-secondary);
   --text-tertiary: var(--ink-muted);
-  --accent-soft: rgba(63, 45, 30, 0.08);
   --bg-chip: var(--bg-subtle);
   --chip-text: var(--ink-secondary);
   --row-hover: var(--bg-panel-hover);
   --footer-bg: var(--bg-canvas);
+
   /* Badges — "Tự mở" */
   --badge-open-bg: #fef3e2;
   --badge-open-text: #9a5b13;
@@ -133,47 +135,54 @@
   --badge-linked-dot: #486581;
 }
 
-/* Dark mode — Architectural Obsidian, warm (never muddy) */
+/* Dark mode — Architectural Obsidian (Phase 1 tokens, user-supplied) */
 .dark {
-  /* Plane 1 — desk gradient (dark: warm obsidian) */
-  --bg-desk: #100e0b;
-  --bg-desk-gradient: linear-gradient(180deg, #171310 0%, #12100c 55%, #0c0a08 100%);
+  /* ---- New tokens (Phase 1) — user-supplied values, verbatim ---- */
+  --bg-canvas: #09090B;
+  --bg-canvas-glow: radial-gradient(60% 40% at 50% 0%, rgba(226, 185, 139, 0.06) 0%, rgba(9, 9, 11, 0) 100%);
+  --bg-sidebar: rgba(16, 16, 20, 0.82);
+  --bg-surface: #121216;
+  --bg-surface-elevated: #18181E;
+  --bg-surface-hover: #1E1E26;
+  --bg-input: #0E0E12;
+  --border-subtle: rgba(255, 255, 255, 0.065);
+  --border-default: rgba(255, 255, 255, 0.11);
+  --border-specular-top: rgba(255, 255, 255, 0.14);
+  --shadow-panel: 0 1px 0 0 inset rgba(255, 255, 255, 0.07), 0 12px 32px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.065);
+  --ink-primary: #FAFAFA;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #71717A;
+  --accent-bg: linear-gradient(180deg, #E8C59B 0%, #CFA26F 100%);
+  --accent-bg-hover: linear-gradient(180deg, #F0D2AE 0%, #D9AE7D 100%);
+  --accent-ink: #120E09;
+  --accent-soft-bg: rgba(226, 185, 139, 0.12);
+  --accent-soft-ink: #E8C59B;
+  --accent-ring: rgba(226, 185, 139, 0.35);
+
+  /* Plane 1 — desk (alias onto canvas) */
+  --bg-desk: var(--bg-canvas);
+  --bg-desk-gradient: var(--bg-canvas-glow), var(--bg-canvas);
 
   /* Plane 2 — glass bubbles (dark) */
-  --glass-bg: rgba(30, 26, 21, 0.55);
-  --glass-bg-elevated: rgba(36, 31, 26, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(18, 18, 22, 0.55);
+  --glass-bg-elevated: rgba(24, 24, 30, 0.72);
+  --glass-border: var(--border-subtle);
   --glass-ring: inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --glass-shadow:
     0 8px 32px rgba(0, 0, 0, 0.45),
     0 2px 8px rgba(0, 0, 0, 0.3);
 
-  /* Plane 3 — soft panels (dark) */
-  --surface-sheet: #1b1813;
-  --surface-subtle: #221e18;
-  --surface-hover: #2a251d;
-  --surface-active: #332d23;
-  --surface-track: #2c2721;
-  --panel-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 8px 24px rgba(0, 0, 0, 0.35);
+  /* Plane 3 — soft panels (dark, aliased onto new surfaces) */
+  --surface-sheet: var(--bg-surface);
+  --surface-subtle: var(--bg-surface-elevated);
+  --surface-hover: var(--bg-surface-hover);
+  --surface-active: var(--bg-surface-hover);
+  --surface-track: var(--bg-surface-hover);
+  --panel-shadow: var(--shadow-panel);
 
   /* Hairlines (dark) */
-  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline: var(--border-subtle);
   --hairline-strong: rgba(255, 255, 255, 0.16);
-
-  /* Ink hierarchy (dark) */
-  --ink-primary: #f5f2ec;
-  --ink-secondary: #b3aa9c;
-  --ink-muted: #7d766a;
-
-  /* Espresso accent (dark — lightened so it reads on obsidian) */
-  --accent: #c89b6e;
-  --accent-hover: #d9b183;
-  --accent-text: #171310;
-  --accent-gradient: linear-gradient(135deg, #d9b183 0%, #c89b6e 55%, #a98a5f 100%);
-  --accent-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-  --accent-focus-ring: 0 0 0 3px rgba(200, 155, 110, 0.25);
 
   /* Semantic tints (dark — translucent on obsidian) */
   --status-green-bg: rgba(34, 197, 94, 0.14);
@@ -204,33 +213,26 @@
   --semantic-warning: #f59e0b;
   --semantic-danger: #ef4444;
   --semantic-info: #60a5fa;
-  --focus-halo: rgba(200, 155, 110, 0.25);
+  --focus-halo: rgba(226, 185, 139, 0.25);
 
-  /* OLD token aliases (dark) */
-  --bg-sidebar: #0f1114;
-  --bg-canvas: #0b0c0e;
-  --bg-panel: var(--surface-sheet);
-  --bg-panel-hover: var(--surface-hover);
-  --bg-input: #14110d;
-  --bg-subtle: var(--surface-subtle);
-  --border-subtle: var(--hairline);
-  --border-default: rgba(255, 255, 255, 0.13);
+  /* Compat aliases (dark) onto the new system */
+  --bg-panel: var(--bg-surface);
+  --bg-panel-hover: var(--bg-surface-hover);
+  --bg-subtle: var(--bg-surface-elevated);
   --border-strong: rgba(255, 255, 255, 0.24);
-  --bg-nav-active: var(--surface-sheet);
+  --bg-nav-active: var(--bg-surface);
 
   --bg-app: var(--bg-sidebar);
-  --bg-surface: var(--bg-panel);
-  --bg-surface-hover: var(--bg-panel-hover);
   --bg-surface-active: var(--bg-nav-active);
-  --border-focus: #c89b6e;
+  --border-focus: #E8C59B;
   --text-primary: var(--ink-primary);
   --text-secondary: var(--ink-secondary);
   --text-tertiary: var(--ink-muted);
-  --accent-soft: rgba(200, 155, 110, 0.14);
   --bg-chip: #1a1d22;
   --chip-text: #a1a7b3;
   --row-hover: var(--bg-panel-hover);
   --footer-bg: var(--bg-canvas);
+
   --badge-open-bg: rgba(245, 158, 11, 0.14);
   --badge-open-text: #fbbf24;
   --badge-open-border: rgba(245, 158, 11, 0.25);
@@ -298,12 +300,12 @@ body {
   box-shadow: var(--panel-shadow);
 }
 
-/* Glossy espresso monogram / active pill */
+/* Glossy accent monogram / active pill (Phase 1: new accent tokens) */
 .glossy-espresso {
-  background: var(--accent-gradient);
+  background: var(--accent-bg);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    var(--accent-shadow);
+    0 6px 16px var(--accent-ring);
 }
 
 /* Thin, hover-revealed scrollbars (6px, transparent track) */
@@ -367,14 +369,14 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Skeleton pulse — warm stone (light) / obsidian (dark), never harsh gray */
+/* Skeleton pulse — neutral stone (light) / obsidian (dark), never harsh gray */
 @keyframes skeleton-pulse {
   0%,
   100% {
-    background-color: #ece7dd;
+    background-color: #edebe8;
   }
   50% {
-    background-color: #e0d8c8;
+    background-color: #e2e1de;
   }
 }
 .dark .skeleton {
@@ -429,26 +431,26 @@ body {
     height: 2.5rem;
     padding: 0 1rem;
     border-radius: 9999px;
-    background: var(--accent-gradient);
-    color: var(--accent-text);
+    background: var(--accent-bg);
+    color: var(--accent-ink);
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
-    box-shadow: var(--accent-shadow);
+    box-shadow: 0 6px 16px var(--accent-ring);
     transition:
       background-color 150ms cubic-bezier(0.2, 0, 0, 1),
       transform 150ms cubic-bezier(0.2, 0, 0, 1),
       box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
   }
   .btn-primary:hover {
-    background: var(--accent-hover);
+    background: var(--accent-bg-hover);
   }
   .btn-primary:active {
     transform: scale(0.985);
   }
   .btn-primary:focus-visible {
     outline: none;
-    box-shadow: var(--accent-focus-ring);
+    box-shadow: 0 0 0 3px var(--accent-ring);
   }
   .btn-primary:disabled {
     opacity: 0.5;

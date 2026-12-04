@@ -124,7 +124,7 @@ export function VietnameseMonthPicker({
         <div
           role="dialog"
           aria-label="Chọn tháng"
-          className={`absolute left-0 top-[calc(100%+4px)] z-30 w-64 rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-3 shadow-[0_8px_24px_rgba(24,20,16,0.12)] ${TRANSITION_PANEL}`}
+          className={`absolute left-0 top-[calc(100%+4px)] z-30 w-64 rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-3 shadow-[var(--shadow-panel)] ${TRANSITION_PANEL}`}
         >
           <div className="mb-2 flex items-center justify-between">
             <button
@@ -162,7 +162,7 @@ export function VietnameseMonthPicker({
                   }}
                   className={`rounded-md px-2 py-2 text-center text-[13px] tabular-nums ${TRANSITION_FAST} ${FOCUS_RING} ${
                     isSelected
-                      ? "bg-[var(--accent)] font-medium text-white"
+                      ? "bg-[var(--accent-soft-ink)] font-medium text-[var(--accent-ink)]"
                       : isCurrent
                         ? "border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
                         : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
@@ -226,7 +226,7 @@ export function KpiGrid({ items }: { items: KpiPanelItem[] }) {
       {items.map((it) => (
         <div
           key={it.label}
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] [container-type:inline-size]"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[var(--shadow-panel)] [container-type:inline-size]"
         >
           <div className="text-[13.5px] text-[var(--ink-muted)]">{it.label}</div>
           <div className="mt-2 whitespace-nowrap text-[min(32px,9cqw)] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
@@ -626,7 +626,7 @@ export function InfoTip({ children }: { children: ReactNode }) {
       {open && (
         <span
           role="tooltip"
-          className={`absolute left-1/2 top-[calc(100%+6px)] z-30 w-max max-w-xs -translate-x-1/2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-2.5 text-[12.5px] leading-snug text-[var(--ink-secondary)] shadow-[0_8px_24px_rgba(24,20,16,0.12)] ${TRANSITION_PANEL}`}
+          className={`absolute left-1/2 top-[calc(100%+6px)] z-30 w-max max-w-xs -translate-x-1/2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-2.5 text-[12.5px] leading-snug text-[var(--ink-secondary)] shadow-[var(--shadow-panel)] ${TRANSITION_PANEL}`}
         >
           {children}
         </span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch, Modal, toast } from "@/components/ui";
+import { apiFetch, Modal, Select, toast } from "@/components/ui";
 import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 
 /* Form nhân sự — đúng các trường của hệ gốc (StaffFormModal): vai trò chọn
@@ -95,12 +95,13 @@ export default function StaffFormModal({
             <input id="sf-name" className="input" required value={form.name} onChange={(e) => set("name", e.target.value)} />
           </div>
           <div>
-            <label className="label" htmlFor="sf-role">Vai trò</label>
-            <select id="sf-role" className="input" value={form.role} onChange={(e) => set("role", e.target.value)}>
-              {ROLE_OPTIONS.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
+            <label className="label">Vai trò</label>
+            <Select
+              value={form.role}
+              options={ROLE_OPTIONS.map((r) => ({ value: r, label: r }))}
+              onChange={(v) => set("role", String(v))}
+              ariaLabel="Vai trò"
+            />
           </div>
           <div>
             <label className="label" htmlFor="sf-subject">Môn dạy</label>
@@ -123,12 +124,13 @@ export default function StaffFormModal({
             <VietnameseDatePicker value={form.startDate} onChange={(v) => set("startDate", v)} ariaLabel="Ngày bắt đầu làm việc" className="w-full" />
           </div>
           <div>
-            <label className="label" htmlFor="sf-status">Trạng thái làm việc</label>
-            <select id="sf-status" className="input" value={form.status} onChange={(e) => set("status", e.target.value)}>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+            <label className="label">Trạng thái làm việc</label>
+            <Select
+              value={form.status}
+              options={STATUS_OPTIONS.map((s) => ({ value: s, label: s }))}
+              onChange={(v) => set("status", String(v))}
+              ariaLabel="Trạng thái làm việc"
+            />
           </div>
           <div>
             <label className="label" htmlFor="sf-salary">Lương mặc định/buổi (đ)</label>

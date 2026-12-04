@@ -231,10 +231,10 @@ function SettlementTable({ data }: { data: SettlementData }) {
               <tbody>
                 {data.rows.map((r) => (
                   <TR key={r.classId}>
-                    <TD className="font-medium">
-                      {r.className}
+                    <TD>
+                      <span className="font-medium whitespace-nowrap">{r.className}</span>
                       {r.salaryOnly && (
-                        <span className="ml-2 rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs font-normal text-[var(--ink-muted)]">
+                        <span className="mt-0.5 block w-fit whitespace-nowrap rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs font-normal text-[var(--ink-muted)]">
                           {r.classType === "tu_mo" ? "Lớp tự mở — chỉ lương" : "Giáo viên thứ hai — chỉ lương"}
                         </span>
                       )}
@@ -248,7 +248,7 @@ function SettlementTable({ data }: { data: SettlementData }) {
                     <TD align="right">−{formatVND(r.teacherSalary)}</TD>
                     <TD align="right">{r.salaryOnly ? "—" : `−${formatVND(r.taSalary)}`}</TD>
                     <TD align="right">
-                      <span className={`tnum font-medium ${r.amountDue < 0 ? "text-[var(--accent)]" : ""}`}>
+                      <span className={`tnum font-medium ${r.amountDue < 0 ? "text-[var(--accent-soft-ink)]" : ""}`}>
                         {formatVND(r.amountDue)}
                       </span>
                     </TD>
@@ -349,11 +349,16 @@ function TransferFormModal({ staffId, onClose }: { staffId: number; onClose: () 
           <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày nộp hoàn" className="w-full" />
         </div>
         <div>
-          <label className="label" htmlFor="tf-kind">Loại</label>
-          <select id="tf-kind" className="input" value={direction} onChange={(e) => setDirection(e.target.value as "nop" | "hoan")}>
-            <option value="nop">Giáo viên nộp cho trung tâm</option>
-            <option value="hoan">Trung tâm hoàn cho giáo viên</option>
-          </select>
+          <label className="label">Loại</label>
+          <Select
+            value={direction}
+            options={[
+              { value: "nop", label: "Giáo viên nộp cho trung tâm" },
+              { value: "hoan", label: "Trung tâm hoàn cho giáo viên" },
+            ]}
+            onChange={(v) => setDirection(v as "nop" | "hoan")}
+            ariaLabel="Loại"
+          />
         </div>
         <div>
           <label className="label" htmlFor="tf-amount">Số tiền (đ)</label>

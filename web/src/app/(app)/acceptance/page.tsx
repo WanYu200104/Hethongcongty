@@ -420,8 +420,8 @@ export default function AcceptancePage() {
                       style={{ gridTemplateColumns: gridCols }}
                     >
                       <div className="sticky left-0 z-20 border-r border-[var(--border-subtle)] bg-[var(--surface-sheet)] px-3 py-3 align-top">
-                        <p className="text-[15px] font-semibold text-[var(--ink-primary)]">{row.roomName}</p>
-                        <p className="tnum mt-0.5 text-[13px] text-[var(--ink-muted)]">
+                        <p className="whitespace-nowrap text-[15px] font-semibold text-[var(--ink-primary)]">{row.roomName}</p>
+                        <p className="tnum mt-0.5 whitespace-nowrap text-[13px] text-[var(--ink-muted)]">
                           {row.price !== undefined ? `${fmtMoney(row.price)} / buổi` : "—"}
                         </p>
                       </div>
@@ -456,7 +456,7 @@ export default function AcceptancePage() {
                                   {s.startTime} – {s.endTime}
                                 </span>
                                 {s.teacherName && (
-                                  <span className="truncate text-[12.5px] text-[var(--ink-muted)]">
+                                  <span className="text-[12.5px] leading-snug text-[var(--ink-muted)]">
                                     {s.teacherName}
                                   </span>
                                 )}
@@ -651,9 +651,9 @@ export default function AcceptancePage() {
               <tbody>
                 {orphans.map((o) => (
                   <TR key={o.overrideId}>
-                    <TD>{o.className}</TD>
-                    <TD className="tabular-nums">{o.date}</TD>
-                    <TD>{o.reason}</TD>
+                    <TD className="whitespace-nowrap">{o.className}</TD>
+                    <TD className="whitespace-nowrap tabular-nums">{o.date}</TD>
+                    <TD><span className="block max-w-[320px]">{o.reason}</span></TD>
                     <TD align="right">
                       <button type="button" className="btn-ghost" disabled={busy} onClick={() => doDeleteOverride(o.overrideId)}>
                         Xóa
@@ -692,11 +692,11 @@ export default function AcceptancePage() {
               ariaLabel="Phòng mới"
             />
             <label className="mt-3 flex items-center gap-2 text-sm text-[var(--ink-secondary)]">
-              <input type="checkbox" checked={applyFollowing} onChange={(e) => setApplyFollowing(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+              <input type="checkbox" checked={applyFollowing} onChange={(e) => setApplyFollowing(e.target.checked)} className="h-4 w-4 accent-[var(--accent-soft-ink)]" />
               Áp dụng cho các tuần sau (cùng buổi này)
             </label>
             <label className="mt-2 flex items-center gap-2 text-sm text-[var(--ink-secondary)]">
-              <input type="checkbox" checked={alsoDefault} onChange={(e) => setAlsoDefault(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+              <input type="checkbox" checked={alsoDefault} onChange={(e) => setAlsoDefault(e.target.checked)} className="h-4 w-4 accent-[var(--accent-soft-ink)]" />
               Đồng thời đổi phòng mặc định của lớp
             </label>
             <button type="button" className="btn-primary mt-3" disabled={busy || roomId === ""} onClick={doRoomChange}>
@@ -743,7 +743,7 @@ function RoomRowsTable({ rows }: { rows: RoomRow[] }) {
       <tbody>
         {rows.map((r, i) => (
           <TR key={i}>
-            <TD>{r.roomLabel ?? r.roomName ?? "—"}</TD>
+            <TD className="whitespace-nowrap">{r.roomLabel ?? r.roomName ?? "—"}</TD>
             <TD align="right">{r.count ?? 0}</TD>
             <TD align="right">{fmtMoney(r.amount)}</TD>
           </TR>
@@ -777,7 +777,7 @@ function B5Section({ title, sec }: { title: string; sec?: B5SectionData }) {
           <tbody>
             {rows.map((r, i) => (
               <TR key={r.key ?? i}>
-                <TD className="font-medium">{r.label ?? "—"}</TD>
+                <TD className="font-medium whitespace-nowrap">{r.label ?? "—"}</TD>
                 <TD align="right">{r.count ?? 0}</TD>
                 <TD align="right">{r.unitPrice != null ? fmtMoney(r.unitPrice) : "—"}</TD>
                 <TD align="right">
@@ -785,7 +785,7 @@ function B5Section({ title, sec }: { title: string; sec?: B5SectionData }) {
                 </TD>
                 <TD align="right">{fmtMoney(r.amountBeforeVat)}</TD>
                 <TD align="right">{fmtMoney(r.amountAfterVat)}</TD>
-                <TD className="text-[13px] text-[var(--ink-muted)]">{r.note ?? ""}</TD>
+                <TD className="text-[13px] text-[var(--ink-muted)]"><span className="block max-w-[280px]">{r.note ?? ""}</span></TD>
               </TR>
             ))}
           </tbody>
@@ -833,7 +833,7 @@ function GenericTable({
           <tbody>
             {rows.map((r, i) => (
               <TR key={i}>
-                <TD className="font-medium">{cellVal(r, nameKeys)}</TD>
+                <TD className="font-medium whitespace-nowrap">{cellVal(r, nameKeys)}</TD>
                 <TD align="right">
                   {numVal(r, ["count", "totalCount", "sessions", "sessionCount"]) ?? "—"}
                 </TD>

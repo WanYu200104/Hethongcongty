@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmptyState, apiFetch } from "@/components/ui";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 import {
   DataTable,
   TableSkeleton,
@@ -205,7 +206,7 @@ function MethodMultiSelect({
                 aria-label={`Lọc theo ${m}`}
                 checked={selected.includes(m)}
                 onChange={() => toggle(m)}
-                className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                className="h-4 w-4 shrink-0 accent-[var(--accent-soft-ink)]"
               />
               <span>{m}</span>
             </label>
@@ -431,8 +432,8 @@ export default function TuitionPage() {
           <h3 className="font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
           <p className="text-xs text-[var(--ink-muted)]">Mỗi dòng một khoản đóng, các trường cách nhau bằng dấu chấm phẩy: Họ tên học sinh; Tên lớp; Số tiền; Hình thức đóng ({(data?.methods ?? [...METHODS]).join(", ")}); Ghi chú (ghi chú có thể bỏ trống). Số tiền viết dạng 1200000 hoặc 1.200.000 đều được. Ngày đóng chung ở dưới áp dụng cho mọi dòng; dòng nào không khớp được học sinh trong lớp sẽ không được ghi và được báo lại kèm lý do.</p>
           <div className="max-w-xs">
-            <label className="label" htmlFor="bulk-date">Ngày đóng chung</label>
-            <input id="bulk-date" type="date" className="input" value={bulkDate} onChange={(e) => setBulkDate(e.target.value)} />
+            <label className="label">Ngày đóng chung</label>
+            <VietnameseDatePicker value={bulkDate} onChange={setBulkDate} ariaLabel="Ngày đóng chung" className="w-full" />
           </div>
           <textarea className="input min-h-[120px] font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1.500.000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
           {bulkErrors.length > 0 && (
@@ -461,11 +462,11 @@ export default function TuitionPage() {
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1">
             <span className="px-1 text-xs font-medium text-[var(--ink-muted)]">Từ ngày</span>
-            <input type="date" aria-label="Từ ngày" className="input w-[160px]" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+            <VietnameseDatePicker value={fromDate} onChange={setFromDate} ariaLabel="Từ ngày" className="w-[160px]" />
           </label>
           <label className="flex flex-col gap-1">
             <span className="px-1 text-xs font-medium text-[var(--ink-muted)]">Đến ngày</span>
-            <input type="date" aria-label="Đến ngày" className="input w-[160px]" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+            <VietnameseDatePicker value={toDate} onChange={setToDate} ariaLabel="Đến ngày" className="w-[160px]" />
           </label>
           <GlassFilterPill
             label="Lớp"
@@ -585,26 +586,26 @@ export default function TuitionPage() {
               {rows.map((r, i) => (
                 <TR key={r.id} onClick={() => router.push(`/students/${r.studentId}`)}>
                   <TD><span className="tnum text-[var(--ink-muted)]">{i + 1}</span></TD>
-                  <TD><span className="font-medium">{r.studentName}</span></TD>
-                  <TD>{r.className}</TD>
+                  <TD><span className="font-medium whitespace-nowrap">{r.studentName}</span></TD>
+                  <TD className="whitespace-nowrap">{r.className}</TD>
                   <TD><span className="whitespace-nowrap">{r.studySchedule || "—"}</span></TD>
-                  <TD>{r.teacherName || "—"}</TD>
+                  <TD className="whitespace-nowrap">{r.teacherName || "—"}</TD>
                   <TD><span className="whitespace-nowrap tnum">{fmtDateVN(r.date)}</span></TD>
-                  <TD>{r.period || "—"}</TD>
+                  <TD className="whitespace-nowrap">{r.period || "—"}</TD>
                   <TD align="right"><span className="font-medium">{formatVNDNumber(r.amount)}</span></TD>
                   <TD><span className="whitespace-nowrap">{r.method}</span></TD>
                   <TD>
                     <span
                       className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${
                         r.classType === "Tự mở"
-                          ? "bg-[#C79A3B]/20 text-[#854d0e]"
-                          : "bg-[#7C4A21]/10 text-[var(--accent)]"
+                          ? "bg-[var(--badge-open-bg)] text-[var(--badge-open-text)]"
+                          : "bg-[var(--badge-linked-bg)] text-[var(--badge-linked-text)]"
                       }`}
                     >
                       {r.classType === "Tự mở" ? "Tự mở" : "Liên kết"}
                     </span>
                   </TD>
-                  <TD><span className="text-[var(--ink-muted)]">{r.note || "—"}</span></TD>
+                  <TD><span className="block max-w-[300px] text-[var(--ink-muted)]">{r.note || "—"}</span></TD>
                   <TD align="right">{r.month}</TD>
                   <TD align="right">{r.year}</TD>
                   <TD align="right">{r.quarter}</TD>

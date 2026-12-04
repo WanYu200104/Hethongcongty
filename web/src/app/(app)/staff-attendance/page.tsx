@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, EmptyState, toast } from "@/components/ui";
+import { apiFetch, EmptyState, Select, toast } from "@/components/ui";
 import { formatVND } from "@/components/ui/format";
 import { TopBarActions } from "@/components/TopBarActions";
 import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
@@ -109,7 +109,7 @@ export default function StaffAttendancePage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {rows.map((r, ri) => (
                   <tr key={r.staffId} className="border-b border-[var(--hairline)] last:border-0 hover:bg-[var(--surface-hover)]">
                     <td className="sticky left-0 z-20 min-w-[160px] whitespace-nowrap border-r border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-1.5 shadow-[4px_0_12px_-6px_rgba(0,0,0,0.08)]">
                       <span className="block font-medium">{r.name}</span>
@@ -117,28 +117,26 @@ export default function StaffAttendancePage() {
                     </td>
                     {r.cells.map((c) => (
                       <td key={c.date} className="px-0.5 py-1 text-center">
-                        <select
-                          aria-label={`Chấm công ${r.name} ngày ${c.date}`}
-                          className={`w-full rounded border px-0.5 py-1 text-[11px] ${
+                        <Select
+                          ariaLabel={`Chấm công ${r.name} ngày ${c.date}`}
+                          size="sm"
+                          dropUp={ri >= rows.length / 2}
+                          popoverClassName="min-w-[132px]"
+                          buttonClassName={`flex h-7 w-full items-center justify-between gap-0.5 rounded border bg-[var(--bg-input)] px-0.5 py-1 text-[11px] ${
                             c.status === "unexcused"
                               ? "border-[#B3402A] text-[#B3402A]"
                               : c.status === "excused"
-                                ? "border-[#C79A3B]"
+                                ? "border-[#C79A3B] text-[var(--ink-primary)]"
                                 : c.status
-                                  ? "border-[var(--accent)]/50"
+                                  ? "border-[var(--accent-soft-ink)]/50 text-[var(--ink-primary)]"
                                   : "border-[var(--border-subtle)] text-[var(--ink-muted)]"
                           }`}
                           value={c.status}
-                          onChange={(e) =>
-                            mut.mutate({ staffId: r.staffId, date: c.date, status: e.target.value || "none" })
+                          options={STATUS_OPTIONS}
+                          onChange={(v) =>
+                            mut.mutate({ staffId: r.staffId, date: c.date, status: String(v) || "none" })
                           }
-                        >
-                          {STATUS_OPTIONS.map((o) => (
-                            <option key={o.value} value={o.value}>
-                              {o.label}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </td>
                     ))}
                     <td className="sticky right-[120px] z-20 min-w-[84px] border-l border-[var(--hairline)] bg-[var(--surface-sheet)] px-3 py-1.5 text-right shadow-[-4px_0_12px_-6px_rgba(0,0,0,0.08)]">

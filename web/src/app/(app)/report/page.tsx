@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { formatVND, VND } from "@/components/ui/format";
 import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import MonthPickerInput from "@/components/ui/MonthPickerInput";
 import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
 import { TopBarActions } from "@/components/TopBarActions";
 import {
@@ -108,9 +109,9 @@ export default function ReportPage() {
         {switching && (
           <span
             role="status"
-            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--surface)] px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] shadow-sm ring-1 ring-[var(--border-subtle)] md:flex"
+            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--bg-surface)] px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] shadow-sm ring-1 ring-[var(--border-subtle)] md:flex"
           >
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" aria-hidden />
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--accent-soft-ink)]" aria-hidden />
             Đang tải dữ liệu {monthLabel}…
           </span>
         )}
@@ -219,8 +220,8 @@ export default function ReportPage() {
               <tbody>
                 {(d.perClass ?? []).map((c) => (
                   <TR key={c.classId}>
-                    <TD className="font-medium">{c.className}</TD>
-                    <TD>{c.type === "tu_mo" ? "Tự mở" : "Liên kết"}</TD>
+                    <TD className="font-medium whitespace-nowrap">{c.className}</TD>
+                    <TD className="whitespace-nowrap">{c.type === "tu_mo" ? "Tự mở" : "Liên kết"}</TD>
                     <TD align="right">{c.sessions}</TD>
                     <TD align="right">{formatVND(c.tuitionDue)}</TD>
                     <TD align="right">{formatVND(c.collected)}</TD>
@@ -266,13 +267,13 @@ function ExpenseModal({ month, onClose }: { month: string; onClose: () => void }
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label className="label" htmlFor="exp-month">Tháng</label>
-          <input
+          <MonthPickerInput
             id="exp-month"
-            aria-label="Tháng chi phí chung"
-            type="month"
-            className="input"
+            ariaLabel="Tháng chi phí chung"
             value={m}
-            onChange={(e) => setM(e.target.value)}
+            onChange={setM}
+            placeholder="Chọn tháng"
+            className="w-full"
           />
         </div>
         <div>

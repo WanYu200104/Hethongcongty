@@ -6,6 +6,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { apiFetch, Select } from "@/components/ui";
 import { DataTable, THead, TR, TH, TD, VietnameseMonthPicker, type MonthValue } from "@/components/primitives";
 import { formatVND } from "@/components/ui/format";
+import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
 import ClassForm, { type ClassListItem } from "../ClassForm";
 
 export const dynamic = "force-dynamic";
@@ -188,7 +189,7 @@ export default function ClassDetailPage() {
         <h1 className="text-lg font-semibold text-[var(--ink-primary)]">{detail.name}</h1>
         <span
           className={`rounded px-1.5 py-0.5 text-xs font-medium ${
-            detail.type === "Tự mở" ? "bg-[#C79A3B]/20 text-[#854d0e]" : "bg-[#7C4A21]/10 text-[var(--accent)]"
+            detail.type === "Tự mở" ? "bg-[var(--badge-open-bg)] text-[var(--badge-open-text)]" : "bg-[var(--badge-linked-bg)] text-[var(--badge-linked-text)]"
           }`}
         >
           {detail.type}
@@ -258,7 +259,7 @@ export default function ClassDetailPage() {
             onClick={() => setTab(key)}
             className={`px-3 py-2 text-sm font-medium ${
               tab === key
-                ? "border-b-2 border-[var(--accent)] text-[var(--accent)]"
+                ? "border-b-2 border-[var(--accent-soft-ink)] text-[var(--accent-soft-ink)]"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             }`}
           >
@@ -305,8 +306,8 @@ export default function ClassDetailPage() {
                 {attendanceRows.map((row) => (
                   <TR key={row.enrollmentId}>
                     <TD>
-                      <span className="font-medium text-[var(--accent)]">{row.studentName}</span>
-                      <span className="block text-xs text-[var(--ink-muted)]">
+                      <span className="font-medium whitespace-nowrap text-[var(--accent-soft-ink)]">{row.studentName}</span>
+                      <span className="block whitespace-nowrap text-xs text-[var(--ink-muted)]">
                         {row.studentCode} · {row.status}
                       </span>
                     </TD>
@@ -470,11 +471,11 @@ function StudentsTab({
             {students.map((s) => (
               <TR key={s.enrollmentId} onClick={() => router.push(`/students/${s.id}`)} className="cursor-pointer">
                 <TD>
-                  <span className="font-medium text-[var(--accent)]">{s.name}</span>
-                  <span className="block text-xs text-[var(--ink-muted)]">{s.code}</span>
+                  <span className="font-medium whitespace-nowrap text-[var(--accent-soft-ink)]">{s.name}</span>
+                  <span className="block whitespace-nowrap text-xs text-[var(--ink-muted)]">{s.code}</span>
                 </TD>
-                <TD>{s.school || "—"}</TD>
-                <TD>{s.status}</TD>
+                <TD className="whitespace-nowrap">{s.school || "—"}</TD>
+                <TD className="whitespace-nowrap">{s.status}</TD>
                 <TD align="right" className="tabular-nums">
                   {s.sessions}
                 </TD>
@@ -611,19 +612,19 @@ function SessionsTab({
           <tbody>
             {detail.sessions.map((s) => (
               <TR key={`${s.date}-${s.slotId ?? "x"}`} className={s.isCancelled || s.cancelledByHoliday ? "opacity-60" : undefined}>
-                <TD>{fmtDate(s.date)}</TD>
-                <TD className="tabular-nums">
+                <TD className="whitespace-nowrap">{fmtDate(s.date)}</TD>
+                <TD className="whitespace-nowrap tabular-nums">
                   {s.startTime}–{s.endTime}
                 </TD>
-                <TD>{s.teacherName || "—"}</TD>
-                <TD>{s.online ? "Online" : s.roomName || "—"}</TD>
+                <TD className="whitespace-nowrap">{s.teacherName || "—"}</TD>
+                <TD className="whitespace-nowrap">{s.online ? "Online" : s.roomName || "—"}</TD>
                 <TD>
-                  {sessionStatusLabel(s)}
+                  <span className="whitespace-nowrap">{sessionStatusLabel(s)}</span>
                   {s.note && <span className="block text-xs text-[var(--ink-muted)]">{s.note}</span>}
                 </TD>
                 <TD align="right">
                   {!s.cancelledByHoliday && !s.isCancelled && (
-                    <button type="button" className="text-sm text-[var(--accent)]" onClick={() => onOverride(s)}>
+                    <button type="button" className="text-sm text-[var(--accent-soft-ink)]" onClick={() => onOverride(s)}>
                       Điều chỉnh buổi
                     </button>
                   )}
@@ -762,15 +763,15 @@ function AddStudentModal({
           </div>
           <div>
             <label className="label">Ngày bắt đầu học</label>
-            <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-label="Ngày bắt đầu học" />
+            <VietnameseDatePicker value={startDate} onChange={setStartDate} ariaLabel="Ngày bắt đầu học" className="w-full" />
           </div>
           <div>
             <label className="label">Ngày nghỉ học</label>
-            <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-label="Ngày nghỉ học" />
+            <VietnameseDatePicker value={endDate} onChange={setEndDate} ariaLabel="Ngày nghỉ học" className="w-full" />
           </div>
           <div>
             <label className="label">Bảo lưu từ ngày</label>
-            <input className="input" type="date" value={reservedFrom} onChange={(e) => setReservedFrom(e.target.value)} aria-label="Bảo lưu từ ngày" />
+            <VietnameseDatePicker value={reservedFrom} onChange={setReservedFrom} ariaLabel="Bảo lưu từ ngày" className="w-full" />
           </div>
           <div>
             <label className="label">Ghi chú ghi danh</label>
@@ -854,7 +855,7 @@ function BulkAddModal({
         />
         <div className="mt-3">
           <label className="label">Ngày bắt đầu học chung</label>
-          <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} aria-label="Ngày bắt đầu học chung" />
+          <VietnameseDatePicker value={startDate} onChange={setStartDate} ariaLabel="Ngày bắt đầu học chung" className="w-full" />
         </div>
         {result && <p className="mt-3 whitespace-pre-line text-sm text-[var(--ink-primary)]">{result}</p>}
         <div className="mt-5 flex justify-end gap-2">
