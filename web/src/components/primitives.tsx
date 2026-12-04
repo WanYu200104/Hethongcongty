@@ -188,7 +188,7 @@ export function LedgerMetricStrip({ items }: { items: LedgerMetricItem[] }) {
       {items.map((it) => (
         <div key={it.label} className="min-w-0 px-4 first:pl-0 last:pr-0">
           <div className="text-xs text-[var(--ink-muted)]">{it.label}</div>
-          <div className="mt-0.5 text-[22px] font-semibold tabular-nums leading-tight text-[var(--ink-primary)]">
+          <div className="mt-0.5 whitespace-nowrap text-[22px] font-semibold tabular-nums leading-tight text-[var(--ink-primary)]">
             {it.value}
           </div>
           {it.sub && (
@@ -202,10 +202,10 @@ export function LedgerMetricStrip({ items }: { items: LedgerMetricItem[] }) {
 
 /* ---------- 3b. VND formatting + Executive KPI grid ---------- */
 
-/** Format a VND amount with a thin space before ₫, e.g. "142.842.500 ₫". */
+/** Format a VND amount with a narrow no-break space before ₫, e.g. "142.842.500 ₫". */
 export function formatVND(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "0\u2009₫";
-  return `${Math.round(n).toLocaleString("vi-VN")}\u2009₫`;
+  if (n == null || Number.isNaN(n)) return "0\u202f₫";
+  return `${Math.round(n).toLocaleString("vi-VN")}\u202f₫`;
 }
 
 export type KpiPanelItem = {
@@ -225,7 +225,7 @@ export function KpiGrid({ items }: { items: KpiPanelItem[] }) {
           className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
         >
           <div className="text-[13.5px] text-[var(--ink-muted)]">{it.label}</div>
-          <div className="mt-2 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
+          <div className="mt-2 whitespace-nowrap text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-[var(--ink-primary)]">
             {it.value}
           </div>
           {it.sub && (
@@ -378,7 +378,7 @@ export function TD({
   return (
     <td
       className={`px-6 py-4 align-top first:pl-6 last:pr-6 ${
-        align === "right" ? "text-right tabular-nums" : ""
+        align === "right" ? "whitespace-nowrap text-right tabular-nums" : ""
       } ${className || ""}`}
     >
       {children}

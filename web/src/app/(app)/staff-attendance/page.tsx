@@ -274,7 +274,7 @@ export default function StaffAttendancePage() {
                       </span>
                     </td>
                     <td className="sticky right-0 z-20 w-[120px] min-w-[120px] bg-[var(--surface-sheet)] px-3 py-3 text-right group-hover:bg-[var(--surface-hover)]">
-                      <span className="tnum text-[15px] font-medium text-[var(--ink-primary)]">
+                      <span className="tnum whitespace-nowrap text-[15px] font-medium text-[var(--ink-primary)]">
                         {s.estimated != null ? formatVND(s.estimated) : "—"}
                       </span>
                     </td>

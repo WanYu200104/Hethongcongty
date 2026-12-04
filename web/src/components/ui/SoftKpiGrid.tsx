@@ -17,7 +17,7 @@ export function KpiCard({ item }: { item: KpiItem }) {
   return (
     <div className="soft-panel flex min-h-[136px] flex-col justify-between rounded-[22px] p-6">
       <p className="text-[13.5px] font-medium text-[var(--ink-secondary)]">{item.label}</p>
-      <p className="tnum text-[32px] font-semibold leading-none text-[var(--ink-primary)]">
+      <p className="tnum whitespace-nowrap text-[32px] font-semibold leading-none text-[var(--ink-primary)]">
         {item.value}
       </p>
       {item.progress !== undefined ? (

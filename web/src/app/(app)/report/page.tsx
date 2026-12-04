@@ -122,7 +122,7 @@ function LedgerCard({
           >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[15px] text-[var(--ink-secondary)]">{row.label}</span>
-              <span className="tnum text-[15px] font-medium text-[var(--ink-primary)]">
+              <span className="tnum whitespace-nowrap text-[15px] font-medium text-[var(--ink-primary)]">
                 {formatVND(row.value)}
               </span>
             </div>
