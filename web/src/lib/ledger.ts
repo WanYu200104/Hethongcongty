@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { fmtDate, monthOf, monthRange, parseDate } from "./auth";
+import { addMonths, fmtDate, monthOf, monthRange, parseDate } from "./auth";
 import { getSettingNum } from "./settings";
 
 export type SlotLike = {
@@ -303,6 +303,14 @@ type EnrollmentLike = {
  * - Đã nghỉ / Chuyển lớp / Bảo lưu có ngày => chỉ tính buổi <= endDate.
  * - Buổi trung tâm hủy (lễ/hủy) không tính tiền; HS nghỉ phép/không phép vẫn tính.
  * - FIFO: tiền ròng (đóng + chuyển đến − chuyển đi − hoàn) phân bổ tháng nợ cũ nhất trước.
+ * - FIX FIFO 1 tháng (2026-12-04): khi chỉ yêu cầu một số tháng (vd [tháng 12]),
+ *   phân bổ phải trừ tiền các tháng trước đã tiêu thụ. Hệ gốc (server logic.ts
+ *   buildLedger) luôn tính từ startMonth tới throughMonth rồi FIFO trên toàn bộ
+ *   đó; ở đây cũng vậy — tính toàn bộ từ tháng bắt đầu ghi danh tới tháng yêu
+ *   cầu lớn nhất, chạy FIFO trên toàn bộ, rồi chỉ trả về các tháng được yêu cầu
+ *   (đúng thứ tự yêu cầu). Tổng (totalDue/totalDebt/surplus) tính trên toàn bộ
+ *   khoảng tính để nhất quán (không caller nào đọc tổng khi gọi 1 tháng — chỉ
+ *   trang hồ sơ học sinh đọc tổng và nó gọi không truyền months nên không đổi).
  */
 export async function buildLedger(
   enrollment: EnrollmentLike,
@@ -323,9 +331,29 @@ export async function buildLedger(
     let cur = fromMonth;
     while (cur <= endMonth) {
       monthArr.push(cur);
-      const [y, m] = cur.split("-").map(Number);
-      const d = new Date(Date.UTC(y, m, 1));
-      cur = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      cur = addMonths(cur, 1);
+    }
+  }
+
+  // Khoảng tính đầy đủ cho FIFO: từ tháng bắt đầu ghi danh (hoặc tháng yêu cầu
+  // sớm nhất nếu thiếu startDate) tới tháng yêu cầu lớn nhất. Khi months không
+  // truyền vào thì khoảng này trùng đúng monthArr nên hành vi không đổi. Khi
+  // ghi danh bắt đầu sau mọi tháng yêu cầu thì khoảng tính = các tháng yêu cầu
+  // (đều 0 buổi do lọc theo startDate).
+  const requestedMonths = monthArr;
+  let computeMonths = monthArr;
+  if (requestedMonths.length > 0) {
+    const minReq = requestedMonths.reduce((a, b) => (a < b ? a : b));
+    const maxReq = requestedMonths.reduce((a, b) => (a > b ? a : b));
+    const fromMonth = startDateStr ? monthOf(startDateStr) : minReq;
+    const computeStart = fromMonth < minReq ? fromMonth : minReq;
+    if (computeStart < minReq) {
+      computeMonths = [];
+      let cur = computeStart;
+      while (cur <= maxReq) {
+        computeMonths.push(cur);
+        cur = addMonths(cur, 1);
+      }
     }
   }
 
@@ -348,8 +376,10 @@ export async function buildLedger(
   const stopAll = enrollment.status === "Bảo lưu" && !endDateStr;
   const effectiveEnd = stopAll ? null : endDateStr;
 
+  // Tính trên toàn bộ khoảng tính (computeMonths) để FIFO trừ đúng tiền các
+  // tháng trước; tháng nào cũng chỉ đọc dữ liệu của ghi danh này.
   const monthLedgers: MonthLedger[] = [];
-  for (const month of monthArr) {
+  for (const month of computeMonths) {
     const price = await priceForMonth(enrollment.classId, month, enrollment.class.defaultTuitionPerSession, ctx);
     let sessions = 0;
     if (startDateStr && !stopAll) {
@@ -381,7 +411,7 @@ export async function buildLedger(
     });
   }
 
-  // FIFO theo tháng nợ cũ nhất.
+  // FIFO theo tháng nợ cũ nhất, trên toàn bộ khoảng tính.
   let remaining = totalPaidRaw;
   for (const ml of monthLedgers) {
     if (remaining <= 0) break;
@@ -390,10 +420,14 @@ export async function buildLedger(
     ml.debt = ml.due - alloc;
     remaining -= alloc;
   }
+  // Tổng tính trên toàn bộ khoảng tính (nhất quán: totalPaid − totalDue).
   const totalDue = monthLedgers.reduce((s, m) => s + m.due, 0);
   const totalAllocated = monthLedgers.reduce((s, m) => s + m.allocated, 0);
   const totalDebt = monthLedgers.reduce((s, m) => s + m.debt, 0);
   const surplus = Math.max(0, totalPaidRaw - totalDue);
+  // Chỉ trả về các tháng được yêu cầu, đúng thứ tự yêu cầu.
+  const byMonth = new Map(monthLedgers.map((m) => [m.month, m]));
+  const returnedMonths = requestedMonths.map((m) => byMonth.get(m)!).filter(Boolean);
 
   return {
     enrollmentId: enrollment.id,
@@ -402,7 +436,7 @@ export async function buildLedger(
     status: enrollment.status,
     startDate: startDateStr,
     endDate: endDateStr,
-    months: monthLedgers,
+    months: returnedMonths,
     totalDue,
     totalPaid: totalPaidRaw,
     totalDebt,
