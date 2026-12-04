@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, toast } from "@/components/ui";
 import { TopBarActions } from "@/components/TopBarActions";
@@ -11,7 +12,12 @@ export const dynamic = "force-dynamic";
 
 type SettingsMap = Record<string, string>;
 type Holiday = { id: number; date: string; name: string; classId: number | null };
-type Room = { id: number; name: string; gridLabel: string; defaultPrice: number };
+type Room = { id: number; name: string; gridLabel: string; defaultPrice: number; note?: string };
+type ClassSlot = { id: number; weekday: number; startTime: string; endTime: string; teacherId: number | null; roomId: number; roomName: string; roomPrice: number };
+type ClassItem = { id: number; name: string; slots: ClassSlot[]; teachers: { staffId: number; staffName: string; role: string }[] };
+type StaffLite = { id: number; name: string };
+
+const WEEKDAY_NAMES = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
 
 const DEFAULTS: SettingsMap = {
   defaultTuition: "300000",
@@ -28,6 +34,7 @@ const DEFAULTS: SettingsMap = {
   refundThreshold2: "2",
   mgmtFeeDefault: "10",
   cycleDay: "25",
+  orgName: "Công ty TNHH Đào tạo Đắc Thành",
 };
 
 type Field = { key: string; label: string; hint?: string; kind?: "currency" | "percent" | "number" };
@@ -177,6 +184,8 @@ export default function SettingsPage() {
   const [holName, setHolName] = useState("");
   const [holClassId, setHolClassId] = useState("");
   const [holToDelete, setHolToDelete] = useState<Holiday | null>(null);
+  // Số dấu điểm danh đã chấm trong ngày nghỉ định tạo (null = chưa cần hỏi).
+  const [holAttWarn, setHolAttWarn] = useState<number | null>(null);
 
   const [roomModal, setRoomModal] = useState<{ mode: "create" | "edit"; room: Room } | null>(null);
   const [roomToDelete, setRoomToDelete] = useState<Room | null>(null);
@@ -197,10 +206,23 @@ export default function SettingsPage() {
     queryFn: () => apiFetch<Room[]>("/api/rooms"),
     placeholderData: keepPreviousData,
   });
+  const classesQuery = useQuery({
+    queryKey: ["classes"],
+    queryFn: () => apiFetch<ClassItem[]>("/api/classes"),
+    placeholderData: keepPreviousData,
+  });
+  const staffQuery = useQuery({
+    queryKey: ["staff"],
+    queryFn: () => apiFetch<StaffLite[]>("/api/staff"),
+    placeholderData: keepPreviousData,
+  });
 
   const loading = settingsQuery.isPending || holidaysQuery.isPending || roomsQuery.isPending;
   const holidays = holidaysQuery.data ?? [];
   const rooms = roomsQuery.data ?? [];
+  const classes = classesQuery.data ?? [];
+  const staffById = new Map((staffQuery.data ?? []).map((s) => [s.id, s.name]));
+  const roomById = new Map(rooms.map((r) => [r.id, r]));
 
   // Hydrate the editable form once from the server values; afterwards the
   // form is owned by the user until a successful save refetches.
@@ -243,7 +265,7 @@ export default function SettingsPage() {
   const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 
   const addHolidayMutation = useMutation({
-    mutationFn: (body: { date: string; name: string; classId: number | null }) =>
+    mutationFn: (body: { date: string; name: string; classId: number | null; deleteAttendance: boolean }) =>
       apiFetch<Holiday>("/api/holidays", { method: "POST", body: JSON.stringify(body) }),
     onMutate: async (body) => {
       await queryClient.cancelQueries({ queryKey: ["holidays"] });
@@ -262,9 +284,23 @@ export default function SettingsPage() {
       setHolDate("");
       setHolName("");
       setHolClassId("");
+      setHolAttWarn(null);
       toast("Đã thêm ngày nghỉ");
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["holidays"] }),
+  });
+
+  const countAttendanceMutation = useMutation({
+    mutationFn: async () => {
+      const qs = new URLSearchParams({ date: holDate });
+      if (holClassId) qs.set("classId", holClassId);
+      return apiFetch<{ count: number }>(`/api/holidays/count?${qs.toString()}`);
+    },
+    onSuccess: (res) => {
+      if (res.count > 0) setHolAttWarn(res.count);
+      else addHolidayMutation.mutate({ date: holDate, name: holName, classId: holClassId ? Number(holClassId) : null, deleteAttendance: false });
+    },
+    onError: (e) => toast(e instanceof Error ? e.message : "Không kiểm tra được điểm danh", "error"),
   });
 
   const addHoliday = async (e: React.FormEvent) => {
@@ -273,14 +309,16 @@ export default function SettingsPage() {
       toast("Chọn ngày nghỉ", "error");
       return;
     }
-    if (!holName.trim()) {
-      toast("Nhập tên ngày nghỉ", "error");
-      return;
-    }
+    await countAttendanceMutation.mutateAsync();
+  };
+
+  const confirmAddHoliday = async (deleteAttendance: boolean) => {
+    setHolAttWarn(null);
     await addHolidayMutation.mutateAsync({
       date: holDate,
       name: holName,
       classId: holClassId ? Number(holClassId) : null,
+      deleteAttendance,
     });
   };
 
@@ -315,6 +353,7 @@ export default function SettingsPage() {
         name: args.room.name,
         gridLabel: args.room.gridLabel,
         defaultPrice: args.room.defaultPrice,
+        note: args.room.note ?? "",
       };
       if (args.mode === "create") {
         return apiFetch<Room>("/api/rooms", { method: "POST", body: JSON.stringify(body) });
@@ -403,37 +442,112 @@ export default function SettingsPage() {
         <SettingsSkeleton />
       ) : (
         <>
+          <SettingSection title="Thông tin chung">
+            <div className="soft-panel space-y-5 rounded-[22px] p-6">
+              <div>
+                <label className="label" htmlFor="set-orgName">Tên đơn vị</label>
+                <input
+                  id="set-orgName"
+                  className="input"
+                  value={settings.orgName ?? ""}
+                  onChange={(e) => setSettings({ ...settings, orgName: e.target.value })}
+                />
+              </div>
+            </div>
+          </SettingSection>
+
           {SECTIONS.map((sec) => (
             <SettingSection key={sec.title} title={sec.title} note={sec.note}>
               <div className="soft-panel space-y-5 rounded-[22px] p-6">
-                {sec.fields.map((f) => (
-                  <div key={f.key}>
-                    <label className="label" htmlFor={`set-${f.key}`}>
-                      {f.label}
-                    </label>
-                    <SettingInput
-                      id={`set-${f.key}`}
-                      kind={f.kind}
-                      value={settings[f.key] ?? ""}
-                      onChange={(v) => setSettings({ ...settings, [f.key]: v })}
-                    />
-                    {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
-                  </div>
-                ))}
+                {sec.fields.map((f) => {
+                  // Nhãn hoàn phí theo ngưỡng đang cài (như hệ gốc: nhãn đổi
+                  // theo refundPartialMaxSessions / refundNoneFromSessions).
+                  const label =
+                    f.key === "refundAfter12"
+                      ? `Hoàn khi đã học 1–${settings.refundThreshold2 || "2"} buổi`
+                      : f.key === "refundAfter3Plus"
+                        ? `Hoàn khi đã học từ ${Number(settings.refundThreshold2 || "2") + 1} buổi`
+                        : f.label;
+                  return (
+                    <div key={f.key}>
+                      <label className="label" htmlFor={`set-${f.key}`}>
+                        {label}
+                      </label>
+                      <SettingInput
+                        id={`set-${f.key}`}
+                        kind={f.kind}
+                        value={settings[f.key] ?? ""}
+                        onChange={(v) => setSettings({ ...settings, [f.key]: v })}
+                      />
+                      {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
+                    </div>
+                  );
+                })}
               </div>
             </SettingSection>
           ))}
 
-          <p className="py-6 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-            Lương giáo viên theo buổi được đặt riêng trong hồ sơ từng nhân sự (mục Nhân
-            sự bộ phận). Học phí/buổi của từng lớp được đặt trong trang lớp học; đổi
-            học phí mặc định ở đây không làm đổi các lớp đã tạo.
-          </p>
+          <div className="rounded-[22px] border-2 border-[var(--accent)] bg-[#7C4A21]/5 p-4">
+            <p className="text-[14px] text-[var(--ink-primary)]">
+              <b>Lịch học cố định, phòng và giá phòng của từng lớp</b> được thiết lập riêng cho từng lớp trong mục{" "}
+              <b>Thiết lập lớp học</b> bên dưới (hoặc qua mục Lớp học). Hệ thống tự sinh lưới nghiệm thu phòng theo tháng
+              từ lịch đã thiết lập — thay đổi ở đây có hiệu lực cho mọi chu kỳ chưa nghiệm thu.
+            </p>
+            <div className="mt-2">
+              <Link href="/classes" className="btn-primary inline-flex">Mở danh sách lớp để thiết lập</Link>
+            </div>
+          </div>
+
+          {/* Thiết lập lớp học */}
+          <SettingSection
+            title="Thiết lập lớp học"
+            note="Lịch học cố định trong tuần, phòng và giá phòng từng buổi của mỗi lớp được set tại đây; hệ thống tự sinh lưới nghiệm thu phòng theo tháng từ lịch này, nhân sự chỉ vào kiểm tra và điều chỉnh ngoại lệ khi có thay đổi."
+          >
+            <div className="soft-panel overflow-x-auto rounded-[22px]">
+              <table className="w-full min-w-[560px] text-[14px]">
+                <thead>
+                  <tr className="border-b border-[var(--hairline)] text-left text-xs uppercase text-[var(--ink-muted)]">
+                    <th className="px-4 py-2.5 font-medium">Lớp</th>
+                    <th className="px-4 py-2.5 font-medium">Lịch học cố định</th>
+                    <th className="px-4 py-2.5" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {classes.map((c) => (
+                    <tr key={c.id} className="border-b border-[var(--hairline)] last:border-0">
+                      <td className="px-4 py-2.5 font-medium">{c.name}</td>
+                      <td className="px-4 py-2.5 text-[var(--ink-muted)]">
+                        {c.slots.length
+                          ? c.slots
+                              .map((s) => {
+                                const teacher = s.teacherId != null ? staffById.get(s.teacherId) : undefined;
+                                const price = s.roomPrice || roomById.get(s.roomId)?.defaultPrice || 0;
+                                return `${WEEKDAY_NAMES[s.weekday]} ${s.startTime}–${s.endTime} · ${teacher || "—"} · ${s.roomName || "—"} · ${formatVND(price)}`;
+                              })
+                              .join("; ")
+                          : "Chưa set lịch"}
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <Link href={`/classes/${c.id}`} className="whitespace-nowrap font-medium text-[var(--ink-secondary)] hover:underline">
+                          Thiết lập lớp
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                  {classes.length === 0 && (
+                    <tr>
+                      <td colSpan={3} className="px-4 py-2.5 text-[var(--ink-muted)]">Chưa có lớp nào.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </SettingSection>
 
           {/* Ngày nghỉ chung */}
           <SettingSection
             title="Ngày nghỉ chung"
-            note="Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính học phí, không tính tiền phòng và không cho điểm danh. Để trống “Mã lớp” là nghỉ toàn trung tâm."
+            note="Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính học phí, không tính tiền phòng và không cho điểm danh."
           >
             <form onSubmit={addHoliday} className="soft-panel mb-4 flex flex-wrap items-end gap-2 rounded-[22px] p-6">
               <div>
@@ -441,14 +555,39 @@ export default function SettingsPage() {
                 <VietnameseDatePicker value={holDate} onChange={setHolDate} ariaLabel="Ngày nghỉ" className="w-52" />
               </div>
               <div className="min-w-48 flex-1">
-                <label className="label" htmlFor="hol-name">Tên ngày nghỉ *</label>
-                <input id="hol-name" className="input" required value={holName} onChange={(e) => setHolName(e.target.value)} placeholder="VD: Nghỉ lễ 2/9" />
+                <label className="label" htmlFor="hol-name">Lý do (lễ, nghỉ chung…)</label>
+                <input id="hol-name" className="input" value={holName} onChange={(e) => setHolName(e.target.value)} placeholder="VD: Nghỉ lễ 2/9" />
               </div>
               <div>
-                <label className="label" htmlFor="hol-class">Mã lớp (nếu chỉ nghỉ 1 lớp)</label>
-                <input id="hol-class" type="number" className="input w-40" value={holClassId} onChange={(e) => setHolClassId(e.target.value)} placeholder="Để trống = toàn trung tâm" />
+                <label className="label" htmlFor="hol-class">Phạm vi</label>
+                <select id="hol-class" className="input w-56" value={holClassId} onChange={(e) => setHolClassId(e.target.value)}>
+                  <option value="">Nghỉ chung toàn trung tâm</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>Riêng lớp {c.name}</option>
+                  ))}
+                </select>
               </div>
-              <button type="submit" className="btn-ghost">Thêm ngày nghỉ</button>
+              <button type="submit" className="btn-ghost" disabled={countAttendanceMutation.isPending || addHolidayMutation.isPending}>
+                {countAttendanceMutation.isPending ? "Đang kiểm tra..." : "Thêm ngày nghỉ"}
+              </button>
+              {holAttWarn != null && (
+                <div className="mt-3 w-full rounded-[16px] border border-[#C79A3B] bg-[#C79A3B]/10 px-4 py-3">
+                  <p className="text-[14px] text-[var(--ink-primary)]">
+                    Ngày {fmtDate(holDate)} đã có {holAttWarn} dấu điểm danh
+                    {holClassId === "" ? " trong toàn trung tâm" : " của lớp này"}. Tạo ngày nghỉ sẽ làm các dấu đó không còn
+                    buổi để gắn vào. Bạn muốn xóa các dấu điểm danh đó hay giữ lại?
+                  </p>
+                  <div className="mt-2 flex flex-wrap justify-end gap-2">
+                    <button type="button" className="btn-ghost" onClick={() => setHolAttWarn(null)}>Quay lại</button>
+                    <button type="button" className="btn-ghost" onClick={() => confirmAddHoliday(false)}>
+                      Giữ dấu, vẫn tạo ngày nghỉ
+                    </button>
+                    <button type="button" className="btn-primary" onClick={() => confirmAddHoliday(true)}>
+                      Xóa dấu và tạo ngày nghỉ
+                    </button>
+                  </div>
+                </div>
+              )}
             </form>
             {holidays.length === 0 ? (
               <EmptyState title="Chưa có ngày nghỉ nào." />
@@ -459,7 +598,9 @@ export default function SettingsPage() {
                     <span className="tnum w-28 shrink-0 text-[14px] text-[var(--ink-primary)]">{fmtDate(h.date)}</span>
                     <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--ink-primary)]">{h.name}</span>
                     <span className="shrink-0 text-[13px] text-[var(--ink-muted)]">
-                      {h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}
+                      {h.classId == null
+                        ? "Nghỉ chung toàn trung tâm"
+                        : `Riêng lớp ${classes.find((c) => c.id === h.classId)?.name ?? `#${h.classId}`}`}
                     </span>
                     <span className="flex shrink-0 justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                       <Menu
@@ -481,7 +622,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="btn-ghost"
-                onClick={() => setRoomModal({ mode: "create", room: { id: 0, name: "", gridLabel: "", defaultPrice: 0 } })}
+                onClick={() => setRoomModal({ mode: "create", room: { id: 0, name: "", gridLabel: "", defaultPrice: 0, note: "" } })}
               >
                 Thêm phòng
               </button>
@@ -541,7 +682,6 @@ export default function SettingsPage() {
               <input
                 id="room-grid"
                 className="input"
-                required
                 value={roomModal.room.gridLabel}
                 onChange={(e) => setRoomModal({ ...roomModal, room: { ...roomModal.room, gridLabel: e.target.value } })}
                 placeholder="VD: P.40, Hội trường, Văn phòng"
@@ -559,6 +699,18 @@ export default function SettingsPage() {
                 onChange={(e) => setRoomModal({ ...roomModal, room: { ...roomModal.room, defaultPrice: Number(e.target.value) } })}
               />
             </div>
+            <div>
+              <label className="label" htmlFor="room-note">Ghi chú</label>
+              <input
+                id="room-note"
+                className="input"
+                value={roomModal.room.note ?? ""}
+                onChange={(e) => setRoomModal({ ...roomModal, room: { ...roomModal.room, note: e.target.value } })}
+              />
+            </div>
+            <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              Phòng mới hoặc giá mới sẽ tự xuất hiện thành hàng mới trên lưới nghiệm thu phòng khi có buổi học dùng nó.
+            </p>
             <div className="flex justify-end gap-2">
               <button type="button" className="btn-ghost" onClick={() => setRoomModal(null)}>Hủy</button>
               <button type="submit" className="btn-primary" disabled={roomSaving}>

@@ -16,6 +16,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     classId?: number;
     startDate?: string | null;
     endDate?: string | null;
+    reservedFrom?: string | null;
     status?: string;
     note?: string;
   }>(req);
@@ -23,8 +24,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   if (!existing) return fail("Không tìm thấy ghi danh", 404);
   // Full record: mọi field đều phải có trong body (thiếu field là bị blank —
   // contract bắt buộc client gửi đủ; server chỉ giữ nguyên khi field vắng hẳn
-  // để tránh vô tình xóa, nhưng vẫn yêu cầu đủ 6 field chính).
-  const required = ["studentId", "classId", "startDate", "endDate", "status", "note"];
+  // để tránh vô tình xóa, nhưng vẫn yêu cầu đủ 7 field chính).
+  const required = ["studentId", "classId", "startDate", "endDate", "reservedFrom", "status", "note"];
   const missing = required.filter((k) => !(k in body));
   if (missing.length) return fail(`Thiếu field ghi danh: ${missing.join(", ")} (PUT ghi danh phải gửi đủ record)`, 400);
   // Ghi danh đã chuyển học phí thì khóa bảo lưu (chuyển sang Bảo lưu bị từ chối).
@@ -38,6 +39,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       classId: Number(body.classId),
       startDate: parseDate(body.startDate),
       endDate: parseDate(body.endDate),
+      reservedFrom: parseDate(body.reservedFrom),
       status: body.status!,
       note: body.note ?? null,
     },

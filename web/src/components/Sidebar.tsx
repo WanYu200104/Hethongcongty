@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AvatarBadge } from "@/components/AvatarPicker";
 
 /* Chỉ giữ các icon thuần chức năng (chevron thu gọn / accordion / popover).
    Điều hướng là text-only — không còn icon cho từng mục. */
@@ -170,9 +171,12 @@ const focusRing =
 export default function Sidebar({
   permissions,
   username,
+  avatar,
 }: {
   permissions: string[];
   username: string;
+  /* Ảnh đại diện (data URL) — null = chưa đặt, hiện chữ cái đầu. [AVATAR FEATURE] */
+  avatar?: string | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -434,6 +438,8 @@ export default function Sidebar({
             title={username}
             className={`flex w-full items-center gap-2 rounded-full px-2 py-2 text-left transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] ${focusRing}`}
           >
+            {/* [AVATAR FEATURE] Vòng tròn ảnh đại diện; chưa có ảnh thì chữ cái đầu. */}
+            <AvatarBadge avatar={avatar} name={username} size={32} />
             <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--ink-secondary)]">
               <span className="font-medium text-[var(--ink-primary)]">{username}</span>
               {" · "}

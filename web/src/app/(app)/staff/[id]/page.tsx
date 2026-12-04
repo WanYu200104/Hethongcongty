@@ -1,37 +1,93 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, ConfirmDialog, EmptyState, toast } from "@/components/ui";
-import { formatVND, PageHeader, StatusDot, TableSkeleton } from "@/components/primitives";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { apiFetch, EmptyState, Modal, toast } from "@/components/ui";
+import { formatVND } from "@/components/ui/format";
+import { PageHeader, TableSkeleton } from "@/components/primitives";
+import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
 import VietnameseDatePicker from "@/components/ui/VietnameseDatePicker";
+import StaffFormModal, { type StaffFormData } from "../StaffFormModal";
 
 export const dynamic = "force-dynamic";
 
-type Staff = {
+const WEEKDAY_NAMES = ["", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+
+function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-");
+  return y && m && d ? `${d}/${m}/${y}` : iso;
+}
+
+type StaffClass = {
+  classId: number;
+  className: string;
+  weekday: number | null;
+  startTime: string;
+  endTime: string;
+  roleInClass: string;
+};
+
+type Transfer = { id: number; date: string; amount: number; note: string };
+
+type StaffDetail = {
   id: number;
   name: string;
   role: string;
+  subject: string;
   subjects: string[];
-  cccd?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  bankAccount?: string | null;
-  bankName?: string | null;
-  bankHolder?: string | null;
-  startDate?: string | null;
-  status?: string | null;
-  salaryPerSession?: number | null;
-  mgmtFeePercent?: number | null;
-  note?: string | null;
+  phone: string;
+  email: string;
+  cccd: string;
+  bankAccount: string;
+  bankName: string;
+  bankHolder: string;
+  startDate: string | null;
+  status: string;
+  salaryPerSession: number | null;
+  mgmtFeePercent: number | null;
+  note: string;
+  classes: StaffClass[];
+  transfers: Transfer[];
 };
 
-function statusTone(status?: string | null): "positive" | "warning" | "danger" | "neutral" {
-  if (status === "Đang làm việc") return "positive";
-  if (status === "Đã nghỉ") return "danger";
-  if (status === "Tạm nghỉ") return "warning";
-  return "neutral";
+type SettlementRow = {
+  classId: number;
+  className: string;
+  type: string;
+  sessions: number;
+  tuitionGross: number;
+  mgmtFee: number;
+  roomCost: number;
+  teacherSalary: number;
+  taSalary: number;
+  amountDue: number;
+};
+
+type SettlementData = {
+  staffId: number;
+  staffName: string;
+  month: string;
+  rows: SettlementRow[];
+  totals: { tuitionGross: number; mgmtFee: number; roomCost: number; teacherSalary: number; taSalary: number; amountDue: number };
+  previousBalance: number;
+  finalDue: number;
+};
+
+function currentMonthValue(): MonthValue {
+  const d = new Date();
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+}
+
+function monthKey(v: MonthValue): string {
+  return `${v.year}-${String(v.month).padStart(2, "0")}`;
+}
+
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function Row({ label, value, tabular }: { label: string; value: string; tabular?: boolean }) {
@@ -52,36 +108,167 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+function Box({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+  return (
+    <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-sheet)] px-3 py-2">
+      <p className="text-xs text-[var(--ink-muted)]">{label}</p>
+      <p className={`tnum text-base font-semibold ${highlight ? "text-[#B3402A]" : "text-[var(--ink-primary)]"}`}>{value}</p>
+    </div>
+  );
+}
+
+function SettlementTable({ data, mgmtFeePercent }: { data: SettlementData; mgmtFeePercent: number | null }) {
+  const hasSelfOpened = data.rows.some((r) => r.type === "Tự mở");
+  return (
+    <div>
+      <div className="soft-panel overflow-x-auto rounded-[22px]">
+        <table className="w-full min-w-[760px] text-[14px]">
+          <thead>
+            <tr className="border-b border-[var(--hairline)] text-left text-xs uppercase text-[var(--ink-muted)]">
+              <th className="px-3 py-2.5 font-medium">Lớp</th>
+              <th className="px-3 py-2.5 text-right font-medium">Buổi dạy</th>
+              <th className="px-3 py-2.5 text-right font-medium">Học phí</th>
+              <th className="px-3 py-2.5 text-right font-medium">
+                Phí QL{mgmtFeePercent != null ? ` (${mgmtFeePercent}%)` : ""}
+              </th>
+              <th className="px-3 py-2.5 text-right font-medium">Tiền phòng</th>
+              <th className="px-3 py-2.5 text-right font-medium">Lương GV</th>
+              <th className="px-3 py-2.5 text-right font-medium">Lương TG</th>
+              <th className="px-3 py-2.5 text-right font-medium">Cần đóng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((r) => (
+              <tr key={r.classId} className="border-b border-[var(--hairline)] last:border-0">
+                <td className="px-3 py-2.5 font-medium">{r.className}</td>
+                <td className="tnum px-3 py-2.5 text-right">{r.sessions}</td>
+                <td className="tnum px-3 py-2.5 text-right">{formatVND(r.tuitionGross)}</td>
+                <td className="tnum px-3 py-2.5 text-right">−{formatVND(r.mgmtFee)}</td>
+                <td className="tnum px-3 py-2.5 text-right">−{formatVND(r.roomCost)}</td>
+                <td className="tnum px-3 py-2.5 text-right">−{formatVND(r.teacherSalary)}</td>
+                <td className="tnum px-3 py-2.5 text-right">−{formatVND(r.taSalary)}</td>
+                <td className="tnum px-3 py-2.5 text-right font-medium">{formatVND(r.amountDue)}</td>
+              </tr>
+            ))}
+            <tr className="bg-[var(--surface-subtle)] font-medium">
+              <td className="px-3 py-2.5">Tổng tháng</td>
+              <td className="px-3 py-2.5" />
+              <td className="tnum px-3 py-2.5 text-right">{formatVND(data.totals.tuitionGross)}</td>
+              <td className="tnum px-3 py-2.5 text-right">−{formatVND(data.totals.mgmtFee)}</td>
+              <td className="tnum px-3 py-2.5 text-right">−{formatVND(data.totals.roomCost)}</td>
+              <td className="tnum px-3 py-2.5 text-right">−{formatVND(data.totals.teacherSalary)}</td>
+              <td className="tnum px-3 py-2.5 text-right">−{formatVND(data.totals.taSalary)}</td>
+              <td className="tnum px-3 py-2.5 text-right">{formatVND(data.totals.amountDue)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs leading-[1.45] text-[var(--ink-muted)]">
+        Tiền phòng đã gồm VAT theo cài đặt. Số âm ở cột “Cần đóng” nghĩa là trung tâm còn phải trả cho giáo viên
+        (lương hoặc tiền hoàn); số dư chuyển sang tháng sau. Không áp dụng tạm ứng.
+        {hasSelfOpened &&
+          " Dòng “chỉ lương”: lớp tự mở do trung tâm thu học phí và trả lương trực tiếp, hoặc lớp mà người này là giáo viên thứ hai — lương tính trong đối soát của chính giáo viên đó, không trừ vào đối soát của giáo viên phụ trách lớp liên kết."}
+      </p>
+    </div>
+  );
+}
+
+function TransferFormModal({ staffId, onClose }: { staffId: number; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const [date, setDate] = useState(todayStr());
+  const [amount, setAmount] = useState(0);
+  const [direction, setDirection] = useState<"nop" | "hoan">("nop");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (amount <= 0) return;
+    setSaving(true);
+    try {
+      await apiFetch("/api/teacher-transfers", {
+        method: "POST",
+        body: JSON.stringify({ staffId, date, amount: direction === "nop" ? amount : -amount, note }),
+      });
+      queryClient.invalidateQueries({ queryKey: ["staff", staffId] });
+      queryClient.invalidateQueries({ queryKey: ["settlement", staffId] });
+      toast("Đã ghi nộp/hoàn tiền");
+      onClose();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Không ghi được khoản chuyển", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal open onClose={onClose} title="Ghi nộp/hoàn tiền đối soát">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label className="label">Ngày</label>
+          <VietnameseDatePicker value={date} onChange={setDate} ariaLabel="Ngày nộp hoàn" className="w-full" />
+        </div>
+        <div>
+          <label className="label" htmlFor="tf-kind">Loại</label>
+          <select id="tf-kind" className="input" value={direction} onChange={(e) => setDirection(e.target.value as "nop" | "hoan")}>
+            <option value="nop">Giáo viên nộp cho trung tâm</option>
+            <option value="hoan">Trung tâm hoàn cho giáo viên</option>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="tf-amount">Số tiền (đ)</label>
+          <input id="tf-amount" type="number" min={0} className="input" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value))} />
+        </div>
+        <div>
+          <label className="label" htmlFor="tf-note">Ghi chú</label>
+          <input id="tf-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+      </div>
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" className="btn-ghost" onClick={onClose}>Hủy</button>
+        <button type="button" className="btn-primary" disabled={amount <= 0 || saving} onClick={save}>
+          {saving ? "Đang lưu..." : "Lưu"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 export default function StaffDetailPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
-  const id = params.id;
-  const [staff, setStaff] = useState<Staff | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState<Staff | null>(null);
-  const [subjectsText, setSubjectsText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const queryClient = useQueryClient();
+  const id = Number(params.id);
+  const [showEdit, setShowEdit] = useState(false);
+  const [monthValue, setMonthValue] = useState<MonthValue>(currentMonthValue());
+  const [showTransfer, setShowTransfer] = useState(false);
+  const month = monthKey(monthValue);
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const data = await apiFetch<Staff>(`/api/staff/${id}`);
-        setStaff(data);
-        setForm(data);
-        setSubjectsText((data.subjects || []).join(", "));
-      } catch (e) {
-        toast(e instanceof Error ? e.message : "Không tải được hồ sơ nhân sự", "error");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [id]);
+  const { data, isPending } = useQuery({
+    queryKey: ["staff", id],
+    queryFn: () => apiFetch<StaffDetail>(`/api/staff/${id}`),
+    placeholderData: keepPreviousData,
+  });
 
-  if (loading) {
+  // Đối soát hiện cho mọi người có lớp dạy (kể cả lớp tự mở và giáo viên thứ
+  // hai — lương của họ nằm trong đối soát của chính họ), không chỉ GV liên kết.
+  const showSettlement =
+    data != null &&
+    (data.mgmtFeePercent != null || data.classes.some((c) => c.roleInClass !== "Trợ giảng"));
+
+  const settlementQ = useQuery({
+    queryKey: ["settlement", id, month],
+    queryFn: () => apiFetch<SettlementData>(`/api/settlement?staffId=${id}&month=${month}`),
+    enabled: showSettlement,
+    placeholderData: keepPreviousData,
+  });
+  const settlement = settlementQ.data;
+
+  const transferredThisMonth = (data?.transfers ?? [])
+    .filter((t) => t.date.slice(0, 7) === month)
+    .reduce((s, t) => s + t.amount, 0);
+  const finalDue =
+    settlement != null ? settlement.previousBalance + settlement.totals.amountDue - transferredThisMonth : null;
+
+  if (isPending) {
     return (
       <div className="space-y-6">
         <PageHeader title="Hồ sơ nhân sự" />
@@ -89,7 +276,7 @@ export default function StaffDetailPage() {
       </div>
     );
   }
-  if (!staff || !form) {
+  if (!data) {
     return (
       <div className="space-y-6">
         <PageHeader title="Hồ sơ nhân sự" />
@@ -105,186 +292,129 @@ export default function StaffDetailPage() {
     );
   }
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      // PUT /api/staff/:id yêu cầu FULL record — thiếu field sẽ bị blank.
-      const payload: Staff = {
-        ...form,
-        subjects: subjectsText.split(",").map((x) => x.trim()).filter(Boolean),
-      };
-      const updated = await apiFetch<Staff>(`/api/staff/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      setStaff(updated);
-      setForm(updated);
-      setSubjectsText((updated.subjects || []).join(", "));
-      setEditing(false);
-      toast("Đã lưu hồ sơ nhân sự");
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Không lưu được hồ sơ", "error");
-    } finally {
-      setSaving(false);
-    }
+  const editInitial: StaffFormData = {
+    id: data.id,
+    name: data.name,
+    role: data.role,
+    subject: data.subject,
+    phone: data.phone,
+    email: data.email,
+    cccd: data.cccd,
+    bankAccount: data.bankAccount,
+    bankName: data.bankName,
+    bankHolder: data.bankHolder,
+    startDate: data.startDate ?? "",
+    status: data.status,
+    salaryPerSession: data.salaryPerSession,
+    mgmtFeePercent: data.mgmtFeePercent,
+    note: data.note,
   };
-
-  const remove = async () => {
-    setDeleting(true);
-    try {
-      await apiFetch(`/api/staff/${id}`, { method: "DELETE" });
-      toast("Đã xóa nhân sự");
-      router.push("/staff");
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Không xóa được nhân sự", "error");
-    } finally {
-      setDeleting(false);
-      setShowDelete(false);
-    }
-  };
-
-  const set = <K extends keyof Staff>(key: K, value: Staff[K]) => setForm({ ...form, [key]: value });
 
   return (
     <div className="space-y-6">
       <Link href="/staff" className="inline-block text-[15px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline">
-        ← Danh sách nhân sự
+        ‹ Nhân sự
       </Link>
 
       <PageHeader
-        title={staff.name}
-        info={
-          <span className="inline-flex items-center gap-2 text-[15px] text-[var(--ink-secondary)]">
-            <StatusDot tone={statusTone(staff.status)} />
-            {staff.status || "—"}
-          </span>
-        }
+        title={data.name.toUpperCase()}
         actions={
-          !editing ? (
-            <>
-              <button type="button" className="btn-ghost" onClick={() => setShowDelete(true)}>
-                Xóa nhân sự
-              </button>
-              <button type="button" className="btn-primary" onClick={() => setEditing(true)}>
-                Sửa hồ sơ
-              </button>
-            </>
-          ) : undefined
+          <button type="button" className="btn-primary" onClick={() => setShowEdit(true)}>
+            Sửa thông tin
+          </button>
         }
       />
 
-      {!editing ? (
-        <div className="card grid gap-x-10 gap-y-6 p-6 lg:grid-cols-2">
-          <Section title="Thông tin cá nhân">
-            <Row label="Vai trò" value={staff.role || "—"} />
-            <Row label="Môn dạy" value={(staff.subjects || []).join(", ") || "—"} />
-            <Row label="CCCD" value={staff.cccd || "—"} tabular />
-            <Row label="Email" value={staff.email || "—"} />
-            <Row label="SĐT" value={staff.phone || "—"} tabular />
-            <Row label="Ngày bắt đầu" value={staff.startDate || "—"} tabular />
-            <Row label="Trạng thái" value={staff.status || "—"} />
-            {staff.note && <Row label="Ghi chú" value={staff.note} />}
-          </Section>
-          <div className="space-y-5">
-            <Section title="Thông tin chuyển khoản">
-              <Row label="Số tài khoản" value={staff.bankAccount || "—"} tabular />
-              <Row label="Tên ngân hàng" value={staff.bankName || "—"} />
-              <Row label="Tên chủ tài khoản" value={staff.bankHolder || "—"} />
-            </Section>
-            <Section title="Lương và phí quản lý">
-              <Row label="Lương / buổi" value={staff.salaryPerSession != null ? formatVND(staff.salaryPerSession) : "—"} tabular />
-              <Row label="Phí quản lý (lớp liên kết)" value={staff.mgmtFeePercent != null ? `${staff.mgmtFeePercent}%` : "—"} tabular />
-            </Section>
-          </div>
+      <div className="card space-y-6 p-6">
+        <Section title="Thông tin cá nhân">
+          <Row label="Vai trò" value={data.role || "—"} />
+          <Row label="Môn dạy" value={data.subjects.length ? data.subjects.join(", ") : data.subject || "—"} />
+          <Row label="CCCD" value={data.cccd || "—"} tabular />
+          <Row label="Email" value={data.email || "—"} />
+          <Row label="Ngày bắt đầu làm việc" value={fmtDate(data.startDate)} />
+          <Row label="Trạng thái làm việc" value={data.status || "—"} />
+        </Section>
+        <Section title="Thông tin chuyển khoản">
+          <Row label="Số tài khoản" value={data.bankAccount || "—"} tabular />
+          <Row label="Tên ngân hàng" value={data.bankName || "—"} />
+          <Row label="Tên chủ tài khoản" value={data.bankHolder || "—"} />
+        </Section>
+        {data.note && <p className="text-[14px] text-[var(--ink-muted)]">Ghi chú: {data.note}</p>}
+      </div>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold text-[var(--ink-primary)]">Lớp phụ trách</h2>
+        <div className="soft-panel overflow-x-auto rounded-[22px]">
+          <table className="w-full min-w-[520px] text-[14px]">
+            <thead>
+              <tr className="border-b border-[var(--hairline)] text-left text-xs uppercase text-[var(--ink-muted)]">
+                <th className="px-4 py-2.5 font-medium">Lớp</th>
+                <th className="px-4 py-2.5 font-medium">Thứ</th>
+                <th className="px-4 py-2.5 font-medium">Giờ học</th>
+                <th className="px-4 py-2.5 font-medium">Vai trò trong lớp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.classes.map((c, i) => (
+                <tr key={`${c.classId}-${i}`} className="border-b border-[var(--hairline)] last:border-0">
+                  <td className="px-4 py-2.5 font-medium">{c.className}</td>
+                  <td className="px-4 py-2.5">{c.weekday != null ? WEEKDAY_NAMES[c.weekday] : "—"}</td>
+                  <td className="tnum px-4 py-2.5">{c.startTime && c.endTime ? `${c.startTime}–${c.endTime}` : "—"}</td>
+                  <td className="px-4 py-2.5">{c.roleInClass}</td>
+                </tr>
+              ))}
+              {data.classes.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-4 py-2.5 text-[var(--ink-muted)]">Chưa phụ trách lớp nào.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-      ) : (
-        <form onSubmit={save} className="card p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sửa hồ sơ</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="e-name">Họ tên *</label>
-              <input id="e-name" className="input" required value={form.name} onChange={(e) => set("name", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-role">Vai trò *</label>
-              <input id="e-role" className="input" required list="role-list" value={form.role} onChange={(e) => set("role", e.target.value)} />
-              <datalist id="role-list">
-                <option value="Giáo viên" />
-                <option value="Trợ giảng" />
-                <option value="Nhân sự bộ phận" />
-                <option value="Quản lý" />
-              </datalist>
-            </div>
-            <div>
-              <label className="label" htmlFor="e-subjects">Môn dạy (phân tách bằng dấu phẩy)</label>
-              <input id="e-subjects" className="input" value={subjectsText} onChange={(e) => setSubjectsText(e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-cccd">CCCD</label>
-              <input id="e-cccd" className="input" value={form.cccd || ""} onChange={(e) => set("cccd", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-email">Email</label>
-              <input id="e-email" type="email" className="input" value={form.email || ""} onChange={(e) => set("email", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-phone">SĐT</label>
-              <input id="e-phone" className="input" value={form.phone || ""} onChange={(e) => set("phone", e.target.value)} />
-            </div>
-            <div>
-              <label className="label">Ngày bắt đầu</label>
-              <VietnameseDatePicker value={form.startDate || ""} onChange={(v) => set("startDate", v)} ariaLabel="Ngày bắt đầu" className="w-full" />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-status">Trạng thái</label>
-              <input id="e-status" className="input" value={form.status || ""} onChange={(e) => set("status", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-salary">Lương / buổi (đ)</label>
-              <input id="e-salary" type="number" min={0} className="input" value={form.salaryPerSession ?? ""} onChange={(e) => set("salaryPerSession", e.target.value ? Number(e.target.value) : null)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-fee">Phí quản lý (%) — lớp liên kết</label>
-              <input id="e-fee" type="number" min={0} max={100} step="0.5" className="input" value={form.mgmtFeePercent ?? ""} onChange={(e) => set("mgmtFeePercent", e.target.value ? Number(e.target.value) : null)} />
+      </section>
+
+      {showSettlement && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+              {data.mgmtFeePercent != null ? "Đối soát lớp liên kết" : "Đối soát lương"}
+            </h2>
+            <div className="ml-auto flex items-center gap-2">
+              <GlassMonthStepper value={monthValue} onChange={setMonthValue} />
+              <Link href="/settlement" className="btn-ghost">Mở trang đối soát</Link>
+              <button type="button" className="btn-primary" onClick={() => setShowTransfer(true)}>
+                Ghi nộp/hoàn tiền
+              </button>
             </div>
           </div>
-          <h3 className="mb-3 mt-6 text-[15px] font-semibold text-[var(--ink-primary)]">Thông tin chuyển khoản</h3>
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <label className="label" htmlFor="e-bank-acc">Số tài khoản</label>
-              <input id="e-bank-acc" className="input" value={form.bankAccount || ""} onChange={(e) => set("bankAccount", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-bank-name">Tên ngân hàng</label>
-              <input id="e-bank-name" className="input" value={form.bankName || ""} onChange={(e) => set("bankName", e.target.value)} />
-            </div>
-            <div>
-              <label className="label" htmlFor="e-bank-holder">Tên chủ tài khoản</label>
-              <input id="e-bank-holder" className="input" value={form.bankHolder || ""} onChange={(e) => set("bankHolder", e.target.value)} />
-            </div>
-          </div>
-          <div className="mt-4">
-            <label className="label" htmlFor="e-note">Ghi chú</label>
-            <textarea id="e-note" className="input h-auto min-h-[72px] py-2" rows={3} value={form.note || ""} onChange={(e) => set("note", e.target.value)} />
-          </div>
-          <div className="mt-5 flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={() => { setEditing(false); setForm(staff); setSubjectsText((staff.subjects || []).join(", ")); }}>
-              Hủy
-            </button>
-            <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Đang lưu..." : "Lưu hồ sơ"}</button>
-          </div>
-        </form>
+          {settlement ? (
+            <>
+              <SettlementTable data={settlement} mgmtFeePercent={data.mgmtFeePercent} />
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <Box label="Dư nợ tháng trước chuyển sang" value={formatVND(settlement.previousBalance)} />
+                <Box label="Cần đóng tháng này" value={formatVND(settlement.totals.amountDue)} />
+                <Box label="Đã nộp/hoàn trong tháng" value={formatVND(transferredThisMonth)} />
+                <Box
+                  label={finalDue != null && finalDue >= 0 ? "Tổng còn phải đóng" : "Trung tâm hoàn lại"}
+                  value={formatVND(Math.abs(finalDue ?? 0))}
+                  highlight={finalDue !== 0}
+                />
+              </div>
+            </>
+          ) : (
+            <p className="text-[14px] text-[var(--ink-muted)]">Đang tính đối soát…</p>
+          )}
+        </section>
       )}
 
-      <ConfirmDialog
-        open={showDelete}
-        title="Xóa nhân sự"
-        message={`Xóa hồ sơ của ${staff.name}? Hành động này không thể hoàn tác.`}
-        onConfirm={remove}
-        onCancel={() => setShowDelete(false)}
-        busy={deleting}
-      />
+      {showEdit && (
+        <StaffFormModal
+          initial={editInitial}
+          onClose={() => setShowEdit(false)}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: ["staff", id] })}
+        />
+      )}
+      {showTransfer && <TransferFormModal staffId={id} onClose={() => setShowTransfer(false)} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { fail, ok, readBody, requireAuth } from "@/lib/auth";
+import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { getSettingNum } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { getCached } from "@/lib/cache";
@@ -7,7 +7,11 @@ import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
-type SlotInput = { id?: number; weekday: number; startTime: string; endTime: string; roomId: number };
+// Sĩ số của lớp gốc: chỉ đếm ghi danh còn học (Đang học / Bảo lưu / Chưa học),
+// không đếm học sinh đã nghỉ / chuyển lớp.
+const ACTIVE_STATUSES = ["Đang học", "Bảo lưu", "Chưa học"];
+
+type SlotInput = { id?: number; weekday: number; startTime: string; endTime: string; teacherId?: number | null; roomId: number; roomPrice?: number | null };
 type TeacherInput = { staffId: number; role: string; salaryPerSession: number };
 
 export async function GET() {
@@ -16,11 +20,12 @@ export async function GET() {
   const data = await getCached("classes:list", async () => {
     const classes = await prisma.class.findMany({
       include: {
-        slots: { select: { id: true, weekday: true, startTime: true, endTime: true, roomId: true, room: { select: { name: true } } } },
+        slots: { select: { id: true, weekday: true, startTime: true, endTime: true, teacherId: true, roomId: true, price: true, room: { select: { name: true } } } },
         teachers: { select: { staffId: true, role: true, salaryPerSession: true, staff: { select: { name: true } } } },
-        _count: { select: { enrollments: true } },
+        enrollments: { select: { status: true } },
       },
-      orderBy: { name: "asc" },
+      // Gốc: orderBy id (thứ tự tạo lớp), không xếp theo tên.
+      orderBy: { id: "asc" },
     });
     return classes.map((c) => ({
       id: c.id,
@@ -28,14 +33,20 @@ export async function GET() {
       subject: c.subject,
       grade: c.grade,
       type: c.type,
+      startDate: fmtDate(c.startDate),
+      endDate: fmtDate(c.endDate),
+      note: c.note ?? "",
       defaultTuitionPerSession: c.defaultTuitionPerSession,
       slots: c.slots.map((s) => ({
         id: s.id,
         weekday: s.weekday,
         startTime: s.startTime,
         endTime: s.endTime,
+        teacherId: s.teacherId ?? null,
+        teacherName: "",
         roomId: s.roomId,
         roomName: s.room.name,
+        roomPrice: s.price ?? 0,
       })),
       teachers: c.teachers.map((t) => ({
         staffId: t.staffId,
@@ -43,7 +54,7 @@ export async function GET() {
         role: t.role,
         salaryPerSession: t.salaryPerSession,
       })),
-      studentCount: c._count.enrollments,
+      studentCount: c.enrollments.filter((e) => ACTIVE_STATUSES.includes(e.status)).length,
     }));
   });
   return ok(data);
@@ -58,6 +69,9 @@ export async function POST(req: Request) {
     subject?: string;
     grade?: number;
     type?: string;
+    startDate?: string | null;
+    endDate?: string | null;
+    note?: string;
     defaultTuitionPerSession?: number;
     slots?: SlotInput[];
     teachers?: TeacherInput[];
@@ -71,13 +85,18 @@ export async function POST(req: Request) {
       subject: body.subject,
       grade: Number(body.grade),
       type: body.type ?? "Liên kết",
+      startDate: parseDate(body.startDate),
+      endDate: parseDate(body.endDate),
+      note: body.note ?? null,
       defaultTuitionPerSession: tuition,
       slots: {
         create: (body.slots ?? []).map((s) => ({
           weekday: Number(s.weekday),
           startTime: s.startTime,
           endTime: s.endTime,
+          teacherId: s.teacherId ? Number(s.teacherId) : null,
           roomId: Number(s.roomId),
+          price: s.roomPrice != null ? Number(s.roomPrice) : null,
         })),
       },
       teachers: {

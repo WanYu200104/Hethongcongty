@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
-import { fail, getSessionUser, hashPassword, makeSalt, ok, readBody, requireAuth, verifyPassword } from "@/lib/auth";
+import { fail, hashPassword, makeSalt, ok, readBody, requireAuth, verifyPassword } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -8,9 +10,10 @@ export async function POST(req: Request) {
   const auth = await requireAuth();
   if (!auth.user) return auth.response!;
   const user = auth.user;
-  // Tài khoản gắn nhân sự không được tự đổi mật khẩu (chỉ admin tự đổi của mình).
-  if (user.staffId != null) {
-    return fail("Tài khoản nhân sự không được tự đổi mật khẩu, liên hệ quản trị viên", 403);
+  // Chỉ tài khoản quản trị (được cấp tab Quản lý tài khoản) mới tự đổi được
+  // mật khẩu của mình; tài khoản phụ dùng mật khẩu do quản trị viên cấp.
+  if (!user.permissions.includes("accounts")) {
+    return fail("Tài khoản phụ không được tự đổi mật khẩu, liên hệ quản trị viên", 403);
   }
   const body = await readBody<{ currentPassword?: string; newPassword?: string }>(req);
   const newPassword = body.newPassword ?? "";
@@ -25,6 +28,14 @@ export async function POST(req: Request) {
     where: { id: user.id },
     data: { passwordSalt: salt, passwordHash: hashPassword(newPassword, salt) },
   });
+  // Thu hồi các phiên khác của tài khoản này (giữ phiên hiện tại).
+  const token = cookies().get("session")?.value;
+  if (token) {
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    await prisma.session.deleteMany({
+      where: { accountId: user.id, tokenHash: { not: tokenHash } },
+    });
+  }
   await logAudit(user.id, "change-password", { username: user.username });
   return ok({ changed: true });
 }

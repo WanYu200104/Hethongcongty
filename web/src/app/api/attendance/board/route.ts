@@ -14,18 +14,19 @@ export async function GET(req: Request) {
 
   let classes = await prisma.class.findMany({
     include: { slots: true },
-    orderBy: { name: "asc" },
+    orderBy: { id: "asc" },
   });
   if (scope) classes = classes.filter((c) => scope.includes(c.id));
   if (classIdParam) {
     const cid = Number(classIdParam);
     if (scope && !scope.includes(cid)) return fail("Bạn không có quyền xem lớp này", 403);
-    classes = classes.filter((c) => c.id === cid);
   }
+  const classOut = classes.map((c) => ({ id: c.id, name: c.name }));
+  const staffRows = await prisma.staff.findMany({ select: { id: true, name: true } });
+  const staffById = new Map(staffRows.map((s) => [s.id, s.name]));
 
-  // Các lớp độc lập nên xử lý song song có giới hạn (trước đây 3 await nối
-  // tiếp/lớp: buổi học → ghi danh → điểm danh). mapLimit giữ đúng thứ tự
-  // lớp nên daySessions trả về cùng thứ tự như trước.
+  // Mọi buổi học trong ngày của các lớp trong phạm vi xem, kèm tiến độ
+  // điểm danh, để giao diện hiện ngay các lớp cần điểm danh của ngày đó.
   const ctx = createLedgerContext();
   const daySessions = (
     await mapLimit(classes, LEDGER_CONCURRENCY, async (cls) => {
@@ -47,27 +48,56 @@ export async function GET(req: Request) {
         where: { enrollmentId: { in: active.map((e) => e.id) }, date: parseDate(date)! },
         select: { enrollmentId: true },
       });
+      const slot = cls.slots.find((x) => x.id === s.classSessionId);
+      const teacherId = s.teacherId ?? slot?.teacherId ?? null;
       return {
         classId: cls.id,
         className: cls.name,
         startTime: s.startTime,
         endTime: s.endTime,
-        isHoliday: s.isHoliday,
-        isCancelled: s.isCancelled,
-        done: active.length > 0 && marks.length >= active.length,
+        teacherName: teacherId != null ? (staffById.get(teacherId) ?? "") : "",
+        online: s.isOnline,
+        // Gốc: buổi lễ vẫn hiện thẻ "Nghỉ lễ"; chỉ buổi bị hủy bằng ngoại lệ
+        // mới không nằm trong danh sách buổi của ngày.
+        cancelledByHoliday: s.isHoliday,
+        isCancelled: s.overrideKinds.includes("cancel"),
+        isMakeup: s.overrideKinds.includes("makeup"),
+        isExtra: s.overrideKinds.includes("extra"),
+        studentCount: active.length,
         markedCount: marks.length,
-        total: active.length,
+        done: active.length > 0 && marks.length >= active.length,
       };
     })
   ).filter((d): d is NonNullable<typeof d> => d !== null);
 
-  // Học sinh của lớp được chọn (chỉ ghi danh "Đang học" trong khoảng ngày bắt đầu).
-  let students: { enrollmentId: number; studentId: number; name: string; status: string }[] = [];
+  // Học sinh của lớp được chọn (chỉ ghi danh "Đang học" trong khoảng ngày bắt đầu),
+  // xếp theo tên như gốc.
+  let students: { enrollmentId: number; studentId: number; studentName: string; studentCode: string; status: string; note: string }[] = [];
+  let sessions: { startTime: string; endTime: string; teacherName: string; online: boolean; cancelledByHoliday: boolean; isMakeup: boolean; isExtra: boolean }[] = [];
   if (classIdParam) {
     const cid = Number(classIdParam);
+    const cls = classes.find((c) => c.id === cid);
+    if (cls) {
+      const daySess = await generateSessions(cls, date.slice(0, 7), undefined, ctx);
+      const slotById = new Map(cls.slots.map((x) => [x.id, x]));
+      sessions = daySess
+        .filter((s) => s.date === date)
+        .map((s) => {
+          const teacherId = s.teacherId ?? slotById.get(s.classSessionId)?.teacherId ?? null;
+          return {
+            startTime: s.startTime,
+            endTime: s.endTime,
+            teacherName: teacherId != null ? (staffById.get(teacherId) ?? "") : "",
+            online: s.isOnline,
+            cancelledByHoliday: s.isHoliday,
+            isMakeup: s.overrideKinds.includes("makeup"),
+            isExtra: s.overrideKinds.includes("extra"),
+          };
+        });
+    }
     const enrollments = await prisma.enrollment.findMany({
       where: { classId: cid, status: "Đang học" },
-      select: { id: true, studentId: true, startDate: true, endDate: true, student: { select: { name: true } } },
+      select: { id: true, studentId: true, startDate: true, endDate: true, note: true, student: { select: { name: true, code: true } } },
     });
     const active = enrollments.filter((e) => {
       const sd = fmtDate(e.startDate);
@@ -81,13 +111,17 @@ export async function GET(req: Request) {
       select: { enrollmentId: true, status: true },
     });
     const markByEnr = new Map(marks.map((m) => [m.enrollmentId, m.status]));
-    students = active.map((e) => ({
-      enrollmentId: e.id,
-      studentId: e.studentId,
-      name: e.student.name,
-      status: markByEnr.get(e.id) ?? "",
-    }));
+    students = active
+      .sort((a, b) => a.student.name.localeCompare(b.student.name, "vi"))
+      .map((e) => ({
+        enrollmentId: e.id,
+        studentId: e.studentId,
+        studentName: e.student.name,
+        studentCode: e.student.code,
+        status: markByEnr.get(e.id) ?? "",
+        note: e.note ?? "",
+      }));
   }
 
-  return ok({ date, daySessions, students });
+  return ok({ date, classes: classOut, daySessions, sessions, students, scoped: scope != null });
 }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
+import { buildLedger, createLedgerContext } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
 import { bustReadCache } from "@/lib/cache";
 
@@ -14,16 +15,54 @@ export async function GET(req: Request) {
   const status = url.searchParams.get("status");
   const students = await prisma.student.findMany({
     where: {
-      ...(q ? { name: { contains: q, mode: "insensitive" } } : {}),
+      // Gốc (liststudents): tìm theo tên / mã / SĐT học sinh / SĐT phụ huynh.
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { code: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q } },
+              { parentPhone: { contains: q } },
+            ],
+          }
+        : {}),
       ...(status ? { status } : {}),
       ...(classId
         ? { enrollments: { some: { classId: Number(classId) } } }
         : {}),
     },
-    include: { enrollments: { select: { id: true, classId: true, class: { select: { name: true } } } } },
-    orderBy: { name: "asc" },
+    include: {
+      enrollments: {
+        select: {
+          id: true,
+          studentId: true,
+          classId: true,
+          startDate: true,
+          endDate: true,
+          status: true,
+          class: { select: { id: true, name: true, defaultTuitionPerSession: true, slots: true } },
+        },
+      },
+    },
+    orderBy: { id: "asc" },
     take: 500,
   });
+  // Khi tìm kiếm (q) thì kèm tổng nợ như gốc — tính sổ từng ghi danh.
+  let debtByStudent = new Map<number, { totalDebt: number; balance: number }>();
+  if (q) {
+    const ctx = createLedgerContext();
+    for (const s of students) {
+      let totalDebt = 0;
+      let balance = 0;
+      for (const e of s.enrollments) {
+        const ledger = await buildLedger(e as never, undefined, ctx).catch(() => null);
+        if (!ledger) continue;
+        totalDebt += ledger.totalDebt;
+        balance += ledger.totalPaid - ledger.totalDue;
+      }
+      debtByStudent.set(s.id, { totalDebt, balance });
+    }
+  }
   return ok(
     students.map((s) => ({
       id: s.id,
@@ -34,6 +73,9 @@ export async function GET(req: Request) {
       parentName: s.parentName ?? "",
       parentPhone: s.parentPhone ?? "",
       status: s.status,
+      classNames: s.enrollments.map((e) => e.class.name),
+      totalDebt: debtByStudent.get(s.id)?.totalDebt ?? 0,
+      balance: debtByStudent.get(s.id)?.balance ?? 0,
       enrollments: s.enrollments.map((e) => ({ id: e.id, classId: e.classId, className: e.class.name })),
     }))
   );
@@ -57,6 +99,7 @@ export async function POST(req: Request) {
     parentName?: string;
     parentPhone?: string;
     address?: string;
+    note?: string;
     status?: string;
   }>(req);
   if (!body.name) return fail("Thiếu tên học sinh", 400);
@@ -72,6 +115,7 @@ export async function POST(req: Request) {
       parentName: body.parentName ?? null,
       parentPhone: body.parentPhone ?? null,
       address: body.address ?? null,
+      note: body.note ?? null,
       status: body.status ?? "Đang học",
     },
   });

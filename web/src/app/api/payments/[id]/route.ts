@@ -11,7 +11,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   if (!auth.user) return auth.response!;
   bustReadCache();
   const id = Number(params.id);
-  const body = await readBody<{ amount?: number; date?: string; method?: string; note?: string }>(req);
+  const body = await readBody<{ amount?: number; date?: string; method?: string; note?: string; invoiceIssued?: boolean }>(req);
   const existing = await prisma.payment.findUnique({ where: { id } });
   if (!existing) return fail("Không tìm thấy khoản đóng", 404);
   // Hình thức đóng chỉ được là 1 trong 3 loại (như POST): chặn ghi "Đóng trễ"
@@ -26,6 +26,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       date: body.date ? parseDate(body.date)! : existing.date,
       method: body.method ?? existing.method,
       note: body.note !== undefined ? body.note || null : existing.note,
+      invoiceIssued: body.invoiceIssued !== undefined ? !!body.invoiceIssued : existing.invoiceIssued,
     },
   });
   await logAudit(auth.user.id, "update-payment", { id, amount: payment.amount });

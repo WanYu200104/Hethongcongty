@@ -16,11 +16,28 @@ export const ALL_PERMISSIONS = [
   "accounts",
 ] as const;
 
+/* Nhãn tab theo hệ gốc (PERMISSION_CATALOG). Khóa quyền giữ nguyên như hệ
+   mới (tuitionStats / staffAttendance) vì đã lưu trong DB và dùng khắp app;
+   chỉ nhãn hiển thị khớp hệ gốc. */
+export const PERMISSION_CATALOG: { key: string; label: string }[] = [
+  { key: "classes", label: "Quản lý lớp học" },
+  { key: "tuitionStats", label: "Thống kê học phí" },
+  { key: "staff", label: "Quản lý nhân sự" },
+  { key: "staffAttendance", label: "Quản lý chấm công" },
+  { key: "attendance", label: "Điểm danh học sinh" },
+  { key: "acceptance", label: "Nghiệm thu phòng" },
+  { key: "settlement", label: "Đối soát lớp liên kết" },
+  { key: "report", label: "Báo cáo" },
+  { key: "settings", label: "Cài đặt" },
+  { key: "accounts", label: "Quản lý tài khoản" },
+];
+
 export type SessionUser = {
   id: number;
   username: string;
   staffId: number | null;
   permissions: string[];
+  avatar: string | null;
 };
 
 const SESSION_COOKIE = "session";
@@ -65,6 +82,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       include: { account: true },
     });
     if (!session || session.expiresAt < new Date()) return null;
+    // Tài khoản đã khóa không dùng được phiên cũ (như hệ gốc resolveAuth).
+    if (session.account.active === false) return null;
     const perms = Array.isArray(session.account.permissions)
       ? (session.account.permissions as string[])
       : [];
@@ -73,6 +92,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       username: session.account.username,
       staffId: session.account.staffId ?? null,
       permissions: perms,
+      avatar: session.account.avatar ?? null,
     };
   } catch {
     return null;

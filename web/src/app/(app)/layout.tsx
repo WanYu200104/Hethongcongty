@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <QueryProvider>
-      <FloatingAppShell permissions={user.permissions} username={user.username}>
+      <FloatingAppShell permissions={user.permissions} username={user.username} avatar={user.avatar}>
         {children}
       </FloatingAppShell>
     </QueryProvider>

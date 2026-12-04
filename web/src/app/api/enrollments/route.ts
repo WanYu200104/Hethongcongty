@@ -15,6 +15,7 @@ export async function POST(req: Request) {
     classId?: number;
     startDate?: string | null;
     endDate?: string | null;
+    reservedFrom?: string | null;
     status?: string;
     note?: string;
   }>(req);
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
       classId: Number(body.classId),
       startDate: parseDate(body.startDate),
       endDate: parseDate(body.endDate),
+      reservedFrom: parseDate(body.reservedFrom),
       status: body.status ?? "Đang học",
       note: body.note ?? null,
     },

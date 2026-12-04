@@ -1,19 +1,29 @@
 import { prisma } from "@/lib/prisma";
-import { fail, ok, requireAuth } from "@/lib/auth";
+import { fail, ok, requireAuth, addMonths, monthRange, parseDate } from "@/lib/auth";
 import { buildLedger, createLedgerContext, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
-import { computeAcceptance } from "@/lib/acceptance";
-import { computeSettlement } from "@/lib/settlement";
-import { getSettingNum } from "@/lib/settings";
+import { heldSessions, teacherSalaryFor, tasOf, type ClassTeacherLite } from "@/lib/classSessions";
 import { getCached } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Báo cáo tháng — cơ sở tính: HỌC PHÍ PHẢI THU (khác báo cáo Word vốn tính
- * theo tiền đã thu thật — H4; UI phải ghi rõ cơ sở này).
- * grossRevenue = phí quản lý (lớp liên kết) + học phí lớp tự mở phải thu + tiền phòng (B4 trước VAT).
- * grossProfit = grossRevenue − lương GV lớp tự mở − tiền phòng lớp tự mở.
- * netProfit = grossProfit − chi phí chung (expenses tháng đó).
+ * Báo cáo tháng — đúng hình thức hệ gốc (getmonthlyreport trong
+ * server/src/actions.ts): 10 chỉ tiêu, chi phí chung, bảng theo lớp
+ * (Lớp / Loại hình / Buổi / Học phí phải thu / Đã thu trong tháng).
+ *
+ * Cơ sở tính: HỌC PHÍ PHẢI THU (tổng học phí phải đóng trong tháng, kể cả
+ * phần chưa thu) — khác báo cáo Word vốn tính theo tiền đã thu thật.
+ *
+ * LỆCH HỆ GỐC (giữ nguyên theo yêu cầu — các số đã chốt không được đổi):
+ * tiền phòng trong báo cáo này lấy theo B4 (tổng tiền phòng tháng dương lịch
+ * trước VAT, mọi lớp) thay vì hệ gốc (chỉ lớp liên kết, gồm VAT 10%):
+ *  - roomFees = tổng tiền phòng B4 (trước VAT) thay vì phòng liên kết gồm VAT.
+ *  - selfOpenedRoomCost = tiền phòng lớp tự mở trước VAT (B2) thay vì gồm VAT.
+ * Hệ quả trên số đã chốt: doanh thu cao hơn hệ gốc 1.300.000đ (T10),
+ * 2.740.000đ (T11), 1.950.000đ (T12); lợi nhuận gộp/ròng cao hơn 1.800.000đ
+ * (T10), 3.400.000đ (T11), 2.550.000đ (T12). Mọi chỉ tiêu còn lại tính đúng
+ * công thức hệ gốc (phí quản lý theo tỉ lệ buổi dạy từng giáo viên, lương
+ * GV/TA theo buổi, học phí từ sổ học phí).
  */
 export async function GET(req: Request) {
   const auth = await requireAuth("report");
@@ -25,134 +35,155 @@ export async function GET(req: Request) {
   if (!/^\d{4}-\d{2}$/.test(month)) return fail("Tháng không hợp lệ", 400);
 
   const data = await getCached(`report:${month}`, async () => {
-    // 3 truy vấn độc lập chạy song song; lớp chỉ lấy đúng cột dùng tới
-    // (select thay cho include đầy đủ — số liệu tính ra không đổi).
-    const [classes, acceptance, expenses] = await Promise.all([
+    const [classes, expenses, staffList] = await Promise.all([
       prisma.class.findMany({
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          teachers: {
-            select: {
-              staffId: true,
-              role: true,
-              staff: { select: { name: true, mgmtFeePercent: true } },
-            },
-          },
-          enrollments: {
-            select: {
-              id: true,
-              studentId: true,
-              classId: true,
-              startDate: true,
-              endDate: true,
-              status: true,
-              class: {
-                select: {
-                  id: true,
-                  name: true,
-                  defaultTuitionPerSession: true,
-                  slots: {
-                    select: { id: true, weekday: true, startTime: true, endTime: true, roomId: true, price: true },
-                  },
-                },
-              },
-            },
-          },
+        include: {
+          slots: true,
+          teachers: { include: { staff: true } },
+          enrollments: { include: { class: { include: { slots: true } } } },
         },
       }),
-      computeAcceptance(month),
       prisma.expense.findMany({ where: { month }, orderBy: { id: "asc" } }),
+      prisma.staff.findMany(),
     ]);
-
-    // Tối ưu tốc độ: tính sổ từng ghi danh song song có giới hạn (mapLimit),
-    // dùng chung LedgerContext để khỏi truy vấn trùng buổi học / giá tháng của
-    // cùng một lớp. Cộng dồn theo lớp là phép cộng số nguyên nên thứ tự tính
-    // không ảnh hưởng kết quả; mọi con số giữ nguyên.
-    const ctx = createLedgerContext();
-    const pairs = classes.flatMap((cls) => cls.enrollments.map((enr) => ({ cls, enr })));
-    const ledgers = await mapLimit(pairs, LEDGER_CONCURRENCY, ({ enr }) => buildLedger(enr as never, [month], ctx));
-    const classAgg = new Map<number, { tuition: number; sessions: number }>();
-    pairs.forEach(({ cls }, i) => {
-      const ml = ledgers[i].months[0];
-      const cur = classAgg.get(cls.id) ?? { tuition: 0, sessions: 0 };
-      cur.tuition += ml?.due ?? 0;
-      cur.sessions += ml?.sessions ?? 0;
-      classAgg.set(cls.id, cur);
+    // Đã thu trong tháng: khoản đóng có ngày trong tháng, theo ghi danh của lớp.
+    const { from } = monthRange(month);
+    const nextMonth = addMonths(month, 1);
+    const payments = await prisma.payment.findMany({
+      where: {
+        date: { gte: parseDate(from)!, lt: parseDate(`${nextMonth}-01`)! },
+      },
+      select: { enrollmentId: true, amount: true },
     });
 
-    let selfTuition = 0;
-    let linkedTuition = 0;
-    let mgmtFeeTotal = 0;
-    const byTeacherMap = new Map<string, { staffName: string; tuition: number; mgmtFee: number; salary: number }>();
-    const byClass: { classId: number; className: string; type: string; tuitionDue: number; sessions: number }[] = [];
-
+    const staffById = new Map(staffList.map((s) => [s.id, s]));
+    const ctx = createLedgerContext();
+    const classIdByEnrollment = new Map<number, number>();
     for (const cls of classes) {
-      const agg = classAgg.get(cls.id) ?? { tuition: 0, sessions: 0 };
-      const classTuition = agg.tuition;
-      const classSessions = agg.sessions;
-      byClass.push({ classId: cls.id, className: cls.name, type: cls.type, tuitionDue: classTuition, sessions: classSessions });
-      if (cls.type === "Tự mở") {
-        selfTuition += classTuition;
-      } else {
-        linkedTuition += classTuition;
-        const mainTeacher = cls.teachers.find((t) => t.role === "GV chính");
-        const pct = mainTeacher?.staff.mgmtFeePercent ?? (await getSettingNum("mgmtFeeDefault"));
-        mgmtFeeTotal += Math.round((classTuition * pct) / 100);
-        if (mainTeacher) {
-          const cur = byTeacherMap.get(mainTeacher.staff.name) ?? { staffName: mainTeacher.staff.name, tuition: 0, mgmtFee: 0, salary: 0 };
-          cur.tuition += classTuition;
-          cur.mgmtFee += Math.round((classTuition * pct) / 100);
-          byTeacherMap.set(mainTeacher.staff.name, cur);
+      for (const e of cls.enrollments) classIdByEnrollment.set(e.id, cls.id);
+    }
+    const collectedByClass = new Map<number, number>();
+    for (const p of payments) {
+      const classId = classIdByEnrollment.get(p.enrollmentId);
+      if (classId == null) continue;
+      collectedByClass.set(classId, (collectedByClass.get(classId) ?? 0) + p.amount);
+    }
+
+    let selfOpenedTuition = 0;
+    let mgmtFees = 0;
+    let roomFees = 0;
+    let soTeacher = 0;
+    let soTa = 0;
+    let soRoom = 0;
+    const perClass: {
+      classId: number;
+      className: string;
+      type: string;
+      sessions: number;
+      tuitionDue: number;
+      collected: number;
+    }[] = [];
+
+    // Lớp độc lập nên tính song song có giới hạn; cộng dồn số nguyên nên thứ
+    // tự tính không ảnh hưởng kết quả; mọi con số giữ nguyên.
+    const rows = await mapLimit(
+      [...classes].sort((a, b) => a.id - b.id),
+      LEDGER_CONCURRENCY,
+      async (cls) => {
+        const teachers: ClassTeacherLite[] = cls.teachers.map((t) => ({
+          id: t.id,
+          staffId: t.staffId,
+          role: t.role,
+          salaryPerSession: t.salaryPerSession,
+        }));
+        const sessions = await heldSessions(cls, teachers, month, ctx);
+        const ledgers = await mapLimit(cls.enrollments, LEDGER_CONCURRENCY, (enr) =>
+          buildLedger(enr as never, [month], ctx),
+        );
+        let tuitionDue = 0;
+        for (const ledger of ledgers) tuitionDue += ledger.months[0]?.due ?? 0;
+        const roomExVat = sessions
+          .filter((s) => !s.isOnline)
+          .reduce((sum, s) => sum + s.price, 0);
+        const teacherCost = sessions.reduce(
+          (sum, s) =>
+            sum +
+            teacherSalaryFor(
+              teachers,
+              s.teacherId != null ? (staffById.get(s.teacherId) ?? null) : null,
+              s.teacherId,
+            ),
+          0,
+        );
+        const taCost =
+          sessions.length * tasOf(teachers).reduce((sum, t) => sum + t.salaryPerSession, 0);
+        // Phí quản lý: từng giáo viên (khác Trợ giảng) theo tỉ lệ buổi dạy.
+        let classMgmtFee = 0;
+        if (cls.type !== "Tự mở") {
+          for (const t of teachers) {
+            if (t.role === "Trợ giảng") continue;
+            const fee = staffById.get(t.staffId)?.mgmtFeePercent ?? 0;
+            if (fee <= 0) continue;
+            const taught = sessions.filter((s) => s.teacherId === t.staffId).length;
+            const share = sessions.length > 0 ? taught / sessions.length : 0;
+            classMgmtFee += Math.round(tuitionDue * share * (fee / 100));
+          }
         }
-      }
-    }
-
-    // Lương + tiền phòng lớp tự mở (từ đối soát từng GV tự mở).
-    let selfTeacherCost = 0;
-    let selfRoomCost = 0;
-    const selfOpenedTeachers = new Set<number>();
-    for (const cls of classes) {
-      if (cls.type !== "Tự mở") continue;
-      for (const t of cls.teachers) selfOpenedTeachers.add(t.staffId);
-    }
-    // Tiền phòng lớp tự mở: lấy từ B2 (theo lớp).
-    const selfClassIds = new Set(classes.filter((c) => c.type === "Tự mở").map((c) => c.id));
-    for (const row of acceptance.b2.byClass) {
-      if (selfClassIds.has(row.classId)) selfRoomCost += row.amount;
-    }
-    // Các đối soát từng GV độc lập nên tính song song có giới hạn; cộng dồn
-    // số nguyên nên thứ tự tính không ảnh hưởng kết quả.
-    const selfSettlements = await mapLimit([...selfOpenedTeachers], LEDGER_CONCURRENCY, (staffId) =>
-      computeSettlement(staffId, month, ctx)
+        return {
+          cls,
+          sessions: sessions.length,
+          tuitionDue,
+          collected: collectedByClass.get(cls.id) ?? 0,
+          roomExVat,
+          teacherCost,
+          taCost,
+          classMgmtFee,
+        };
+      },
     );
-    for (const st of selfSettlements) {
-      for (const r of st.rows) {
-        if (r.type === "Tự mở") selfTeacherCost += r.teacherSalary;
+
+    for (const r of rows) {
+      const isSelfOpened = r.cls.type === "Tự mở";
+      if (isSelfOpened) {
+        selfOpenedTuition += r.tuitionDue;
+        soTeacher += r.teacherCost;
+        soTa += r.taCost;
+        soRoom += r.roomExVat;
+      } else {
+        mgmtFees += r.classMgmtFee;
       }
+      // Tiền phòng doanh thu: tổng B4 (mọi lớp, trước VAT) — xem ghi chú đầu file.
+      roomFees += r.roomExVat;
+      perClass.push({
+        classId: r.cls.id,
+        className: r.cls.name,
+        type: isSelfOpened ? "tu_mo" : "lien_ket",
+        sessions: r.sessions,
+        tuitionDue: r.tuitionDue,
+        collected: r.collected,
+      });
     }
 
-    const roomTotal = acceptance.b4.totalBeforeVat;
-    const grossRevenue = mgmtFeeTotal + selfTuition + roomTotal;
-    const grossProfit = grossRevenue - selfTeacherCost - selfRoomCost;
+    const grossRevenue = selfOpenedTuition + mgmtFees + roomFees;
+    const grossProfit = grossRevenue - soTeacher - soTa - soRoom;
     const commonCosts = expenses.reduce((s, e) => s + e.amount, 0);
-    const netProfit = grossProfit - commonCosts;
-
-    const byTeacher = [...byTeacherMap.values()];
 
     return {
       month,
-      basis: "Học phí phải thu",
+      selfOpenedTuition,
+      mgmtFees,
+      roomFees,
       grossRevenue,
+      selfOpenedTeacherCost: soTeacher,
+      selfOpenedTaCost: soTa,
+      selfOpenedRoomCost: soRoom,
       grossProfit,
       commonCosts,
-      netProfit,
-      selfOpened: { tuition: selfTuition, teacherCost: selfTeacherCost, roomCost: selfRoomCost },
-      linked: { tuition: linkedTuition, mgmtFee: mgmtFeeTotal },
-      byTeacher,
-      byClass,
-      expenses: expenses.map((e) => ({ id: e.id, name: e.name, amount: e.amount, note: e.note ?? "" })),
+      netProfit: grossProfit - commonCosts,
+      // Chi phí chung hệ gốc chỉ có nội dung (note); cột name của DB mới giữ
+      // nội dung đó ở dòng đã seed nên lấy note || name để hiển thị.
+      expenses: expenses.map((e) => ({ id: e.id, amount: e.amount, note: e.note || e.name })),
+      perClass,
     };
   });
 

@@ -21,10 +21,12 @@ import { TopBarActionsProvider } from "@/components/TopBarActions";
 export default function FloatingAppShell({
   permissions,
   username,
+  avatar,
   children,
 }: {
   permissions: string[];
   username: string;
+  avatar?: string | null;
   children: ReactNode;
 }) {
   return (
@@ -33,7 +35,7 @@ export default function FloatingAppShell({
       style={{ background: "var(--bg-desk-gradient)" }}
     >
       <SidebarCollapseProvider>
-        <Sidebar permissions={permissions} username={username} />
+        <Sidebar permissions={permissions} username={username} avatar={avatar} />
         <div className="flex min-w-0 flex-1 flex-col gap-6 pb-8">
           <TopBarActionsProvider>
             <AppHeader />

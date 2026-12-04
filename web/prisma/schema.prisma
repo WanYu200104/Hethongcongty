@@ -15,9 +15,13 @@ model Account {
   username     String    @unique
   passwordHash String
   passwordSalt String
+  // Ảnh đại diện: data URL (JPEG ≤256px, ≤200KB) lưu trực tiếp trong DB
+  // (Render Free: filesystem tạm thời nên không lưu file).
+  avatar       String?
   staffId      Int?
   staff        Staff?    @relation(fields: [staffId], references: [id])
   permissions  Json      @default("[]")
+  active       Boolean   @default(true)
   createdAt    DateTime  @default(now())
   sessions     Session[]
 
@@ -54,6 +58,7 @@ model Staff {
   accounts         Account[]
   classTeachers    ClassTeacher[]
   staffAttendance  StaffAttendance[]
+  teacherTransfers TeacherTransfer[]
 
   @@map("staff")
 }
@@ -63,6 +68,7 @@ model Room {
   name         String
   gridLabel    String
   defaultPrice Int         @default(0)
+  note         String      @default("")
   slots        ClassSlot[]
 
   @@map("rooms")
@@ -75,6 +81,9 @@ model Class {
   grade                   Int
   type                    String              @default("Liên kết")
   defaultTuitionPerSession Int                @default(300000)
+  startDate               DateTime?
+  endDate                 DateTime?
+  note                    String?
   slots                   ClassSlot[]
   teachers                ClassTeacher[]
   monthSettings           ClassMonthSetting[]
@@ -91,6 +100,7 @@ model ClassSlot {
   weekday   Int
   startTime String
   endTime   String
+  teacherId Int?
   roomId    Int
   room      Room      @relation(fields: [roomId], references: [id])
   // Giá phòng riêng của slot (đồng/buổi). NULL = dùng room.defaultPrice.
@@ -135,6 +145,7 @@ model Student {
   parentName  String?
   parentPhone String?
   address     String?
+  note        String?
   status      String       @default("Đang học")
   enrollments Enrollment[]
 
@@ -149,6 +160,7 @@ model Enrollment {
   class             Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
   startDate         DateTime?
   endDate           DateTime?
+  reservedFrom      DateTime?
   status            String              @default("Đang học")
   note              String?
   payments          Payment[]
@@ -171,6 +183,7 @@ model Payment {
   date         DateTime
   method       String
   note         String?
+  invoiceIssued Boolean @default(false)
 
   @@index([enrollmentId, date])
   @@index([date])
@@ -234,6 +247,19 @@ model StudentAttendance {
   @@map("student_attendance")
 }
 
+model UnmatchedPayment {
+  id          Int      @id @default(autoincrement())
+  studentName String   @default("")
+  className   String   @default("")
+  date        DateTime
+  amount      Int      @default(0)
+  method      String   @default("")
+  note        String   @default("")
+  resolved    Boolean  @default(false)
+
+  @@map("unmatched_payments")
+}
+
 model SessionOverride {
   id                  Int       @id @default(autoincrement())
   // Nullable: override gốc id=2 (AV12 hủy 30/08) có classSessionId NULL
@@ -267,9 +293,24 @@ model StaffAttendance {
   staff   Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
   date    DateTime
   status  String
+  note    String   @default("")
 
   @@unique([staffId, date])
   @@map("staff_attendance")
+}
+
+// Khoản giáo viên nộp cho trung tâm (+) / trung tâm hoàn cho giáo viên (−)
+// trong đối soát (hồ sơ nhân sự + trang đối soát).
+model TeacherTransfer {
+  id      Int      @id @default(autoincrement())
+  staffId Int
+  staff   Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date    DateTime
+  amount  Int
+  note    String   @default("")
+
+  @@index([staffId])
+  @@map("teacher_transfers")
 }
 
 model Expense {

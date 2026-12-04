@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const password = body.password ?? "";
   if (!username || !password) return fail("Thiếu tên đăng nhập hoặc mật khẩu", 400);
   const account = await prisma.account.findUnique({ where: { username } });
-  if (!account || !verifyPassword(password, account.passwordSalt, account.passwordHash)) {
+  if (!account || account.active === false || !verifyPassword(password, account.passwordSalt, account.passwordHash)) {
     return NextResponse.json({ ok: false, error: "Tên đăng nhập hoặc mật khẩu không đúng" }, { status: 401 });
   }
   const token = await createSession(account.id);

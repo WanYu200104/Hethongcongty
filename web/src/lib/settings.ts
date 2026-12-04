@@ -2,6 +2,7 @@ import { prisma } from "./prisma";
 
 // Mặc định hệ thống — chỉ dùng khi DB chưa có key (seed ghi đè bằng cùng giá trị).
 export const SETTING_DEFAULTS: Record<string, string> = {
+  orgName: "Công ty TNHH Đào tạo Đắc Thành",
   defaultTuition: "300000",
   vatTeacher: "10",
   vatRoom: "8",

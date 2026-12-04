@@ -59,6 +59,25 @@ interface RoomRow {
   amount?: number;
 }
 
+interface B5Row {
+  key?: string;
+  label?: string;
+  count?: number;
+  unitPrice?: number | null;
+  vatPercent?: number;
+  amountBeforeVat?: number;
+  amountAfterVat?: number;
+  note?: string;
+}
+
+interface B5SectionData {
+  from?: string;
+  to?: string;
+  rows?: B5Row[];
+  totalBeforeVat?: number;
+  totalAfterVat?: number;
+}
+
 interface AcceptanceData {
   month: string;
   weeks: AccWeek[];
@@ -67,12 +86,25 @@ interface AcceptanceData {
   b3?: { weeks?: { label: string; byRoom: RoomRow[] }[] };
   b4?: { totalCount?: number; totalBeforeVat?: number; vat?: number; totalAfterVat?: number; byRoom?: RoomRow[] };
   b5?: {
-    prev?: { count?: number; beforeVat?: number; afterVat?: number; rows?: RoomRow[] };
-    current?: { count?: number; beforeVat?: number; afterVat?: number; rows?: RoomRow[] };
-    office?: { used?: number; unused?: number; amount?: number };
+    cycleStart?: string;
+    cycleEnd?: string;
+    prev?: B5SectionData;
+    current?: B5SectionData;
+    officeRate?: number;
+    officeSlots?: number;
+    officeRent?: number;
+    officeRoomName?: string;
+    officeUsedCount?: number;
+    officeUnusedCount?: number;
+    officeAmount?: number;
     totalBeforeVat?: number;
+    vatPercent?: number;
     vat?: number;
     totalAfterVat?: number;
+    tailStart?: string;
+    tailEnd?: string;
+    tailCount?: number;
+    tailAmount?: number;
   };
   orphans?: { overrideId: number; className: string; date: string; reason: string }[];
 }
@@ -112,6 +144,12 @@ function fmtDay(iso: string): string {
   const dt = new Date(y, m - 1, d);
   const wd = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][dt.getDay()];
   return `${wd} ${d}/${m}`;
+}
+
+function fmtDMY(iso?: string): string {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d}/${m}/${y}`;
 }
 
 function cellVal(row: Record<string, unknown>, keys: string[]): string {
@@ -556,32 +594,38 @@ export default function AcceptancePage() {
 
       {tab === "b5" && (
         <section className="soft-panel rounded-[22px] p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Hóa đơn nghiệm thu phòng (chu kỳ 26 → 25, VAT 8%)</h2>
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B5 — Tiền phòng với Trung tâm đào tạo (chu kỳ 26 → 25)</h2>
+          <p className="mb-4 max-w-3xl text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
+            Bảng đối soát với TTĐT cho chu kỳ {fmtDMY(data?.b5?.cycleStart)} → {fmtDMY(data?.b5?.cycleEnd)}, gồm phần
+            tháng trước còn lại và phần phát sinh trong tháng, mỗi loại phòng có số phòng, đơn giá, VAT và thành
+            tiền trước/sau VAT. Mỗi ngày, một buổi dùng phòng nhỏ được trừ vào tiền văn phòng: buổi đó không tính
+            tiền phòng ở dòng phòng nhỏ mà tính là buổi dùng văn phòng (Vp).
+          </p>
           <div className="space-y-4">
-            <B5Section title="Tháng trước còn lại (26 tháng trước → 25 tháng này — phần tháng trước)" sec={data?.b5?.prev} />
-            <B5Section title="Phát sinh trong tháng" sec={data?.b5?.current} />
-            <div>
-              <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">Tiền văn phòng cố định</h3>
-              <p className="tnum text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
-                Đã dùng {data?.b5?.office?.used ?? 0} buổi · Chưa dùng {data?.b5?.office?.unused ?? 0} buổi ·{" "}
-                <span className="font-semibold text-[var(--ink-primary)]">{fmtMoney(data?.b5?.office?.amount)}</span>{" "}
-                (cố định 12.800.000đ/tháng dương lịch, không mang sang tháng sau)
-              </p>
-            </div>
+            <B5Section title={`Tháng trước (còn lại) — ${fmtDMY(data?.b5?.prev?.from)} → ${fmtDMY(data?.b5?.prev?.to)}`} sec={data?.b5?.prev} />
+            <B5Section title={`Phát sinh trong tháng — ${fmtDMY(data?.b5?.current?.from)} → ${fmtDMY(data?.b5?.current?.to)}`} sec={data?.b5?.current} />
             <div className="border-t border-[var(--border-subtle)] pt-4">
               <SoftKpiGrid
                 items={[
                   { label: "Trước VAT", value: <VND value={data?.b5?.totalBeforeVat} /> },
-                  { label: "VAT 8%", value: <VND value={data?.b5?.vat} /> },
+                  { label: `VAT ${data?.b5?.vatPercent ?? 8}%`, value: <VND value={data?.b5?.vat} /> },
                   { label: "Tổng sau VAT", value: <VND value={data?.b5?.totalAfterVat} /> },
                 ]}
               />
+              {(data?.b5?.officeSlots ?? 0) > 0 && (
+                <p className="tnum mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
+                  Phần văn phòng trong bảng: {data?.b5?.officeUsedCount ?? 0} buổi dùng văn phòng +{" "}
+                  {data?.b5?.officeUnusedCount ?? 0} suất {data?.b5?.officeRoomName ?? "Văn phòng"} (Chưa khai thác),
+                  giá quy đổi {fmtMoney(data?.b5?.officeRate)}/buổi → {fmtMoney(data?.b5?.officeAmount)}, bằng tiền
+                  thuê văn phòng cố định {fmtMoney(data?.b5?.officeRent)}/tháng.
+                </p>
+              )}
+              <p className="tnum mt-2 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
+                Phần đuôi {fmtDMY(data?.b5?.tailStart)} → {fmtDMY(data?.b5?.tailEnd)}: {data?.b5?.tailCount ?? 0} buổi dùng
+                phòng ({fmtMoney(data?.b5?.tailAmount)} chưa VAT) — không tính vào bảng này, chuyển sang chu kỳ sau.
+              </p>
             </div>
           </div>
-          <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-            Buổi văn phòng trong phần “Tháng trước còn lại” tính 0đ tiền phòng vì đã
-            tính trong tiền thuê văn phòng cố định của tháng trước.
-          </p>
         </section>
       )}
 
@@ -709,20 +753,55 @@ function RoomRowsTable({ rows }: { rows: RoomRow[] }) {
   );
 }
 
-function B5Section({
-  title,
-  sec,
-}: {
-  title: string;
-  sec?: { count?: number; beforeVat?: number; afterVat?: number; rows?: RoomRow[] };
-}) {
+/** Một phần của bảng B5 (Tháng trước còn lại / Phát sinh trong tháng) theo mẫu hóa đơn TTĐT. */
+function B5Section({ title, sec }: { title: string; sec?: B5SectionData }) {
+  const rows = sec?.rows ?? [];
   return (
     <div>
       <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">{title}</h3>
-      <p className="mb-2 text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
-        {sec?.count ?? 0} buổi · Trước VAT {fmtMoney(sec?.beforeVat)} · Sau VAT {fmtMoney(sec?.afterVat)}
-      </p>
-      <RoomRowsTable rows={sec?.rows ?? []} />
+      {rows.length === 0 ? (
+        <p className="text-[15px] text-[var(--ink-muted)]">Không có buổi nào trong phần này.</p>
+      ) : (
+        <DataTable>
+          <THead>
+            <TR>
+              <TH>Nội dung</TH>
+              <TH align="right">Tổng số phòng</TH>
+              <TH align="right">Đơn giá (đ)</TH>
+              <TH align="right">VAT</TH>
+              <TH align="right">Thành tiền (Trước VAT)</TH>
+              <TH align="right">Thành tiền (Sau VAT)</TH>
+              <TH>Ghi chú</TH>
+            </TR>
+          </THead>
+          <tbody>
+            {rows.map((r, i) => (
+              <TR key={r.key ?? i}>
+                <TD className="font-medium">{r.label ?? "—"}</TD>
+                <TD align="right">{r.count ?? 0}</TD>
+                <TD align="right">{r.unitPrice != null ? fmtMoney(r.unitPrice) : "—"}</TD>
+                <TD align="right">
+                  {(r.amountBeforeVat ?? 0) > 0 || r.unitPrice != null ? `${r.vatPercent ?? 8}%` : "—"}
+                </TD>
+                <TD align="right">{fmtMoney(r.amountBeforeVat)}</TD>
+                <TD align="right">{fmtMoney(r.amountAfterVat)}</TD>
+                <TD className="text-[13px] text-[var(--ink-muted)]">{r.note ?? ""}</TD>
+              </TR>
+            ))}
+          </tbody>
+          <tfoot>
+            <TR className="font-semibold">
+              <TD>Cộng</TD>
+              <TD align="right">{""}</TD>
+              <TD align="right">{""}</TD>
+              <TD align="right">{""}</TD>
+              <TD align="right">{fmtMoney(sec?.totalBeforeVat)}</TD>
+              <TD align="right">{fmtMoney(sec?.totalAfterVat)}</TD>
+              <TD>{""}</TD>
+            </TR>
+          </tfoot>
+        </DataTable>
+      )}
     </div>
   );
 }

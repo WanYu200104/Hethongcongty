@@ -2,10 +2,11 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { bustReadCache } from "@/lib/cache";
+import { derivedSubjects, subjectToArray } from "@/lib/staffSubjects";
 
 export const dynamic = "force-dynamic";
 
-function serialize(s: {
+type StaffRow = {
   id: number;
   name: string;
   role: string;
@@ -21,12 +22,14 @@ function serialize(s: {
   salaryPerSession: number;
   mgmtFeePercent: number | null;
   note: string | null;
-}) {
+};
+
+function serialize(s: StaffRow, classSubjects: (string | null | undefined)[] = []) {
   return {
     id: s.id,
     name: s.name,
     role: s.role,
-    subjects: Array.isArray(s.subjects) ? (s.subjects as string[]) : [],
+    subjects: derivedSubjects(s.subjects, classSubjects),
     cccd: s.cccd ?? "",
     email: s.email ?? "",
     phone: s.phone ?? "",
@@ -44,8 +47,23 @@ function serialize(s: {
 export async function GET() {
   const auth = await requireAuth("staff");
   if (!auth.user) return auth.response!;
-  const rows = await prisma.staff.findMany({ orderBy: { name: "asc" } });
-  return ok(rows.map(serialize));
+  const [rows, classTeachers, slots] = await Promise.all([
+    prisma.staff.findMany({ orderBy: { id: "asc" } }),
+    prisma.classTeacher.findMany({ include: { class: { select: { subject: true } } } }),
+    prisma.classSlot.findMany({ include: { class: { select: { subject: true } } } }),
+  ]);
+  const subjectsByStaff = new Map<number, string[]>();
+  const addSubject = (staffId: number, subject: string | null) => {
+    if (!subject) return;
+    const list = subjectsByStaff.get(staffId) ?? [];
+    if (!list.includes(subject)) list.push(subject);
+    subjectsByStaff.set(staffId, list);
+  };
+  for (const t of classTeachers) addSubject(t.staffId, t.class.subject);
+  for (const s of slots) {
+    if (s.teacherId != null) addSubject(s.teacherId, s.class.subject);
+  }
+  return ok(rows.map((s) => serialize(s, subjectsByStaff.get(s.id) ?? [])));
 }
 
 export async function POST(req: Request) {
@@ -55,6 +73,7 @@ export async function POST(req: Request) {
   const body = await readBody<{
     name?: string;
     role?: string;
+    subject?: string | string[];
     subjects?: string[];
     cccd?: string;
     email?: string;
@@ -69,11 +88,12 @@ export async function POST(req: Request) {
     note?: string;
   }>(req);
   if (!body.name) return fail("Thiếu tên nhân sự", 400);
+  const subjects = subjectToArray(body.subject) ?? body.subjects ?? [];
   const staff = await prisma.staff.create({
     data: {
       name: body.name,
       role: body.role ?? "Giáo viên",
-      subjects: body.subjects ?? [],
+      subjects,
       cccd: body.cccd ?? null,
       email: body.email ?? null,
       phone: body.phone ?? null,

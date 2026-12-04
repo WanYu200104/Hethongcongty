@@ -14,6 +14,7 @@ function hashPassword(password: string, salt: string): string {
 }
 
 const SETTINGS: Record<string, string> = {
+  orgName: "Công ty TNHH Đào tạo Đắc Thành",
   defaultTuition: "300000",
   vatTeacher: "10",
   vatRoom: "8",
