@@ -67,8 +67,6 @@ interface AcceptanceData {
     prev?: { count?: number; beforeVat?: number; afterVat?: number; rows?: RoomRow[] };
     current?: { count?: number; beforeVat?: number; afterVat?: number; rows?: RoomRow[] };
     office?: { used?: number; unused?: number; amount?: number };
-    adjustments?: { id: number; month: string; amount: number; note: string }[];
-    adjustmentTotal?: number;
     totalBeforeVat?: number;
     vat?: number;
     totalAfterVat?: number;
@@ -551,20 +549,6 @@ export default function AcceptancePage() {
                 (cố định 12.800.000đ/tháng dương lịch, không mang sang tháng sau)
               </p>
             </div>
-            {(data?.b5?.adjustments?.length ?? 0) > 0 && (
-              <div>
-                <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">Điều chỉnh nghiệm thu</h3>
-                {(data?.b5?.adjustments ?? []).map((a) => (
-                  <p key={a.id} className="text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
-                    {a.note || "Điều chỉnh"} ·{" "}
-                    <span className="font-semibold text-[var(--ink-primary)]">{fmtMoney(a.amount)}</span>
-                  </p>
-                ))}
-                <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-                  Cộng vào tổng trước VAT của B5 (chịu VAT 8%).
-                </p>
-              </div>
-            )}
             <div className="border-t border-[var(--border-subtle)] pt-4">
               <LedgerMetricStrip
                 items={[

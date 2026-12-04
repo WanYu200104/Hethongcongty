@@ -67,7 +67,7 @@ export async function computeAcceptance(month: string) {
   const cycleFrom = `${prev}-26`;
   const cycleTo = `${month}-25`;
 
-  const [classes, rooms, vatB4, vatRoom, officeRent, adjustments] = await Promise.all([
+  const [classes, rooms, vatB4, vatRoom, officeRent] = await Promise.all([
     prisma.class.findMany({
       include: {
         slots: true,
@@ -79,9 +79,6 @@ export async function computeAcceptance(month: string) {
     getSettingNum("vatB4"),
     getSettingNum("vatRoom"),
     getSettingNum("officeRent"),
-    // Điều chỉnh nghiệm thu tháng này (vd T11/2026: +400.000đ "Cộng thêm 1 phòng
-    // nhỏ 400 do chênh lệch hợp đồng") — cộng vào B5, chịu VAT 8% như tiền phòng.
-    prisma.acceptanceAdjustment.findMany({ where: { month }, orderBy: { id: "asc" } }),
   ]);
   const roomById = new Map(rooms.map((r) => [r.id, r]));
   const staffById = new Map<number, string>();
@@ -237,9 +234,7 @@ export async function computeAcceptance(month: string) {
   };
   const b5Prev = sumB5(cycleFrom, prevRange.to);
   const b5Current = sumB5(first, cycleTo);
-  // Điều chỉnh nghiệm thu: cộng thẳng vào tổng trước VAT của B5 (chịu VAT 8%).
-  const adjustmentTotal = adjustments.reduce((s, a) => s + a.amount, 0);
-  const b5BeforeVat = b5Prev.beforeVat + b5Current.beforeVat + adjustmentTotal;
+  const b5BeforeVat = b5Prev.beforeVat + b5Current.beforeVat;
   const b5Vat = Math.round((b5BeforeVat * vatRoom) / 100);
   // Tiền văn phòng: Vp từ ngày 1 → 25 của tháng; chưa dùng = 32 − đã dùng.
   const officeUsed = allSessions.filter(
@@ -250,8 +245,6 @@ export async function computeAcceptance(month: string) {
     prev: { ...b5Prev, afterVat: Math.round((b5Prev.beforeVat * (100 + vatRoom)) / 100) },
     current: { ...b5Current, afterVat: Math.round((b5Current.beforeVat * (100 + vatRoom)) / 100) },
     office: { used: officeUsed, unused: officeUnused, amount: officeRent },
-    adjustments: adjustments.map((a) => ({ id: a.id, month: a.month, amount: a.amount, note: a.note ?? "" })),
-    adjustmentTotal,
     totalBeforeVat: b5BeforeVat,
     vat: b5Vat,
     totalAfterVat: b5BeforeVat + b5Vat,
