@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("staff");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{
     name?: string;
@@ -81,6 +83,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("staff");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const linked = await prisma.classTeacher.count({ where: { staffId: id } });
   if (linked > 0) return fail("Nhân sự còn dạy/hỗ trợ lớp, không thể xóa", 400);

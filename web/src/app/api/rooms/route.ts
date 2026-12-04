@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await requireAuth("settings");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ name?: string; gridLabel?: string; defaultPrice?: number }>(req);
   if (!body.name) return fail("Thiếu tên phòng", 400);
   const room = await prisma.room.create({

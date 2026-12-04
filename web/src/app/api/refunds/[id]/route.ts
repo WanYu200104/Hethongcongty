@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{ month?: string; amount?: number; date?: string; reason?: string; sessionsUsed?: number }>(req);
   const existing = await prisma.refund.findUnique({ where: { id } });
@@ -28,6 +30,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   await prisma.refund.delete({ where: { id: Number(params.id) } }).catch(() => null);
   await logAudit(auth.user.id, "delete-refund", { id: Number(params.id) });
   return ok({ deleted: true });

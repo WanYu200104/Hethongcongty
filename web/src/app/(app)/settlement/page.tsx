@@ -1,29 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { formatVND, VND } from "@/components/ui/format";
+import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
+import SoftKpiSkeleton from "@/components/ui/SoftKpiSkeleton";
+import StatusBubble from "@/components/ui/StatusBubble";
+import { TopBarActions } from "@/components/TopBarActions";
 import {
   DataTable,
-  FilterBar,
-  formatVND,
   InfoTip,
-  LedgerMetricStrip,
   PageHeader,
-  StatusDot,
-  TableSkeleton,
   THead,
   TH,
   TR,
   TD,
-  VietnameseMonthPicker,
-  type MonthValue,
 } from "@/components/primitives";
-import { EmptyState, Select } from "@/components/ui";
+import { EmptyState, Select, apiFetch } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-function fmtMoney(n: number | null | undefined): string {
-  return formatVND(n);
-}
 
 interface StaffItem {
   id: number;
@@ -71,48 +67,34 @@ function monthStr(v: MonthValue): string {
 
 export default function SettlementPage() {
   const [month, setMonth] = useState(currentMonth());
-  const [staff, setStaff] = useState<StaffItem[]>([]);
   const [staffId, setStaffId] = useState<number | "">("");
-  const [data, setData] = useState<SettlementData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/staff", { credentials: "include" })
-      .then((r) => r.json())
-      .then((j) => {
-        if (j.ok && Array.isArray(j.data)) {
-          const list: StaffItem[] = j.data;
-          setStaff(list);
-          // Mặc định chọn giáo viên đầu tiên (ưu tiên vai trò Giáo viên).
-          const first = list.find((s) => s.role === "Giáo viên") ?? list[0];
-          if (first) setStaffId(first.id);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const staffQuery = useQuery({
+    queryKey: ["staff"],
+    queryFn: () => apiFetch<StaffItem[]>("/api/staff"),
+    placeholderData: keepPreviousData,
+  });
+  const staff = staffQuery.data ?? [];
+  // Mặc định chọn giáo viên đầu tiên (ưu tiên vai trò Giáo viên).
+  const firstStaff = staff.find((s) => s.role === "Giáo viên") ?? staff[0];
+  const fallbackId: number | "" = firstStaff ? firstStaff.id : "";
+  const effectiveStaffId: number | "" = staffId === "" ? fallbackId : staffId;
 
-  const load = useCallback(async (sid: number, m: string) => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/settlement?staffId=${sid}&month=${m}`, {
-        credentials: "include",
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không tải được đối soát");
-      setData(json.data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tải được đối soát");
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (staffId !== "") load(Number(staffId), month);
-  }, [staffId, month, load]);
+  const {
+    data,
+    isPending,
+    error: queryError,
+  } = useQuery({
+    queryKey: ["settlement", effectiveStaffId, month],
+    queryFn: () =>
+      apiFetch<SettlementData>(`/api/settlement?staffId=${effectiveStaffId}&month=${month}`),
+    enabled: effectiveStaffId !== "",
+    placeholderData: keepPreviousData,
+  });
+  const loading = !data && (staffQuery.isPending || isPending);
+  const shownError =
+    (staffQuery.error instanceof Error ? staffQuery.error.message : "") ||
+    (queryError instanceof Error ? queryError.message : "");
 
   const rows = data?.rows ?? [];
   const totals = useMemo(
@@ -130,11 +112,14 @@ export default function SettlementPage() {
       ),
     [rows],
   );
-  const selectedStaff = staff.find((s) => s.id === staffId);
+  const selectedStaff = staff.find((s) => s.id === effectiveStaffId);
   const isSelfOpened = rows.length > 0 && rows.every((r) => r.type === "Tự mở");
 
   return (
     <div className="space-y-6">
+      <TopBarActions>
+        <GlassMonthStepper value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
+      </TopBarActions>
       <PageHeader
         title="Đối soát lớp liên kết theo tháng"
         info={
@@ -146,10 +131,10 @@ export default function SettlementPage() {
         }
       />
 
-      <FilterBar>
+      <div className="flex flex-wrap items-center gap-3">
         <div className="w-64 min-w-0">
           <Select
-            value={staffId}
+            value={effectiveStaffId}
             placeholder="— Chọn giáo viên —"
             ariaLabel="Giáo viên"
             options={staff.map((s) => ({
@@ -162,27 +147,15 @@ export default function SettlementPage() {
             onChange={(v) => setStaffId(v === "" ? "" : Number(v))}
           />
         </div>
-        <VietnameseMonthPicker value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
-      </FilterBar>
+      </div>
 
-      {error && (
+      {shownError && (
         <p role="alert" className="text-[15px] text-[var(--danger)]">
-          {error}
+          {shownError}
         </p>
       )}
 
-      {loading && (
-        <TableSkeleton
-          columns={[
-            { width: "w-1/4" },
-            { width: "w-1/12" },
-            { width: "w-1/6" },
-            { width: "w-1/6" },
-            { width: "w-1/6" },
-            { width: "w-1/6" },
-          ]}
-        />
-      )}
+      {loading && <SoftKpiSkeleton />}
 
       {!loading && data && (
         <>
@@ -206,7 +179,7 @@ export default function SettlementPage() {
             />
           ) : (
             <>
-              <div className="card overflow-hidden">
+              <div className="soft-panel overflow-hidden rounded-[22px]">
                 <DataTable>
                 <THead>
                   <TR>
@@ -227,45 +200,39 @@ export default function SettlementPage() {
                         <span className="block text-[13px] text-[var(--ink-muted)]">{r.type}</span>
                       </TD>
                       <TD align="right">{r.sessions}</TD>
-                      <TD align="right">{fmtMoney(r.tuitionGross)}</TD>
+                      <TD align="right">{formatVND(r.tuitionGross)}</TD>
                       <TD align="right">
-                        {fmtMoney(r.mgmtFee)}
+                        {formatVND(r.mgmtFee)}
                         {typeof selectedStaff?.mgmtFeePercent === "number" && (
-                          <span className="block text-[13px] text-[var(--ink-muted)]">
+                          <span className="tnum block text-[13px] text-[var(--ink-muted)]">
                             Phí {selectedStaff.mgmtFeePercent}%
                           </span>
                         )}
                       </TD>
-                      <TD align="right">{fmtMoney(r.roomCost)}</TD>
+                      <TD align="right">{formatVND(r.roomCost)}</TD>
                       <TD align="right">
-                        {fmtMoney(r.teacherSalary)}
-                        <span className="block text-[13px] text-[var(--ink-muted)]">
-                          Trợ giảng {fmtMoney(r.taSalary)}
+                        {formatVND(r.teacherSalary)}
+                        <span className="tnum block text-[13px] text-[var(--ink-muted)]">
+                          Trợ giảng {formatVND(r.taSalary)}
                         </span>
                       </TD>
                       <TD align="right">
                         <span
-                          className={`font-semibold ${
+                          className={`tnum font-semibold ${
                             r.amountDue !== 0
                               ? "text-[var(--danger)]"
                               : "text-[var(--ink-muted)]"
                           }`}
                         >
-                          {fmtMoney(r.amountDue)}
+                          {formatVND(r.amountDue)}
                         </span>
-                        <span className="mt-0.5 flex items-center justify-end gap-1.5 text-[13px] text-[var(--ink-secondary)]">
+                        <span className="mt-1.5 flex justify-end">
                           {r.amountDue > 0 ? (
-                            <>
-                              <StatusDot tone="warning" /> Cần đóng
-                            </>
+                            <StatusBubble tone="amber">Cần đóng</StatusBubble>
                           ) : r.amountDue < 0 ? (
-                            <>
-                              <StatusDot tone="neutral" /> Hoàn lại
-                            </>
+                            <StatusBubble tone="blue">Hoàn lại</StatusBubble>
                           ) : (
-                            <>
-                              <StatusDot tone="positive" /> Khớp
-                            </>
+                            <StatusBubble tone="green">Khớp</StatusBubble>
                           )}
                         </span>
                       </TD>
@@ -276,11 +243,11 @@ export default function SettlementPage() {
                     <TD align="right">
                       {rows.reduce((a, r) => a + (r.sessions || 0), 0)}
                     </TD>
-                    <TD align="right">{fmtMoney(totals.tuitionGross)}</TD>
-                    <TD align="right">{fmtMoney(totals.mgmtFee)}</TD>
-                    <TD align="right">{fmtMoney(totals.roomCost)}</TD>
-                    <TD align="right">{fmtMoney(totals.teacherSalary + totals.taSalary)}</TD>
-                    <TD align="right">{fmtMoney(totals.amountDue)}</TD>
+                    <TD align="right">{formatVND(totals.tuitionGross)}</TD>
+                    <TD align="right">{formatVND(totals.mgmtFee)}</TD>
+                    <TD align="right">{formatVND(totals.roomCost)}</TD>
+                    <TD align="right">{formatVND(totals.teacherSalary + totals.taSalary)}</TD>
+                    <TD align="right">{formatVND(totals.amountDue)}</TD>
                   </TR>
                 </tbody>
               </DataTable>
@@ -292,15 +259,25 @@ export default function SettlementPage() {
             </>
           )}
 
-          <div className="card p-6">
-          <LedgerMetricStrip
+          <SoftKpiGrid
             items={[
-              { label: "Số dư tháng trước", value: fmtMoney(data.previousBalance), sub: "= số dư cuối của tháng trước." },
-              { label: "Cần đóng / hoàn lại tháng này", value: fmtMoney(totals.amountDue), sub: "Số âm nghĩa là trung tâm hoàn lại cho giáo viên." },
-              { label: "Số dư cuối chuyển tháng sau", value: fmtMoney(data.finalDue), sub: "= số dư tháng trước + cần đóng tháng này." },
+              {
+                label: "Số dư tháng trước",
+                value: <VND value={data.previousBalance} />,
+                sub: "Số dư cuối của tháng trước.",
+              },
+              {
+                label: "Cần đóng / hoàn lại tháng này",
+                value: <VND value={totals.amountDue} />,
+                sub: "Số âm nghĩa là trung tâm hoàn lại cho giáo viên.",
+              },
+              {
+                label: "Số dư cuối chuyển tháng sau",
+                value: <VND value={data.finalDue} />,
+                sub: "Số dư tháng trước + cần đóng tháng này.",
+              },
             ]}
           />
-          </div>
 
           <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)]">
             Ghi chú: không tạm ứng cho giáo viên; số dư (dương hoặc âm) chuyển sang

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, readBody, requireAuth } from "@/lib/auth";
 import { buildLedger, createLedgerContext, mapLimit, LEDGER_CONCURRENCY } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +15,12 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     include: {
       enrollments: {
         include: {
-          class: { include: { slots: true } },
-          payments: { orderBy: { date: "asc" } },
-          refunds: { orderBy: { date: "asc" } },
-          discounts: true,
+          class: { select: { id: true, name: true, defaultTuitionPerSession: true, slots: true } },
+          payments: { select: { id: true, enrollmentId: true, amount: true, date: true, method: true, note: true }, orderBy: { date: "asc" } },
+          refunds: { select: { id: true, enrollmentId: true, month: true, amount: true, date: true, reason: true, sessionsUsed: true }, orderBy: { date: "asc" } },
           transfersOut: true,
           transfersIn: true,
-          attendance: { orderBy: { date: "asc" } },
+          attendance: { select: { date: true, status: true }, orderBy: { date: "asc" } },
         },
       },
     },
@@ -96,6 +96,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{
     name?: string;
@@ -128,6 +129,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const count = await prisma.enrollment.count({ where: { studentId: id } });
   if (count > 0) return fail("Học sinh còn ghi danh, không thể xóa", 400);

@@ -532,7 +532,7 @@ export default function ClassDetailPage({ params }: { params: { id: string } }) 
 
           <div className="flex flex-wrap items-center gap-3">
             <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Lưu thiết lập lớp"}</button>
-            <p className="text-xs text-[var(--ink-muted)]">Lưu ý: sửa lớp giữ nguyên id buổi học nên các lệnh hủy/đổi phòng đã tạo ở Nghiệm thu không bị mồ côi.</p>
+            <p className="text-xs text-[var(--ink-muted)]">Lưu ý: sửa lớp giữ nguyên các buổi học nên các lệnh hủy/đổi phòng đã tạo ở Nghiệm thu không bị mất liên kết.</p>
           </div>
         </form>
       )}

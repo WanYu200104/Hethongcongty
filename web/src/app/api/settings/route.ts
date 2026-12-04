@@ -1,6 +1,7 @@
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { getSettings, setSetting } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export async function GET() {
 export async function PUT(req: Request) {
   const auth = await requireAuth("settings");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ settings?: Record<string, unknown>; key?: string; value?: unknown }>(req);
   if (body.settings && typeof body.settings === "object") {
     for (const [key, value] of Object.entries(body.settings)) {

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { PAYMENT_METHODS } from "@/lib/constants";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ type Line = { studentName: string; className: string; amount: number; method: st
 export async function POST(req: Request) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ lines?: Line[] }>(req);
   const lines = body.lines ?? [];
   if (!lines.length) return fail("Không có dòng nào để nhập", 400);

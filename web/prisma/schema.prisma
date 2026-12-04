@@ -97,6 +97,7 @@ model ClassSlot {
   // Chỉ Anh văn 9 chuyên A khác giá mặc định: Hội trường 800.000đ thay vì 1.100.000đ.
   price     Int?
 
+  @@index([classId])
   @@map("class_slots")
 }
 
@@ -110,6 +111,7 @@ model ClassTeacher {
   salaryPerSession Int    @default(0)
 
   @@unique([classId, staffId])
+  @@index([staffId])
   @@map("class_teachers")
 }
 
@@ -156,6 +158,8 @@ model Enrollment {
   transfersIn       TuitionTransfer[]   @relation("TransferTarget")
   attendance        StudentAttendance[]
 
+  @@index([classId, status])
+  @@index([studentId])
   @@map("enrollments")
 }
 
@@ -168,6 +172,8 @@ model Payment {
   method       String
   note         String?
 
+  @@index([enrollmentId, date])
+  @@index([date])
   @@map("payments")
 }
 
@@ -181,6 +187,7 @@ model Refund {
   reason       String?
   sessionsUsed Int        @default(0)
 
+  @@index([enrollmentId])
   @@map("refunds")
 }
 
@@ -194,6 +201,7 @@ model Discount {
   startMonth   String
   endMonth     String?
 
+  @@index([enrollmentId])
   @@map("discounts")
 }
 
@@ -210,6 +218,8 @@ model TuitionTransfer {
   date               DateTime
   note               String?
 
+  @@index([sourceEnrollmentId])
+  @@index([targetEnrollmentId])
   @@map("tuition_transfers")
 }
 
@@ -236,6 +246,8 @@ model SessionOverride {
   note                String?
   applyToFollowingWeeks Boolean @default(false)
 
+  @@index([classSessionId, date])
+  @@index([date])
   @@map("session_overrides")
 }
 
@@ -267,6 +279,7 @@ model Expense {
   amount Int
   note   String?
 
+  @@index([month])
   @@map("expenses")
 }
 

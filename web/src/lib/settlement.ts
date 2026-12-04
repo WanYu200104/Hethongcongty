@@ -34,31 +34,49 @@ export type SettlementResult = {
   finalDue: number;
 };
 
-async function computeMonthRows(staffId: number, month: string, ctx: LedgerContext): Promise<SettlementRow[]> {
-  const [staff, vatTeacher, mgmtDefault] = await Promise.all([
-    prisma.staff.findUnique({ where: { id: staffId } }),
-    getSettingNum("vatTeacher"),
-    getSettingNum("mgmtFeeDefault"),
-  ]);
-  if (!staff) return [];
+type SharedMonthInputs = {
+  staff: { id: number; name: string; mgmtFeePercent: number | null } | null;
+  vatTeacher: number;
+  mgmtDefault: number;
+};
 
-  const myClasses = await prisma.classTeacher.findMany({
-    where: { staffId },
-    include: {
-      class: {
-        include: {
-          slots: true,
-          teachers: { include: { staff: true } },
-          enrollments: {
-            include: { class: { include: { slots: true } } },
+async function computeMonthRows(
+  staffId: number,
+  month: string,
+  ctx: LedgerContext,
+  shared?: SharedMonthInputs
+): Promise<SettlementRow[]> {
+  const [{ staff, vatTeacher, mgmtDefault }, myClasses] = await Promise.all([
+    shared
+      ? Promise.resolve(shared)
+      : (async (): Promise<SharedMonthInputs> => {
+          const [s, v, m] = await Promise.all([
+            prisma.staff.findUnique({ where: { id: staffId } }),
+            getSettingNum("vatTeacher"),
+            getSettingNum("mgmtFeeDefault"),
+          ]);
+          return { staff: s, vatTeacher: v, mgmtDefault: m };
+        })(),
+    prisma.classTeacher.findMany({
+      where: { staffId },
+      include: {
+        class: {
+          include: {
+            slots: true,
+            teachers: { include: { staff: true } },
+            enrollments: {
+              include: { class: { include: { slots: true } } },
+            },
           },
         },
       },
-    },
-  });
+    }),
+  ]);
+  if (!staff) return [];
 
-  const rows: SettlementRow[] = [];
-  for (const ct of myClasses) {
+  // Các lớp độc lập nên tính song song có giới hạn; mapLimit giữ đúng thứ tự
+  // lớp nên rows trả về cùng thứ tự như trước; mọi con số giữ nguyên.
+  const rows = await mapLimit(myClasses, LEDGER_CONCURRENCY, async (ct) => {
     const cls = ct.class;
     // Buổi đã diễn ra trong tháng (không hủy, không lễ) — dùng để tính lương + tiền phòng.
     const sessions = await generateSessions(cls, month, undefined, ctx);
@@ -109,7 +127,7 @@ async function computeMonthRows(staffId: number, month: string, ctx: LedgerConte
     }
 
     const amountDue = tuitionGross - mgmtFee - roomCost - teacherSalary - taSalary;
-    rows.push({
+    return {
       classId: cls.id,
       className: cls.name,
       type: cls.type,
@@ -120,8 +138,8 @@ async function computeMonthRows(staffId: number, month: string, ctx: LedgerConte
       teacherSalary,
       taSalary,
       amountDue,
-    });
-  }
+    };
+  });
   return rows;
 }
 
@@ -142,8 +160,15 @@ function sumRows(rows: SettlementRow[]) {
  */
 export async function computeSettlement(staffId: number, month: string, ctx?: LedgerContext): Promise<SettlementResult> {
   const ledgerCtx = ctx ?? createLedgerContext();
-  const staff = await prisma.staff.findUnique({ where: { id: staffId } });
-  const rows = await computeMonthRows(staffId, month, ledgerCtx);
+  // Nhân sự + settings chỉ lấy 1 lần cho mọi tháng (trước đây computeMonthRows
+  // lấy lại ở mỗi tháng); giá trị dùng để tính không đổi.
+  const [staff, vatTeacher, mgmtDefault] = await Promise.all([
+    prisma.staff.findUnique({ where: { id: staffId } }),
+    getSettingNum("vatTeacher"),
+    getSettingNum("mgmtFeeDefault"),
+  ]);
+  const shared: SharedMonthInputs = { staff, vatTeacher, mgmtDefault };
+  const rows = await computeMonthRows(staffId, month, ledgerCtx, shared);
   const totals = sumRows(rows);
 
   let previousBalance = 0;
@@ -157,7 +182,7 @@ export async function computeSettlement(staffId: number, month: string, ctx?: Le
       prevMonths.push(cur);
       cur = addMonths(cur, 1);
     }
-    const prevRows = await mapLimit(prevMonths, LEDGER_CONCURRENCY, (m) => computeMonthRows(staffId, m, ledgerCtx));
+    const prevRows = await mapLimit(prevMonths, LEDGER_CONCURRENCY, (m) => computeMonthRows(staffId, m, ledgerCtx, shared));
     previousBalance = prevRows.reduce((s, r) => s + sumRows(r).amountDue, 0);
   }
   return {

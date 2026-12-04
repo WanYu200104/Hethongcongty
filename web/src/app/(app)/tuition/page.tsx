@@ -2,33 +2,30 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { EmptyState, Select } from "@/components/ui";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { EmptyState, Select, apiFetch } from "@/components/ui";
 import {
   DataTable,
-  FilterBar,
-  InfoTip,
-  KpiGrid,
-  PageHeader,
-  SlideOverDrawer,
-  StatusDot,
   TableSkeleton,
   THead,
   TR,
   TH,
   TD,
-  VietnameseMonthPicker,
-  formatVND,
-  type MonthValue,
 } from "@/components/primitives";
+import { TopBarActions } from "@/components/TopBarActions";
+import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import GlassSearchBubble from "@/components/ui/GlassSearchBubble";
+import GlassFilterPill from "@/components/ui/GlassFilterPill";
+import GlassSlideOverDrawer from "@/components/ui/GlassSlideOverDrawer";
+import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
+import SoftKpiSkeleton from "@/components/ui/SoftKpiSkeleton";
+import StatusBubble, { type StatusTone } from "@/components/ui/StatusBubble";
+import { formatVND, VND } from "@/components/ui/format";
 
 export const dynamic = "force-dynamic";
 
 const METHODS = ["Tiền mặt", "Chuyển khoản", "Thầy/Cô"] as const;
 
-function fmt(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "—";
-  return n.toLocaleString("vi-VN") + "đ";
-}
 function curMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -43,12 +40,6 @@ function valueToMonth(v: MonthValue): string {
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-async function api<T>(path: string, opts?: RequestInit): Promise<T> {
-  const res = await fetch(path, { credentials: "include", ...opts });
-  const j = await res.json().catch(() => ({}));
-  if (!j.ok) throw new Error(j.error || `Lỗi ${res.status}`);
-  return j.data as T;
 }
 
 type StatRow = {
@@ -76,26 +67,97 @@ const ROW_STATUS_LABEL: Record<RowStatus, string> = {
   paid: "Đã đóng đủ",
   unpaid: "Chưa đóng",
 };
-const ROW_STATUS_TONE: Record<RowStatus, "positive" | "danger" | "neutral"> = {
-  debt: "danger",
-  paid: "positive",
-  unpaid: "neutral",
+const ROW_STATUS_TONE: Record<RowStatus, StatusTone> = {
+  debt: "red",
+  paid: "green",
+  unpaid: "slate",
 };
 
-export default function TuitionPage() {
-  const [month, setMonth] = useState(curMonth());
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [classes, setClasses] = useState<Klass[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
-  const [msg, setMsg] = useState("");
+/* "?" giải thích FIFO trong một câu ngắn, hiện khi di chuột / chạm. */
+function FifoTip() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
 
-  const [classFilter, setClassFilter] = useState("");
-  const [methodFilter, setMethodFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [open ]);
+
+  return (
+    <span
+      ref={ref}
+      className="relative inline-flex align-middle"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label="Tiền đóng được phân bổ như thế nào?"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="glass-bubble flex h-7 w-7 items-center justify-center rounded-full text-[13px] leading-none text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+      >
+        ?
+      </button>
+      {open && (
+        <span
+          role="tooltip"
+          className="glass-bubble-elevated absolute left-1/2 top-[calc(100%+8px)] z-30 w-max max-w-xs -translate-x-1/2 rounded-[16px] p-3 text-[13px] leading-snug text-[var(--ink-secondary)]"
+        >
+          Tiền đóng được phân bổ vào tháng nợ cũ nhất trước.
+        </span>
+      )}
+    </span>
+  );
+}
+
+export default function TuitionPage() {
+  const queryClient = useQueryClient();
+  const [month, setMonth] = useState(curMonth());
+
+  const statsQuery = useQuery({
+    queryKey: ["tuition-stats", month],
+    queryFn: () => apiFetch<Stats>(`/api/payment-stats?month=${month}`),
+    placeholderData: keepPreviousData,
+  });
+  const paymentsQuery = useQuery({
+    queryKey: ["tuition-payments", month],
+    queryFn: () => apiFetch<Payment[]>(`/api/payments?month=${month}`).catch(() => [] as Payment[]),
+    placeholderData: keepPreviousData,
+  });
+  const classesQuery = useQuery({
+    queryKey: ["classes"],
+    queryFn: () => apiFetch<Klass[]>("/api/classes"),
+    placeholderData: keepPreviousData,
+  });
+
+  const stats = statsQuery.data ?? null;
+  const payments = paymentsQuery.data ?? [];
+  const classes = classesQuery.data ?? [];
+  const loading = statsQuery.isPending;
+  const err = statsQuery.isError
+    ? (statsQuery.error instanceof Error ? statsQuery.error.message : "Không tải được thống kê học phí")
+    : "";
+
+  const [msg, setMsg] = useState("");
+  const [formErr, setFormErr] = useState("");
+
+  const [classFilter, setClassFilter] = useState<string | null>(null);
+  const [methodFilter, setMethodFilter] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState("");
@@ -114,28 +176,64 @@ export default function TuitionPage() {
   const [quickNote, setQuickNote] = useState("");
   const [quickSaving, setQuickSaving] = useState(false);
 
-  async function load(m = month) {
-    setLoading(true);
-    setErr("");
-    try {
-      const [s, p] = await Promise.all([
-        api<Stats>(`/api/payment-stats?month=${m}`),
-        api<Payment[]>(`/api/payments?month=${m}`).catch(() => [] as Payment[]),
-      ]);
-      setStats(s);
-      setPayments(p);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Không tải được thống kê học phí");
-    } finally {
-      setLoading(false);
-    }
+  async function refreshTuition() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["tuition-stats", month] }),
+      queryClient.invalidateQueries({ queryKey: ["tuition-payments", month] }),
+    ]);
   }
 
-  useEffect(() => {
-    api<Klass[]>("/api/classes").then(setClasses).catch(() => {});
-    load(month);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [month]);
+  const bulkMutation = useMutation({
+    mutationFn: (lines: { studentName: string; className: string; amount: number; method: string; note: string }[]) =>
+      apiFetch<{ created?: number; errors?: { line: number; error: string }[] }>("/api/payments/bulk", {
+        method: "POST",
+        body: JSON.stringify({ lines }),
+      }),
+    onSuccess: async (r, lines) => {
+      setBulkResult(`Đã thêm ${r.created ?? lines.length} khoản. ${(r.errors || []).map((x) => `Dòng ${x.line}: ${x.error}`).join(" ")}`);
+      setBulkText("");
+      await refreshTuition();
+    },
+    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không thêm được hàng loạt"),
+  });
+
+  const editPaymentMutation = useMutation({
+    mutationFn: (body: { id: number; amount: number; date: string; method: string; note: string }) =>
+      apiFetch(`/api/payments/${body.id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    onSuccess: async () => {
+      setEditPayId(null);
+      setMsg("Đã sửa khoản đóng.");
+      await refreshTuition();
+    },
+    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không sửa được khoản đóng"),
+  });
+
+  const deletePaymentMutation = useMutation({
+    mutationFn: (id: number) => apiFetch(`/api/payments/${id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      setMsg("Đã xóa khoản đóng.");
+      await refreshTuition();
+    },
+    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không xóa được khoản đóng"),
+  });
+
+  const quickPaymentMutation = useMutation({
+    mutationFn: (body: { studentName: string; className: string; amount: number; method: string; note: string }) =>
+      apiFetch("/api/payments/bulk", {
+        method: "POST",
+        body: JSON.stringify({ lines: [body] }),
+      }),
+    onSuccess: async () => {
+      setMsg("Đã thêm khoản đóng.");
+      setQuickAmount("");
+      setQuickNote("");
+      await refreshTuition();
+    },
+    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không thêm được khoản đóng"),
+  });
 
   /* "/" focus ô tìm kiếm. */
   useEffect(() => {
@@ -144,7 +242,7 @@ export default function TuitionPage() {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       e.preventDefault();
-      searchRef.current?.focus();
+      searchWrapRef.current?.querySelector("input")?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -174,11 +272,21 @@ export default function TuitionPage() {
     paid: filteredRows.reduce((a, r) => a + (r.paid || 0), 0),
     debt: filteredRows.reduce((a, r) => a + (r.debt || 0), 0),
     count: filteredRows.length,
+    /* Số lượt (học sinh × lớp) thực sự nhận được tiền phân bổ trong tháng —
+       đây là số khoản đóng đứng sau tổng "Đã thu", không phải số khoản có
+       ngày đóng trong tháng (tháng 12 là 0 khoản theo ngày đóng dù đã thu
+       hơn 200 triệu từ tiền đóng các tháng trước). Đếm theo dòng nên không
+       bao giờ bằng 0 khi tổng đã thu > 0. */
+    paidRows: filteredRows.filter((r) => (r.paid || 0) > 0).length,
+    debtRows: filteredRows.filter((r) => (r.debt || 0) > 0).length,
   }), [filteredRows]);
 
   const completionRate = filteredTotals.due > 0
     ? `${Math.round((filteredTotals.paid / filteredTotals.due) * 100)}%`
     : "—";
+  const completionPct = filteredTotals.due > 0
+    ? (filteredTotals.paid / filteredTotals.due) * 100
+    : 0;
 
   /* Ngày đóng gần nhất của từng học sinh/lớp trong tháng (từ danh sách khoản đóng đã tải). */
   const latestPayDate = useMemo(() => {
@@ -209,50 +317,30 @@ export default function TuitionPage() {
     URL.revokeObjectURL(url);
   }
 
-  async function submitBulk(e: React.FormEvent) {
+  function submitBulk(e: React.FormEvent) {
     e.preventDefault();
-    setErr(""); setBulkResult("");
+    setFormErr(""); setBulkResult("");
     const lines = bulkText.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
       const [studentName = "", className = "", amountRaw = "", method = "", note = ""] = l.split(";").map((x) => x.trim());
       return { studentName, className, amount: Number(amountRaw), method, note };
     });
     const bad = lines.find((l) => !l.studentName || !l.className || !(l.amount > 0) || !METHODS.includes(l.method as (typeof METHODS)[number]));
-    if (bad) { setErr("Mỗi dòng phải đúng dạng: Họ tên; Tên lớp; Số tiền; Hình thức (Tiền mặt/Chuyển khoản/Thầy/Cô); Ghi chú"); return; }
-    try {
-      const r = await api<{ created?: number; errors?: { line: number; error: string }[] }>("/api/payments/bulk", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines }),
-      });
-      setBulkResult(`Đã thêm ${r.created ?? lines.length} khoản. ${(r.errors || []).map((x) => `Dòng ${x.line}: ${x.error}`).join(" ")}`);
-      setBulkText("");
-      await load(); // tự cập nhật thống kê sau khi nhập tiền
-    } catch (e2) { setErr(e2 instanceof Error ? e2.message : "Không thêm được hàng loạt"); }
+    if (bad) { setFormErr("Mỗi dòng phải đúng dạng: Họ tên; Tên lớp; Số tiền; Hình thức (Tiền mặt/Chuyển khoản/Thầy/Cô); Ghi chú"); return; }
+    bulkMutation.mutate(lines);
   }
 
-  async function saveEditPayment() {
+  function saveEditPayment() {
     if (!editPayId) return;
     const amount = Number(editAmount);
-    if (!(amount > 0)) { setErr("Số tiền phải > 0."); return; }
-    setErr(""); setMsg("");
-    try {
-      await api(`/api/payments/${editPayId}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: editPayId, amount, date: editDate, method: editMethod, note: editNote }),
-      });
-      setEditPayId(null);
-      setMsg("Đã sửa khoản đóng.");
-      await load();
-    } catch (e2) { setErr(e2 instanceof Error ? e2.message : "Không sửa được khoản đóng"); }
+    if (!(amount > 0)) { setFormErr("Số tiền phải > 0."); return; }
+    setFormErr(""); setMsg("");
+    editPaymentMutation.mutate({ id: editPayId, amount, date: editDate, method: editMethod, note: editNote });
   }
 
-  async function deletePayment(id: number) {
+  function deletePayment(id: number) {
     if (!confirm("Xóa khoản đóng này? Số tiền phân bổ sẽ được tính lại.")) return;
-    setErr(""); setMsg("");
-    try {
-      await api(`/api/payments/${id}`, { method: "DELETE" });
-      setMsg("Đã xóa khoản đóng.");
-      await load();
-    } catch (e2) { setErr(e2 instanceof Error ? e2.message : "Không xóa được khoản đóng"); }
+    setFormErr(""); setMsg("");
+    deletePaymentMutation.mutate(id);
   }
 
   function openDrawer(r: StatRow) {
@@ -260,39 +348,26 @@ export default function TuitionPage() {
     setQuickAmount("");
     setQuickMethod("Tiền mặt");
     setQuickNote("");
-    setErr("");
+    setFormErr("");
   }
 
-  async function submitQuickPayment(e: React.FormEvent) {
+  function submitQuickPayment(e: React.FormEvent) {
     e.preventDefault();
     if (!drawerRow) return;
     const amount = Number(quickAmount);
-    if (!(amount > 0)) { setErr("Số tiền phải > 0."); return; }
-    setErr(""); setMsg("");
+    if (!(amount > 0)) { setFormErr("Số tiền phải > 0."); return; }
+    setFormErr(""); setMsg("");
     setQuickSaving(true);
-    try {
-      // Dùng chung API nhập hàng loạt với một dòng duy nhất.
-      await api("/api/payments/bulk", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lines: [{
-            studentName: drawerRow.studentName,
-            className: drawerRow.className,
-            amount,
-            method: quickMethod,
-            note: quickNote,
-          }],
-        }),
-      });
-      setMsg("Đã thêm khoản đóng.");
-      setQuickAmount("");
-      setQuickNote("");
-      await load();
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : "Không thêm được khoản đóng");
-    } finally {
-      setQuickSaving(false);
-    }
+    // Dùng chung API nhập hàng loạt với một dòng duy nhất.
+    quickPaymentMutation.mutate({
+      studentName: drawerRow.studentName,
+      className: drawerRow.className,
+      amount,
+      method: quickMethod,
+      note: quickNote,
+    }, {
+      onSettled: () => setQuickSaving(false),
+    });
   }
 
   const drawerPayments = useMemo(() => {
@@ -300,35 +375,32 @@ export default function TuitionPage() {
     return payments.filter((p) => p.studentName === drawerRow.studentName && p.className === drawerRow.className);
   }, [payments, drawerRow]);
 
-  const anyFilterActive = classFilter !== "" || methodFilter !== "" || statusFilter !== "" || q !== "";
+  const anyFilterActive = classFilter !== null || methodFilter !== null || statusFilter !== null || q !== "";
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Thống kê học phí"
-        info={
-          <InfoTip>
-            Quy tắc FIFO: tiền đóng phân bổ vào tháng nợ cũ nhất trước.
-            Một trang thống kê duy nhất — mọi con số lấy từ cùng một nguồn và tự cập nhật ngay sau khi thêm/sửa/xóa khoản đóng.
-          </InfoTip>
-        }
-        actions={
-          <>
-            <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>
-              Xuất CSV
-            </button>
-            <button className="btn-primary" onClick={() => setBulkOpen((v) => !v)}>
-              Thêm học phí hàng loạt
-            </button>
-          </>
-        }
-      />
+      <TopBarActions>
+        <GlassMonthStepper value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
+        <button className="btn-ghost" onClick={exportCsv} disabled={!stats}>
+          Xuất CSV
+        </button>
+        <button className="btn-primary" onClick={() => setBulkOpen((v) => !v)}>
+          Thêm học phí hàng loạt
+        </button>
+      </TopBarActions>
 
-      {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+      <div className="flex items-center gap-2">
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--ink-primary)]">
+          Thống kê học phí
+        </h1>
+        <FifoTip />
+      </div>
+
+      {(formErr || err) && <p className="text-sm text-[var(--danger)]">{formErr || err}</p>}
       {msg && <p className="text-sm text-[var(--ink-secondary)]">{msg}</p>}
 
       {bulkOpen && (
-        <form onSubmit={submitBulk} className="card space-y-3 p-5">
+        <form onSubmit={submitBulk} className="soft-panel space-y-3 rounded-[22px] p-5">
           <h3 className="font-semibold text-[var(--ink-primary)]">Thêm học phí hàng loạt</h3>
           <p className="text-xs text-[var(--ink-muted)]">Mỗi dòng một khoản, đúng dạng: <code>Họ tên; Tên lớp; Số tiền; Hình thức; Ghi chú</code> — Hình thức chỉ: Tiền mặt / Chuyển khoản / Thầy/Cô. Ngày đóng mặc định hôm nay ({todayStr()}).</p>
           <textarea className="input min-h-[120px] font-mono" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"Nguyễn Văn A; Toán 11B; 1500000; Tiền mặt; Đóng tháng 12\nTrần Thị B; Văn 9 (1); 1200000; Chuyển khoản;"} />
@@ -337,84 +409,86 @@ export default function TuitionPage() {
         </form>
       )}
 
-      <FilterBar>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <VietnameseMonthPicker value={monthToValue(month)} onChange={(v) => setMonth(valueToMonth(v))} />
-          <input
-            ref={searchRef}
-            className="input w-56"
-            placeholder="Tìm học sinh, mã HS…  ( / )"
-            aria-label="Tìm học sinh, mã HS"
+      {/* ---------- Unified filter bar ---------- */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div ref={searchWrapRef}>
+          <GlassSearchBubble
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={setQ}
+            placeholder="Tìm học sinh, mã HS…"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Select
+          <GlassFilterPill
+            label="Lớp"
             value={classFilter}
-            options={[
-              { value: "", label: "Tất cả lớp" },
-              ...classNames.map((c) => ({ value: c, label: c })),
-            ]}
-            onChange={(v) => setClassFilter(String(v))}
-            buttonContent={classFilter ? `Lớp: ${classFilter}` : "Lớp: Tất cả"}
-            activeDot={classFilter !== ""}
-            ariaLabel="Lọc theo lớp"
-            className="w-44"
+            options={classNames.map((c) => ({ value: c, label: c }))}
+            onChange={(v) => setClassFilter(v)}
           />
-          <Select
+          <GlassFilterPill
+            label="Hình thức"
             value={methodFilter}
-            options={[
-              { value: "", label: "Tất cả hình thức" },
-              ...METHODS.map((m) => ({ value: m, label: m })),
-            ]}
-            onChange={(v) => setMethodFilter(String(v))}
-            buttonContent={methodFilter ? `Hình thức: ${methodFilter}` : "Hình thức: Tất cả"}
-            activeDot={methodFilter !== ""}
-            ariaLabel="Lọc theo hình thức"
-            className="w-44"
+            options={METHODS.map((m) => ({ value: m, label: m }))}
+            onChange={(v) => setMethodFilter(v)}
           />
-          <Select
+          <GlassFilterPill
+            label="Trạng thái"
             value={statusFilter}
             options={[
-              { value: "", label: "Tất cả trạng thái" },
               { value: "debt", label: "Còn nợ" },
               { value: "paid", label: "Đã đóng đủ" },
               { value: "unpaid", label: "Chưa đóng" },
             ]}
-            onChange={(v) => setStatusFilter(String(v))}
-            buttonContent={statusFilter ? `Trạng thái: ${ROW_STATUS_LABEL[statusFilter as RowStatus]}` : "Trạng thái: Tất cả"}
-            activeDot={statusFilter !== ""}
-            ariaLabel="Lọc theo trạng thái"
-            className="w-44"
+            onChange={(v) => setStatusFilter(v)}
           />
           {anyFilterActive && (
             <button
               type="button"
-              onClick={() => { setClassFilter(""); setMethodFilter(""); setStatusFilter(""); setQ(""); }}
+              onClick={() => { setClassFilter(null); setMethodFilter(null); setStatusFilter(null); setQ(""); }}
               className="whitespace-nowrap text-[13px] font-medium text-[var(--ink-secondary)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               Xóa lọc
             </button>
           )}
         </div>
-      </FilterBar>
+      </div>
 
       {loading ? (
-        <TableSkeleton
-          columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-24" }]}
-          rows={8}
-        />
+        <>
+          <SoftKpiSkeleton />
+          <TableSkeleton
+            columns={[{ width: "w-1/4" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-1/5" }, { width: "w-24" }]}
+            rows={8}
+          />
+        </>
       ) : !stats ? (
-        <EmptyState title={err || "Không có dữ liệu."} />
+        <EmptyState
+          title={err || "Không có dữ liệu."}
+          action={
+            <button type="button" onClick={() => statsQuery.refetch()} className="btn-primary">
+              Tải lại
+            </button>
+          }
+        />
       ) : (
         <>
-          <KpiGrid
+          <SoftKpiGrid
             items={[
-              { label: "Phải thu", value: formatVND(filteredTotals.due), sub: `${filteredTotals.count} học sinh/lớp` },
-              { label: "Đã thu", value: formatVND(filteredTotals.paid), sub: `${stats.totalCount} khoản đóng` },
-              { label: "Còn nợ", value: formatVND(filteredTotals.debt), tone: filteredTotals.debt > 0 ? "danger" : "default" },
-              { label: "Tỷ lệ thu", value: completionRate, tone: completionRate === "100%" ? "positive" : "default" },
+              { label: "Phải thu", value: <VND value={filteredTotals.due} />, sub: `${filteredTotals.count} lượt học trong tháng` },
+              { label: "Đã thu", value: <VND value={filteredTotals.paid} />, sub: `${filteredTotals.paidRows} lượt đã đóng` },
+              {
+                label: "Còn nợ",
+                value: <VND value={filteredTotals.debt} className={filteredTotals.debt > 0 ? "text-[var(--semantic-danger)]" : undefined} />,
+                sub: `${filteredTotals.debtRows} lượt chưa hoàn tất`,
+              },
+              {
+                label: "Tỷ lệ thu",
+                value: completionRate,
+                progress: completionPct,
+                progressCaption: filteredTotals.due > 0
+                  ? `Đã thu ${formatVND(filteredTotals.paid)} trên ${formatVND(filteredTotals.due)}`
+                  : "Chưa phát sinh học phí",
+              },
             ]}
           />
 
@@ -422,8 +496,8 @@ export default function TuitionPage() {
             <p className="text-[13px] text-[var(--ink-muted)]">
               {(stats.byMethod || []).map((m) => (
                 <span key={m.method} className="mr-4">
-                  {m.method}: <strong className="font-medium tabular-nums text-[var(--ink-secondary)]">{fmt(m.amount)}</strong>{" "}
-                  <span className="tabular-nums">({m.count} khoản)</span>
+                  {m.method}: <strong className="tnum font-medium text-[var(--ink-secondary)]">{formatVND(m.amount)}</strong>{" "}
+                  <span className="tnum">({m.count} khoản)</span>
                 </span>
               ))}
             </p>
@@ -432,7 +506,7 @@ export default function TuitionPage() {
           {filteredRows.length === 0 ? (
             <EmptyState title="Không có dòng nào khớp bộ lọc." />
           ) : (
-            <div className="card overflow-hidden">
+            <div className="soft-panel overflow-hidden rounded-[22px]">
             <DataTable>
               <THead>
                 <TR>
@@ -452,26 +526,26 @@ export default function TuitionPage() {
                   return (
                     <TR key={`${r.studentId}-${r.className}`} onClick={() => openDrawer(r)}>
                       <TD>
-                        <div className="font-medium text-[var(--ink-primary)]">{r.studentName}</div>
-                        <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">
+                        <div className="text-[15px] font-semibold text-[var(--ink-primary)]">{r.studentName}</div>
+                        <div className="mt-0.5 text-[12.5px] tnum text-[var(--ink-muted)]">
                           {r.code} · {r.className}
                         </div>
                       </TD>
-                      <TD align="right">{fmt(r.due)}</TD>
-                      <TD align="right">{fmt(r.paid)}</TD>
+                      <TD align="right"><span className="tnum">{formatVND(r.due)}</span></TD>
+                      <TD align="right"><span className="tnum">{formatVND(r.paid)}</span></TD>
                       <TD align="right">
-                        <span className={`font-medium tabular-nums ${r.debt > 0 ? "text-[var(--danger)]" : "text-[var(--ink-muted)]"}`}>
-                          {fmt(r.debt)}
+                        <span className={`tnum font-medium ${r.debt > 0 ? "text-[var(--danger)]" : "text-[var(--ink-muted)]"}`}>
+                          {formatVND(r.debt)}
                         </span>
                       </TD>
                       <TD>
                         {methodLines.length > 0 ? (
                           <>
-                            <div className="tabular-nums">
-                              {methodLines.map((m) => `${m} ${fmt((r.methods || {})[m])}`).join(" · ")}
+                            <div className="tnum">
+                              {methodLines.map((m) => `${m} ${formatVND((r.methods || {})[m])}`).join(" · ")}
                             </div>
                             {latest && (
-                              <div className="mt-0.5 text-[12.5px] tabular-nums text-[var(--ink-muted)]">
+                              <div className="mt-0.5 text-[12.5px] tnum text-[var(--ink-muted)]">
                                 Gần nhất {latest}
                               </div>
                             )}
@@ -481,10 +555,7 @@ export default function TuitionPage() {
                         )}
                       </TD>
                       <TD>
-                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                          <StatusDot tone={ROW_STATUS_TONE[st]} />
-                          {ROW_STATUS_LABEL[st]}
-                        </span>
+                        <StatusBubble tone={ROW_STATUS_TONE[st]}>{ROW_STATUS_LABEL[st]}</StatusBubble>
                       </TD>
                     </TR>
                   );
@@ -498,10 +569,15 @@ export default function TuitionPage() {
             <h3 className="text-[15px] font-semibold text-[var(--ink-primary)]">
               Khoản đóng trong tháng {stats.month} (sửa/xóa được)
             </h3>
-            {payments.length === 0 ? (
+            {paymentsQuery.isPending ? (
+              <TableSkeleton
+                columns={[{ width: "w-1/6" }, { width: "w-1/4" }, { width: "w-1/6" }, { width: "w-1/6" }, { width: "w-1/6" }, { width: "w-1/6" }]}
+                rows={5}
+              />
+            ) : payments.length === 0 ? (
               <EmptyState title="Chưa có khoản đóng nào trong tháng." />
             ) : (
-              <div className="card overflow-hidden">
+              <div className="soft-panel overflow-hidden rounded-[22px]">
               <DataTable>
                 <THead>
                   <TR>
@@ -518,14 +594,14 @@ export default function TuitionPage() {
                   {payments.map((p) => (
                     <TR key={p.id}>
                       <TD>
-                        <span className="tabular-nums">{p.date}</span>
+                        <span className="tnum">{p.date}</span>
                       </TD>
                       <TD>{p.studentName || "—"}</TD>
                       <TD>{p.className}</TD>
                       <TD align="right">
                         {editPayId === p.id ? (
                           <input className="input w-32 text-right" type="number" min={1} value={editAmount} onChange={(e) => setEditAmount(e.target.value)} />
-                        ) : fmt(p.amount)}
+                        ) : <span className="tnum">{formatVND(p.amount)}</span>}
                       </TD>
                       <TD>
                         {editPayId === p.id ? (
@@ -570,36 +646,29 @@ export default function TuitionPage() {
         </>
       )}
 
-      <SlideOverDrawer
+      <GlassSlideOverDrawer
         open={drawerRow !== null}
         onClose={() => setDrawerRow(null)}
         title={drawerRow ? drawerRow.studentName : ""}
-        footer={
-          drawerRow ? (
-            <p className="tabular-nums text-[13px] text-[var(--ink-muted)]">
-              Còn nợ: <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{fmt(drawerRow.debt)}</span>
-            </p>
-          ) : undefined
-        }
       >
         {drawerRow && (
           <div className="space-y-5 text-[13.5px] leading-[1.45]">
             <div>
-              <p className="tabular-nums text-[var(--ink-secondary)]">
+              <p className="tnum text-[var(--ink-secondary)]">
                 {drawerRow.code} · {drawerRow.className}
               </p>
-              <div className="mt-2 flex gap-6 tabular-nums">
+              <div className="mt-2 flex gap-6 tnum">
                 <span>
                   <span className="block text-xs text-[var(--ink-muted)]">Học phí</span>
-                  {fmt(drawerRow.due)}
+                  {formatVND(drawerRow.due)}
                 </span>
                 <span>
                   <span className="block text-xs text-[var(--ink-muted)]">Đã đóng</span>
-                  {fmt(drawerRow.paid)}
+                  {formatVND(drawerRow.paid)}
                 </span>
                 <span>
                   <span className="block text-xs text-[var(--ink-muted)]">Còn nợ</span>
-                  <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{fmt(drawerRow.debt)}</span>
+                  <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{formatVND(drawerRow.debt)}</span>
                 </span>
               </div>
               <Link
@@ -619,13 +688,13 @@ export default function TuitionPage() {
                   {drawerPayments.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-2">
                       <span>
-                        <span className="block tabular-nums">{fmt(p.amount)}</span>
+                        <span className="block tnum">{formatVND(p.amount)}</span>
                         <span className="text-[12.5px] text-[var(--ink-muted)]">
                           {p.method}
                           {p.note ? ` · ${p.note}` : ""}
                         </span>
                       </span>
-                      <span className="tabular-nums text-[12.5px] text-[var(--ink-muted)]">{p.date}</span>
+                      <span className="tnum text-[12.5px] text-[var(--ink-muted)]">{p.date}</span>
                     </li>
                   ))}
                 </ul>
@@ -652,14 +721,18 @@ export default function TuitionPage() {
                 <label className="label">Ghi chú</label>
                 <input className="input" value={quickNote} onChange={(e) => setQuickNote(e.target.value)} placeholder="Ghi chú" />
               </div>
-              {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+              {formErr && <p className="text-sm text-[var(--danger)]">{formErr}</p>}
               <button className="btn-primary" disabled={quickSaving}>
                 {quickSaving ? "Đang lưu…" : "Thêm khoản đóng"}
               </button>
             </form>
+
+            <p className="tnum border-t border-[var(--border-subtle)] pt-4 text-[13px] text-[var(--ink-muted)]">
+              Còn nợ: <span className={drawerRow.debt > 0 ? "font-medium text-[var(--danger)]" : ""}>{formatVND(drawerRow.debt)}</span>
+            </p>
           </div>
         )}
-      </SlideOverDrawer>
+      </GlassSlideOverDrawer>
     </div>
   );
 }

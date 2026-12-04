@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ const OVERRIDE_KINDS = ["cancel", "online", "room_change", "substitute", "extra"
 export async function POST(req: Request) {
   const auth = await requireAuth("acceptance");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{
     classSessionId?: number;
     date?: string;

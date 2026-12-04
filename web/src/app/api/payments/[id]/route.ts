@@ -2,12 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { PAYMENT_METHODS } from "@/lib/constants";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{ amount?: number; date?: string; method?: string; note?: string }>(req);
   const existing = await prisma.payment.findUnique({ where: { id } });
@@ -33,6 +35,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   // Xóa tuần tự + verify (bài học 23/11: xóa song song có thể mất 1 dòng).
   const deleted = await prisma.payment.delete({ where: { id } }).catch(() => null);

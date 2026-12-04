@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await requireAuth("settings");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ date?: string; name?: string; classId?: number | null }>(req);
   const date = parseDate(body.date);
   if (!date || !body.name) return fail("Thiếu ngày hoặc tên ngày nghỉ", 400);

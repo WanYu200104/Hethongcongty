@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{
     enrollmentId?: number;
     kind?: string;

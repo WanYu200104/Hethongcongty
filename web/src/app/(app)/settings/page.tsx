@@ -1,16 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, Spinner, toast } from "@/components/ui";
-import {
-  DataTable,
-  formatVND,
-  PageHeader,
-  THead,
-  TH,
-  TR,
-  TD,
-} from "@/components/primitives";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { apiFetch, ConfirmDialog, EmptyState, Menu, Modal, toast } from "@/components/ui";
+import { TopBarActions } from "@/components/TopBarActions";
+import { formatVND } from "@/components/ui/format";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +44,8 @@ const SECTIONS: { title: string; note?: string; fields: Field[] }[] = [
     title: "Thuế VAT",
     fields: [
       { key: "vatTeacher", label: "VAT tính cho giáo viên (%)", suffix: "%" },
-      { key: "vatRoom", label: "VAT nghiệm thu phòng — B5 (%)", suffix: "%" },
-      { key: "vatB4", label: "VAT tiền phòng — B4 (%)", suffix: "%" },
+      { key: "vatRoom", label: "VAT nghiệm thu phòng (%)", suffix: "%" },
+      { key: "vatB4", label: "VAT tiền phòng (%)", suffix: "%" },
     ],
   },
   {
@@ -91,9 +85,9 @@ function SettingSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-b border-[var(--border-subtle)] py-8 first:pt-2 md:grid-cols-[35%_65%] md:gap-6">
+    <section className="grid gap-3 border-b border-[var(--hairline)] py-7 first:pt-1 md:grid-cols-[32%_68%] md:gap-6">
       <div>
-        <h2 className="text-sm font-medium text-[var(--ink-primary)]">{title}</h2>
+        <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">{title}</h2>
         {note && (
           <p className="mt-1 text-[13px] leading-[1.45] text-[var(--ink-secondary)]">{note}</p>
         )}
@@ -103,263 +97,335 @@ function SettingSection({
   );
 }
 
-export default function SettingsPage() {
-  const [settings, setSettings] = useState<SettingsMap>(DEFAULTS);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+function SettingsSkeleton() {
+  return (
+    <div className="space-y-7" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="grid gap-3 md:grid-cols-[32%_68%] md:gap-6">
+          <div className="space-y-2">
+            <div className="skeleton h-[18px] w-3/4" />
+            <div className="skeleton h-[13px] w-full" />
+          </div>
+          <div className="soft-panel space-y-4 rounded-[22px] p-6">
+            <div className="skeleton h-[40px] w-full rounded-full" />
+            <div className="skeleton h-[40px] w-2/3 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-  const [holidays, setHolidays] = useState<Holiday[]>([]);
+export default function SettingsPage() {
+  const queryClient = useQueryClient();
+  const [settings, setSettings] = useState<SettingsMap>(DEFAULTS);
+  const [saving, setSaving] = useState(false);
+  const hydrated = useRef(false);
+
   const [holDate, setHolDate] = useState("");
   const [holName, setHolName] = useState("");
   const [holClassId, setHolClassId] = useState("");
   const [holToDelete, setHolToDelete] = useState<Holiday | null>(null);
 
-  const [rooms, setRooms] = useState<Room[]>([]);
   const [roomModal, setRoomModal] = useState<{ mode: "create" | "edit"; room: Room } | null>(null);
   const [roomToDelete, setRoomToDelete] = useState<Room | null>(null);
   const [roomSaving, setRoomSaving] = useState(false);
 
-  const loadAll = async () => {
-    setLoading(true);
-    try {
-      const [s, h, r] = await Promise.all([
-        apiFetch<SettingsMap>("/api/settings"),
-        apiFetch<Holiday[]>("/api/holidays"),
-        apiFetch<Room[]>("/api/rooms"),
-      ]);
-      setSettings({ ...DEFAULTS, ...s });
-      setHolidays(h);
-      setRooms(r);
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Không tải được cài đặt", "error");
-    } finally {
-      setLoading(false);
+  const settingsQuery = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => apiFetch<SettingsMap>("/api/settings"),
+    placeholderData: keepPreviousData,
+  });
+  const holidaysQuery = useQuery({
+    queryKey: ["holidays"],
+    queryFn: () => apiFetch<Holiday[]>("/api/holidays"),
+    placeholderData: keepPreviousData,
+  });
+  const roomsQuery = useQuery({
+    queryKey: ["rooms"],
+    queryFn: () => apiFetch<Room[]>("/api/rooms"),
+    placeholderData: keepPreviousData,
+  });
+
+  const loading = settingsQuery.isPending || holidaysQuery.isPending || roomsQuery.isPending;
+  const holidays = holidaysQuery.data ?? [];
+  const rooms = roomsQuery.data ?? [];
+
+  // Hydrate the editable form once from the server values; afterwards the
+  // form is owned by the user until a successful save refetches.
+  useEffect(() => {
+    if (settingsQuery.data && !hydrated.current) {
+      hydrated.current = true;
+      setSettings({ ...DEFAULTS, ...settingsQuery.data });
     }
-  };
+  }, [settingsQuery.data]);
 
   useEffect(() => {
-    loadAll();
-  }, []);
+    if (settingsQuery.isError || holidaysQuery.isError || roomsQuery.isError) {
+      toast("Không tải được cài đặt", "error");
+    }
+  }, [settingsQuery.isError, holidaysQuery.isError, roomsQuery.isError]);
+
+  const saveSettingsMutation = useMutation({
+    mutationFn: (next: SettingsMap) =>
+      apiFetch("/api/settings", { method: "PUT", body: JSON.stringify({ settings: next }) }),
+    onSuccess: () => {
+      toast("Đã lưu cài đặt");
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+    },
+    onError: (e) => toast(e instanceof Error ? e.message : "Không lưu được cài đặt", "error"),
+  });
 
   const saveSettings = async () => {
     setSaving(true);
     try {
-      await apiFetch("/api/settings", { method: "PUT", body: JSON.stringify({ settings }) });
-      toast("Đã lưu cài đặt");
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Không lưu được cài đặt", "error");
+      await saveSettingsMutation.mutateAsync(settings);
     } finally {
       setSaving(false);
     }
   };
 
-  const addHoliday = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const created = await apiFetch<Holiday>("/api/holidays", {
-        method: "POST",
-        body: JSON.stringify({
-          date: holDate,
-          name: holName,
-          classId: holClassId ? Number(holClassId) : null,
-        }),
-      });
-      setHolidays((prev) => [...prev, created].sort((a, b) => a.date.localeCompare(b.date)));
+  const addHolidayMutation = useMutation({
+    mutationFn: (body: { date: string; name: string; classId: number | null }) =>
+      apiFetch<Holiday>("/api/holidays", { method: "POST", body: JSON.stringify(body) }),
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: ["holidays"] });
+      const previous = queryClient.getQueryData<Holiday[]>(["holidays"]);
+      const temp: Holiday = { id: -Date.now(), ...body };
+      queryClient.setQueryData<Holiday[]>(["holidays"], (old) =>
+        [...(old || []), temp].sort((a, b) => a.date.localeCompare(b.date)),
+      );
+      return { previous };
+    },
+    onError: (err, _body, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["holidays"], ctx.previous);
+      toast(err instanceof Error ? err.message : "Không thêm được ngày nghỉ", "error");
+    },
+    onSuccess: () => {
       setHolDate("");
       setHolName("");
       setHolClassId("");
       toast("Đã thêm ngày nghỉ");
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Không thêm được ngày nghỉ", "error");
-    }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["holidays"] }),
+  });
+
+  const addHoliday = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await addHolidayMutation.mutateAsync({
+      date: holDate,
+      name: holName,
+      classId: holClassId ? Number(holClassId) : null,
+    });
   };
+
+  const deleteHolidayMutation = useMutation({
+    mutationFn: (id: number) => apiFetch(`/api/holidays/${id}`, { method: "DELETE" }),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["holidays"] });
+      const previous = queryClient.getQueryData<Holiday[]>(["holidays"]);
+      queryClient.setQueryData<Holiday[]>(["holidays"], (old) => (old || []).filter((h) => h.id !== id));
+      return { previous };
+    },
+    onError: (err, _id, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["holidays"], ctx.previous);
+      toast(err instanceof Error ? err.message : "Không xóa được ngày nghỉ", "error");
+    },
+    onSuccess: () => toast("Đã xóa ngày nghỉ"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["holidays"] }),
+  });
 
   const deleteHoliday = async () => {
     if (!holToDelete) return;
     try {
-      await apiFetch(`/api/holidays/${holToDelete.id}`, { method: "DELETE" });
-      setHolidays((prev) => prev.filter((h) => h.id !== holToDelete.id));
-      toast("Đã xóa ngày nghỉ");
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Không xóa được ngày nghỉ", "error");
+      await deleteHolidayMutation.mutateAsync(holToDelete.id);
     } finally {
       setHolToDelete(null);
     }
   };
+
+  const saveRoomMutation = useMutation({
+    mutationFn: async (args: { mode: "create" | "edit"; room: Room }) => {
+      const body = {
+        name: args.room.name,
+        gridLabel: args.room.gridLabel,
+        defaultPrice: args.room.defaultPrice,
+      };
+      if (args.mode === "create") {
+        return apiFetch<Room>("/api/rooms", { method: "POST", body: JSON.stringify(body) });
+      }
+      return apiFetch<Room>(`/api/rooms/${args.room.id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      });
+    },
+    onMutate: async (args) => {
+      await queryClient.cancelQueries({ queryKey: ["rooms"] });
+      const previous = queryClient.getQueryData<Room[]>(["rooms"]);
+      if (args.mode === "create") {
+        queryClient.setQueryData<Room[]>(["rooms"], (old) => [...(old || []), args.room]);
+      } else {
+        queryClient.setQueryData<Room[]>(["rooms"], (old) =>
+          (old || []).map((r) => (r.id === args.room.id ? args.room : r)),
+        );
+      }
+      return { previous };
+    },
+    onError: (err, _args, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["rooms"], ctx.previous);
+      toast(err instanceof Error ? err.message : "Không lưu được phòng", "error");
+    },
+    onSuccess: (_data, args) => {
+      toast(args.mode === "create" ? "Đã thêm phòng" : "Đã lưu phòng");
+      setRoomModal(null);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+  });
 
   const saveRoom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomModal) return;
     setRoomSaving(true);
     try {
-      const body = {
-        name: roomModal.room.name,
-        gridLabel: roomModal.room.gridLabel,
-        defaultPrice: roomModal.room.defaultPrice,
-      };
-      if (roomModal.mode === "create") {
-        const created = await apiFetch<Room>("/api/rooms", { method: "POST", body: JSON.stringify(body) });
-        setRooms((prev) => [...prev, created]);
-        toast("Đã thêm phòng");
-      } else {
-        const updated = await apiFetch<Room>(`/api/rooms/${roomModal.room.id}`, {
-          method: "PUT",
-          body: JSON.stringify(body),
-        });
-        setRooms((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
-        toast("Đã lưu phòng");
-      }
-      setRoomModal(null);
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Không lưu được phòng", "error");
+      await saveRoomMutation.mutateAsync(roomModal);
     } finally {
       setRoomSaving(false);
     }
   };
 
+  const deleteRoomMutation = useMutation({
+    mutationFn: (id: number) => apiFetch(`/api/rooms/${id}`, { method: "DELETE" }),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["rooms"] });
+      const previous = queryClient.getQueryData<Room[]>(["rooms"]);
+      queryClient.setQueryData<Room[]>(["rooms"], (old) => (old || []).filter((r) => r.id !== id));
+      return { previous };
+    },
+    onError: (err, _id, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(["rooms"], ctx.previous);
+      toast(err instanceof Error ? err.message : "Không xóa được phòng", "error");
+    },
+    onSuccess: () => toast("Đã xóa phòng"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["rooms"] }),
+  });
+
   const deleteRoom = async () => {
     if (!roomToDelete) return;
     try {
-      await apiFetch(`/api/rooms/${roomToDelete.id}`, { method: "DELETE" });
-      setRooms((prev) => prev.filter((r) => r.id !== roomToDelete.id));
-      toast("Đã xóa phòng");
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Không xóa được phòng", "error");
+      await deleteRoomMutation.mutateAsync(roomToDelete.id);
     } finally {
       setRoomToDelete(null);
     }
   };
 
-  if (loading) return <Spinner />;
-
   return (
-    <div className="max-w-[880px]">
-      <PageHeader
-        title="Cài đặt chung"
-        actions={
-          <button type="button" className="btn-primary" onClick={saveSettings} disabled={saving}>
-            {saving ? "Đang lưu..." : "Lưu thay đổi"}
-          </button>
-        }
-      />
+    <div className="max-w-[920px]">
+      <TopBarActions>
+        <button type="button" className="btn-primary" onClick={saveSettings} disabled={saving || loading}>
+          {saving ? "Đang lưu..." : "Lưu thay đổi"}
+        </button>
+      </TopBarActions>
 
-      {SECTIONS.map((sec) => (
-        <SettingSection key={sec.title} title={sec.title} note={sec.note}>
-          <div className="space-y-4">
-            {sec.fields.map((f) => (
-              <div key={f.key}>
-                <label className="label" htmlFor={`set-${f.key}`}>
-                  {f.label}
-                </label>
-                <input
-                  id={`set-${f.key}`}
-                  className="input"
-                  inputMode="decimal"
-                  value={settings[f.key] ?? ""}
-                  onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
-                />
-                {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
+      {loading ? (
+        <SettingsSkeleton />
+      ) : (
+        <>
+          {SECTIONS.map((sec) => (
+            <SettingSection key={sec.title} title={sec.title} note={sec.note}>
+              <div className="soft-panel space-y-5 rounded-[22px] p-6">
+                {sec.fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="label" htmlFor={`set-${f.key}`}>
+                      {f.label}
+                    </label>
+                    <input
+                      id={`set-${f.key}`}
+                      className="input"
+                      inputMode="decimal"
+                      value={settings[f.key] ?? ""}
+                      onChange={(e) => setSettings({ ...settings, [f.key]: e.target.value })}
+                    />
+                    {f.hint && <p className="mt-1 text-[13px] text-[var(--ink-muted)]">{f.hint}</p>}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </SettingSection>
-      ))}
+            </SettingSection>
+          ))}
 
-      <p className="py-6 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-        Lương giáo viên theo buổi được đặt riêng trong hồ sơ từng nhân sự (mục Nhân
-        sự bộ phận). Học phí/buổi của từng lớp được đặt trong trang lớp học; đổi
-        học phí mặc định ở đây không làm đổi các lớp đã tạo.
-      </p>
+          <p className="py-6 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
+            Lương giáo viên theo buổi được đặt riêng trong hồ sơ từng nhân sự (mục Nhân
+            sự bộ phận). Học phí/buổi của từng lớp được đặt trong trang lớp học; đổi
+            học phí mặc định ở đây không làm đổi các lớp đã tạo.
+          </p>
 
-      {/* Ngày nghỉ chung */}
-      <SettingSection
-        title="Ngày nghỉ chung"
-        note="Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính học phí, không tính tiền phòng và không cho điểm danh. Để trống “Mã lớp” là nghỉ toàn trung tâm."
-      >
-        <form onSubmit={addHoliday} className="mb-4 flex flex-wrap items-end gap-2">
-          <div>
-            <label className="label" htmlFor="hol-date">Ngày *</label>
-            <input id="hol-date" type="date" className="input" required value={holDate} onChange={(e) => setHolDate(e.target.value)} />
-          </div>
-          <div className="min-w-48 flex-1">
-            <label className="label" htmlFor="hol-name">Tên ngày nghỉ *</label>
-            <input id="hol-name" className="input" required value={holName} onChange={(e) => setHolName(e.target.value)} placeholder="VD: Nghỉ lễ 2/9" />
-          </div>
-          <div>
-            <label className="label" htmlFor="hol-class">Mã lớp (nếu chỉ nghỉ 1 lớp)</label>
-            <input id="hol-class" type="number" className="input w-40" value={holClassId} onChange={(e) => setHolClassId(e.target.value)} placeholder="Để trống = toàn trung tâm" />
-          </div>
-          <button type="submit" className="btn-ghost">Thêm ngày nghỉ</button>
-        </form>
-        {holidays.length === 0 ? (
-          <EmptyState title="Chưa có ngày nghỉ nào." />
-        ) : (
-          <div className="card overflow-hidden">
-          <DataTable>
-            <THead>
-              <TR>
-                <TH>Ngày</TH>
-                <TH>Tên ngày nghỉ</TH>
-                <TH>Phạm vi</TH>
-                <TH align="right">Thao tác</TH>
-              </TR>
-            </THead>
-            <tbody>
-              {holidays.map((h) => (
-                <TR key={h.id}>
-                  <TD className="tabular-nums">{h.date}</TD>
-                  <TD>{h.name}</TD>
-                  <TD>{h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}</TD>
-                  <TD align="right">
-                    <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+          {/* Ngày nghỉ chung */}
+          <SettingSection
+            title="Ngày nghỉ chung"
+            note="Ngày nghỉ toàn trung tâm (lễ, Tết) áp cho mọi lớp: buổi hôm đó không tính học phí, không tính tiền phòng và không cho điểm danh. Để trống “Mã lớp” là nghỉ toàn trung tâm."
+          >
+            <form onSubmit={addHoliday} className="soft-panel mb-4 flex flex-wrap items-end gap-2 rounded-[22px] p-6">
+              <div>
+                <label className="label" htmlFor="hol-date">Ngày *</label>
+                <input id="hol-date" type="date" className="input" required value={holDate} onChange={(e) => setHolDate(e.target.value)} />
+              </div>
+              <div className="min-w-48 flex-1">
+                <label className="label" htmlFor="hol-name">Tên ngày nghỉ *</label>
+                <input id="hol-name" className="input" required value={holName} onChange={(e) => setHolName(e.target.value)} placeholder="VD: Nghỉ lễ 2/9" />
+              </div>
+              <div>
+                <label className="label" htmlFor="hol-class">Mã lớp (nếu chỉ nghỉ 1 lớp)</label>
+                <input id="hol-class" type="number" className="input w-40" value={holClassId} onChange={(e) => setHolClassId(e.target.value)} placeholder="Để trống = toàn trung tâm" />
+              </div>
+              <button type="submit" className="btn-ghost">Thêm ngày nghỉ</button>
+            </form>
+            {holidays.length === 0 ? (
+              <EmptyState title="Chưa có ngày nghỉ nào." />
+            ) : (
+              <div className="soft-panel divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
+                {holidays.map((h) => (
+                  <div key={h.id} className="group flex items-center gap-3 px-5 py-3.5">
+                    <span className="tnum w-28 shrink-0 text-[14px] text-[var(--ink-primary)]">{h.date}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-[var(--ink-primary)]">{h.name}</span>
+                    <span className="shrink-0 text-[13px] text-[var(--ink-muted)]">
+                      {h.classId == null ? "Toàn trung tâm" : `Lớp #${h.classId}`}
+                    </span>
+                    <span className="flex shrink-0 justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                       <Menu
                         ariaLabel="Thao tác ngày nghỉ"
                         items={[{ label: "Xóa", danger: true, onClick: () => setHolToDelete(h) }]}
                       >
                         •••
                       </Menu>
-                    </div>
-                  </TD>
-                </TR>
-              ))}
-            </tbody>
-          </DataTable>
-          </div>
-        )}
-      </SettingSection>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SettingSection>
 
-      {/* Phòng học */}
-      <SettingSection title="Danh sách phòng và giá">
-        <div className="mb-3 flex justify-end">
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => setRoomModal({ mode: "create", room: { id: 0, name: "", gridLabel: "", defaultPrice: 0 } })}
-          >
-            Thêm phòng
-          </button>
-        </div>
-        {rooms.length === 0 ? (
-          <EmptyState title="Chưa có phòng nào." />
-        ) : (
-          <div className="card overflow-hidden">
-          <DataTable>
-            <THead>
-              <TR>
-                <TH>Tên phòng</TH>
-                <TH>Nhãn trên lưới</TH>
-                <TH align="right">Giá mặc định / buổi</TH>
-                <TH align="right">Thao tác</TH>
-              </TR>
-            </THead>
-            <tbody>
-              {rooms.map((r) => (
-                <TR key={r.id}>
-                  <TD className="font-medium">{r.name}</TD>
-                  <TD>{r.gridLabel}</TD>
-                  <TD align="right">{formatVND(r.defaultPrice)}</TD>
-                  <TD align="right">
-                    <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+          {/* Phòng học */}
+          <SettingSection title="Danh sách phòng và giá">
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setRoomModal({ mode: "create", room: { id: 0, name: "", gridLabel: "", defaultPrice: 0 } })}
+              >
+                Thêm phòng
+              </button>
+            </div>
+            {rooms.length === 0 ? (
+              <EmptyState title="Chưa có phòng nào." />
+            ) : (
+              <div className="soft-panel divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
+                {rooms.map((r) => (
+                  <div key={r.id} className="group flex items-center gap-3 px-5 py-3.5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium text-[var(--ink-primary)]">{r.name}</span>
+                      <span className="mt-0.5 block truncate text-[13px] text-[var(--ink-muted)]">{r.gridLabel}</span>
+                    </span>
+                    <span className="tnum shrink-0 text-[14px] text-[var(--ink-primary)]">{formatVND(r.defaultPrice)}</span>
+                    <span className="flex shrink-0 justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                       <Menu
                         ariaLabel="Thao tác phòng"
                         items={[
@@ -369,15 +435,14 @@ export default function SettingsPage() {
                       >
                         •••
                       </Menu>
-                    </div>
-                  </TD>
-                </TR>
-              ))}
-            </tbody>
-          </DataTable>
-          </div>
-        )}
-      </SettingSection>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SettingSection>
+        </>
+      )}
 
       <Modal
         open={roomModal !== null}

@@ -3,30 +3,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { EmptyState, Menu, Pagination, Select } from "@/components/ui";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { EmptyState, Menu, Pagination, Select, apiFetch, toast } from "@/components/ui";
 import {
   DataTable,
-  FilterBar,
-  PageHeader,
-  SlideOverDrawer,
-  SlidingTabs,
-  StatusDot,
   TableSkeleton,
   THead,
   TR,
   TH,
   TD,
 } from "@/components/primitives";
+import { TopBarActions } from "@/components/TopBarActions";
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import GlassSearchBubble from "@/components/ui/GlassSearchBubble";
+import GlassFilterPill from "@/components/ui/GlassFilterPill";
+import GlassSlideOverDrawer from "@/components/ui/GlassSlideOverDrawer";
+import StatusBubble from "@/components/ui/StatusBubble";
+import { formatVND } from "@/components/ui/format";
 
 export const dynamic = "force-dynamic";
 
 const WD = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const PAGE_SIZE = 8;
 
-function fmt(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "—";
-  return n.toLocaleString("vi-VN") + "đ";
-}
 function curMonth(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -34,13 +33,6 @@ function curMonth(): string {
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-async function api<T>(path: string, opts?: RequestInit): Promise<T> {
-  const res = await fetch(path, { credentials: "include", ...opts });
-  const j = await res.json().catch(() => ({}));
-  if (!j.ok) throw new Error(j.error || `Lỗi ${res.status}`);
-  return j.data as T;
 }
 
 type Slot = { id?: number; weekday: number; startTime: string; endTime: string; roomId: number; roomName?: string };
@@ -90,12 +82,38 @@ function SortChevron({ active, dir }: { active: boolean; dir: 1 | -1 }) {
 
 export default function ClassesPage() {
   const router = useRouter();
-  const [classes, setClasses] = useState<Klass[]>([]);
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [staff, setStaff] = useState<Staff[]>([]);
+  const queryClient = useQueryClient();
+
+  const classesQuery = useQuery({
+    queryKey: ["classes"],
+    queryFn: () => apiFetch<Klass[]>("/api/classes"),
+    placeholderData: keepPreviousData,
+  });
+  const roomsQuery = useQuery({
+    queryKey: ["rooms"],
+    queryFn: () => apiFetch<Room[]>("/api/rooms").catch(() => [] as Room[]),
+    placeholderData: keepPreviousData,
+  });
+  const staffQuery = useQuery({
+    queryKey: ["staff"],
+    queryFn: () => apiFetch<Staff[]>("/api/staff").catch(() => [] as Staff[]),
+    placeholderData: keepPreviousData,
+  });
+  const settingsQuery = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => apiFetch<Record<string, string>>("/api/settings").catch(() => ({} as Record<string, string>)),
+    placeholderData: keepPreviousData,
+  });
+
+  const classes = classesQuery.data ?? [];
+  const rooms = roomsQuery.data ?? [];
+  const staff = staffQuery.data ?? [];
+  const loading = classesQuery.isPending;
+  const err = classesQuery.isError
+    ? (classesQuery.error instanceof Error ? classesQuery.error.message : "Không tải được danh sách lớp")
+    : "";
+
   const [defaultTuition, setDefaultTuition] = useState(300000);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -103,11 +121,11 @@ export default function ClassesPage() {
   const [sort, setSort] = useState<SortState>(null);
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [formErr, setFormErr] = useState("");
   const [drawerClass, setDrawerClass] = useState<Klass | null>(null);
-  const [drawerDetail, setDrawerDetail] = useState<ClassDetailMini | null>(null);
-  const [drawerLoading, setDrawerLoading] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [focusIdx, setFocusIdx] = useState<number | null>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const tableWrapRef = useRef<HTMLDivElement>(null);
 
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("Toán");
@@ -117,60 +135,95 @@ export default function ClassesPage() {
   const [slots, setSlots] = useState<Slot[]>([{ weekday: 1, startTime: "17:30", endTime: "20:00", roomId: 0 }]);
   const [teachers, setTeachers] = useState<Teacher[]>([{ staffId: 0, role: "GV chính", salaryPerSession: 2000000 }]);
 
-  async function load() {
-    setLoading(true);
-    setErr("");
-    try {
-      const [cls, rms, stf] = await Promise.all([
-        api<Klass[]>("/api/classes"),
-        api<Room[]>("/api/rooms").catch(() => [] as Room[]),
-        api<Staff[]>("/api/staff").catch(() => [] as Staff[]),
-      ]);
-      setClasses(cls);
-      setRooms(rms);
-      setStaff(stf);
-      try {
-        const s = await api<Record<string, string>>("/api/settings");
-        const v = Number(s?.defaultTuition);
-        if (Number.isFinite(v) && v > 0) { setDefaultTuition(v); setTuition(v); }
-      } catch { /* settings chết thì giữ 300.000đ mặc định */ }
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Không tải được danh sách lớp");
-    } finally {
-      setLoading(false);
+  /* Học phí mặc định từ Cài đặt (giữ 300.000đ nếu Cài đặt không đọc được). */
+  useEffect(() => {
+    const v = Number(settingsQuery.data?.defaultTuition);
+    if (Number.isFinite(v) && v > 0) {
+      setDefaultTuition(v);
+      if (!showForm) setTuition(v);
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsQuery.data]);
 
-  useEffect(() => { load(); }, []);
+  const drawerDetailQuery = useQuery({
+    queryKey: ["class-detail", drawerClass?.id ?? null, curMonth()],
+    queryFn: () => apiFetch<ClassDetailMini>(`/api/classes/${drawerClass!.id}?month=${curMonth()}`),
+    enabled: drawerClass !== null,
+    placeholderData: keepPreviousData,
+  });
+  const drawerDetail = drawerDetailQuery.data ?? null;
+  const drawerLoading = drawerDetailQuery.isPending;
 
-  /* Về trang 1 mỗi khi bộ lọc đổi. */
+  /* Về trang 1 mỗi khi bộ lọc đổi; reset vị trí bàn phím khi danh sách đổi. */
   useEffect(() => { setPage(1); }, [q, typeFilter, subjectFilter, gradeFilter]);
+  useEffect(() => { setFocusIdx(null); }, [q, typeFilter, subjectFilter, gradeFilter, sort, page]);
 
-  /* "/" focus ô tìm kiếm. */
+  /* "/" focus ô tìm kiếm; ↑/↓ di chuyển giữa các dòng, Enter mở drawer. */
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "/") return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-      e.preventDefault();
-      searchRef.current?.focus();
+      const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        searchWrapRef.current?.querySelector("input")?.focus();
+        return;
+      }
+      if (typing || drawerClass || showForm) return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+      // Chỉ bắt phím khi focus đang ở thân trang hoặc trong bảng.
+      const inTable = !!t && !!tableWrapRef.current?.contains(t);
+      if (t !== document.body && !inTable) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusIdx((i) => Math.min(pageItems.length - 1, (i ?? -1) + 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusIdx((i) => Math.max(0, (i ?? 1) - 1));
+      } else if (e.key === "Enter" && focusIdx !== null && pageItems[focusIdx]) {
+        openDrawer(pageItems[focusIdx]);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawerClass, showForm, focusIdx, q, typeFilter, subjectFilter, gradeFilter, sort, page]);
 
-  async function openDrawer(c: Klass) {
+  function openDrawer(c: Klass) {
     setDrawerClass(c);
-    setDrawerDetail(null);
-    setDrawerLoading(true);
-    try {
-      const d = await api<ClassDetailMini>(`/api/classes/${c.id}?month=${curMonth()}`);
-      setDrawerDetail(d);
-    } catch {
-      setDrawerDetail(null);
-    } finally {
-      setDrawerLoading(false);
-    }
+  }
+
+  const createMutation = useMutation({
+    mutationFn: (body: {
+      name: string; subject: string; grade: number; type: "Tự mở" | "Liên kết";
+      defaultTuitionPerSession: number; slots: Slot[]; teachers: Teacher[];
+    }) => apiFetch("/api/classes", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      setShowForm(false);
+      setName("");
+      setSlots([{ weekday: 1, startTime: "17:30", endTime: "20:00", roomId: 0 }]);
+      setTeachers([{ staffId: 0, role: "GV chính", salaryPerSession: 2000000 }]);
+    },
+    onError: (e) => setFormErr(e instanceof Error ? e.message : "Không tạo được lớp"),
+  });
+
+  /* Xóa lớp dùng đúng endpoint DELETE /api/classes/[id] đã có sẵn
+     (máy chủ chặn khi lớp còn học sinh ghi danh). */
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => apiFetch(`/api/classes/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      toast("Đã xóa lớp");
+    },
+    onError: (e) => toast(e instanceof Error ? e.message : "Không xóa được lớp", "error"),
+  });
+
+  function deleteClass(c: Klass) {
+    if (!confirm(`Xóa lớp ${c.name}?`)) return;
+    deleteMutation.mutate(c.id);
   }
 
   const subjects = useMemo(
@@ -250,7 +303,7 @@ export default function ClassesPage() {
         schedule,
         String(c.studentCount),
         c.type,
-        fmt(c.defaultTuitionPerSession),
+        formatVND(c.defaultTuitionPerSession),
       ];
     });
     const csv = "\uFEFF" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -275,72 +328,47 @@ export default function ClassesPage() {
     setTeachers(
       (c.teachers || []).map((t) => ({ staffId: t.staffId, role: t.role, salaryPerSession: t.salaryPerSession })),
     );
-    setErr("");
+    setFormErr("");
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function createClass(e: React.FormEvent) {
+  function createClass(e: React.FormEvent) {
     e.preventDefault();
-    setErr("");
-    if (!name.trim()) { setErr("Nhập tên lớp."); return; }
+    setFormErr("");
+    if (!name.trim()) { setFormErr("Nhập tên lớp."); return; }
     const validSlots = slots.filter((s) => s.roomId > 0);
-    if (validSlots.length === 0) { setErr("Chọn phòng cho ít nhất một buổi học."); return; }
+    if (validSlots.length === 0) { setFormErr("Chọn phòng cho ít nhất một buổi học."); return; }
     const validTeachers = teachers.filter((t) => t.staffId > 0);
-    if (validTeachers.length === 0) { setErr("Chọn ít nhất một giáo viên."); return; }
-    setSaving(true);
-    try {
-      await api("/api/classes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(), subject, grade: Number(grade), type,
-          defaultTuitionPerSession: Number(tuition),
-          slots: validSlots.map(({ weekday, startTime, endTime, roomId }) => ({ weekday, startTime, endTime, roomId })),
-          teachers: validTeachers,
-        }),
-      });
-      setShowForm(false);
-      setName("");
-      setSlots([{ weekday: 1, startTime: "17:30", endTime: "20:00", roomId: 0 }]);
-      setTeachers([{ staffId: 0, role: "GV chính", salaryPerSession: 2000000 }]);
-      await load();
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : "Không tạo được lớp");
-    } finally {
-      setSaving(false);
-    }
+    if (validTeachers.length === 0) { setFormErr("Chọn ít nhất một giáo viên."); return; }
+    createMutation.mutate({
+      name: name.trim(), subject, grade: Number(grade), type,
+      defaultTuitionPerSession: Number(tuition),
+      slots: validSlots.map(({ weekday, startTime, endTime, roomId }) => ({ weekday, startTime, endTime, roomId })),
+      teachers: validTeachers,
+    });
   }
 
   const drawerStudents = drawerDetail?.students ?? [];
   const drawerPreview = drawerStudents.slice(0, 8);
+  const saving = createMutation.isPending;
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Danh sách lớp học"
-        info={
-          <span className="whitespace-nowrap text-[13px] text-[var(--ink-muted)]">
-            {loading ? "…" : `${countAll} lớp đang hoạt động`}
-          </span>
-        }
-        actions={
-          <>
-            <button type="button" onClick={exportCSV} disabled={loading || sorted.length === 0} className="btn-ghost">
-              Xuất Excel
-            </button>
-            <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
-              {showForm ? "Đóng form" : "+ Tạo lớp mới"}
-            </button>
-          </>
-        }
-      />
+      <TopBarActions>
+        <button type="button" onClick={exportCSV} disabled={loading || sorted.length === 0} className="btn-ghost">
+          Xuất Excel
+        </button>
+        <button type="button" onClick={() => setShowForm((v) => !v)} className="btn-primary">
+          {showForm ? "Đóng form" : "+ Tạo lớp mới"}
+        </button>
+      </TopBarActions>
 
       {/* ---------- Create form ---------- */}
       {showForm && (
         <form
           onSubmit={createClass}
-          className="card space-y-4 p-5"
+          className="soft-panel space-y-4 rounded-[22px] p-5"
         >
           <p className="text-[15px] font-semibold text-[var(--ink-primary)]">Tạo lớp mới</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -380,7 +408,7 @@ export default function ClassesPage() {
             <div>
               <label className="label">Học phí/buổi (đ)</label>
               <input className="input" type="number" min={0} step={5000} value={tuition} onChange={(e) => setTuition(Number(e.target.value))} />
-              <p className="mt-1 text-xs text-[var(--ink-muted)]">Mặc định từ Cài đặt: {fmt(defaultTuition)}</p>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">Mặc định từ Cài đặt: {formatVND(defaultTuition)}</p>
             </div>
           </div>
 
@@ -402,7 +430,7 @@ export default function ClassesPage() {
                   value={s.roomId}
                   options={[
                     { value: 0, label: "— Chọn phòng —" },
-                    ...rooms.map((r) => ({ value: r.id, label: `${r.name} (${fmt(r.defaultPrice)})` })),
+                    ...rooms.map((r) => ({ value: r.id, label: `${r.name} (${formatVND(r.defaultPrice)})` })),
                   ]}
                   onChange={(v) => setSlots(slots.map((x, j) => j === i ? { ...x, roomId: Number(v) } : x))}
                   ariaLabel="Chọn phòng"
@@ -450,71 +478,41 @@ export default function ClassesPage() {
             <button type="button" className="btn-ghost px-3 text-sm" onClick={() => setTeachers([...teachers, { staffId: 0, role: "Trợ giảng", salaryPerSession: 375000 }])}>+ Thêm người</button>
           </div>
 
-          {err && <p className="text-sm text-[var(--danger)]">{err}</p>}
+          {formErr && <p className="text-sm text-[var(--danger)]">{formErr}</p>}
           <button className="btn-primary" disabled={saving}>{saving ? "Đang lưu…" : "Tạo lớp"}</button>
         </form>
       )}
 
-      <SlidingTabs
-        tabs={[
-          { id: "", label: "Tất cả", count: countAll },
-          { id: "Tự mở", label: "Tự mở", count: countTuMo },
-          { id: "Liên kết", label: "Liên kết", count: countLienKet },
-        ]}
-        activeId={typeFilter}
-        onChange={(id) => setTypeFilter(id)}
-      />
-
-      <FilterBar>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <div className="relative w-[320px] max-w-full">
-            <input
-              ref={searchRef}
+      {/* ---------- Toolbar ---------- */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <GlassSegmentedControl
+          items={[
+            { id: "", label: "Tất cả", count: countAll },
+            { id: "Tự mở", label: "Tự mở", count: countTuMo },
+            { id: "Liên kết", label: "Liên kết", count: countLienKet },
+          ]}
+          value={typeFilter}
+          onChange={(id) => setTypeFilter(id)}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <div ref={searchWrapRef}>
+            <GlassSearchBubble
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={setQ}
               placeholder="Tìm tên lớp, môn, giáo viên..."
-              aria-label="Tìm tên lớp, môn, giáo viên"
-              className="input pl-3 pr-10"
             />
-            {!q && (
-              <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-[var(--border-default)] bg-[var(--bg-panel)] px-1.5 py-0.5 text-[11px] leading-none text-[var(--ink-muted)]">
-                /
-              </kbd>
-            )}
-            {q && (
-              <button
-                type="button"
-                onClick={() => setQ("")}
-                aria-label="Xóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
-              >
-                ×
-              </button>
-            )}
           </div>
-          <Select
-            value={subjectFilter}
-            options={[
-              { value: "", label: "Tất cả môn" },
-              ...subjects.map((s) => ({ value: s, label: s })),
-            ]}
-            onChange={(v) => setSubjectFilter(String(v))}
-            buttonContent={subjectFilter ? `Môn: ${subjectFilter}` : "Môn học"}
-            activeDot={subjectFilter !== ""}
-            ariaLabel="Lọc theo môn học"
-            className="w-40"
+          <GlassFilterPill
+            label="Môn học"
+            value={subjectFilter === "" ? null : subjectFilter}
+            options={subjects.map((s) => ({ value: s, label: s }))}
+            onChange={(v) => setSubjectFilter(v ?? "")}
           />
-          <Select
-            value={gradeFilter}
-            options={[
-              { value: "", label: "Tất cả khối" },
-              ...grades.map((g) => ({ value: g, label: `Khối ${g}` })),
-            ]}
-            onChange={(v) => setGradeFilter(v === "" ? "" : Number(v))}
-            buttonContent={gradeFilter !== "" ? `Khối ${gradeFilter}` : "Khối"}
-            activeDot={gradeFilter !== ""}
-            ariaLabel="Lọc theo khối"
-            className="w-36"
+          <GlassFilterPill
+            label="Khối"
+            value={gradeFilter === "" ? null : String(gradeFilter)}
+            options={grades.map((g) => ({ value: String(g), label: `Khối ${g}` }))}
+            onChange={(v) => setGradeFilter(v === null ? "" : Number(v))}
           />
           {anyFilterActive && (
             <button
@@ -526,13 +524,13 @@ export default function ClassesPage() {
             </button>
           )}
         </div>
-      </FilterBar>
+      </div>
 
       {err && classes.length === 0 && !loading ? (
         <EmptyState
           title={err}
           action={
-            <button type="button" onClick={load} className="btn-primary">
+            <button type="button" onClick={() => classesQuery.refetch()} className="btn-primary">
               Tải lại
             </button>
           }
@@ -560,8 +558,16 @@ export default function ClassesPage() {
         />
       ) : (
         <>
-          <div className="card overflow-hidden">
+          <div ref={tableWrapRef} tabIndex={0} aria-label="Danh sách lớp học" className="soft-panel overflow-hidden rounded-[22px] outline-none">
           <DataTable>
+            <colgroup>
+              <col style={{ width: "26%" }} />
+              <col style={{ width: "23%" }} />
+              <col style={{ width: "23%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "4%" }} />
+            </colgroup>
             <THead>
               <TR>
                 <TH>
@@ -591,15 +597,19 @@ export default function ClassesPage() {
                 const isOpen = c.type === "Tự mở";
                 const schedule = (c.slots || []).map((s) => `${WD[s.weekday]}, ${s.startTime}–${s.endTime}`).join("; ");
                 return (
-                  <TR key={c.id} onClick={() => openDrawer(c)}>
+                  <TR
+                    key={c.id}
+                    onClick={() => { setFocusIdx(rowIdx); openDrawer(c); }}
+                    className={rowIdx === focusIdx ? "bg-[var(--surface-hover)]" : ""}
+                  >
                     <TD>
-                      <div className="font-medium text-[var(--ink-primary)]">{c.name}</div>
+                      <div className="text-[15px] font-semibold text-[var(--ink-primary)]">{c.name}</div>
                       <div className="mt-0.5 text-[13px] text-[var(--ink-muted)]">
                         {c.subject} · Khối {c.grade}
                       </div>
                     </TD>
                     <TD>
-                      <div className="text-[var(--ink-primary)]">
+                      <div className="text-[15px] text-[var(--ink-primary)]">
                         {gvs.length > 0
                           ? gvs.map((t) => `${t.staffName || ""}${t.role === "GV phụ" ? " (phụ)" : ""}`).join(", ")
                           : "—"}
@@ -611,19 +621,16 @@ export default function ClassesPage() {
                       )}
                     </TD>
                     <TD>
-                      <div className="tabular-nums text-[var(--ink-primary)]">{schedule || "—"}</div>
+                      <div className="tnum text-[14.5px] text-[var(--ink-primary)]">{schedule || "—"}</div>
                       {roomNames.length > 0 && (
                         <div className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{roomNames.join(", ")}</div>
                       )}
                     </TD>
                     <TD align="right" className="pr-10">
-                      <span className="font-medium tabular-nums text-[var(--ink-primary)]">{c.studentCount}</span>
+                      <span className="tnum text-[15px] font-semibold text-[var(--ink-primary)]">{c.studentCount}</span>
                     </TD>
                     <TD>
-                      <span className="inline-flex items-center gap-2 whitespace-nowrap text-[var(--ink-secondary)]">
-                        <StatusDot tone={isOpen ? "warning" : "neutral"} />
-                        {c.type}
-                      </span>
+                      <StatusBubble tone={isOpen ? "amber" : "slate"}>{c.type}</StatusBubble>
                     </TD>
                     <TD align="right" className="whitespace-nowrap">
                       <span
@@ -633,10 +640,12 @@ export default function ClassesPage() {
                         <Menu
                           ariaLabel={`Thao tác với lớp ${c.name}`}
                           dropUp={rowIdx >= pageItems.length - 2}
+                          buttonClassName="flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
                           items={[
-                            { label: "Xem chi tiết", onClick: () => router.push(`/classes/${c.id}`) },
+                            { label: "Điểm danh", onClick: () => router.push(`/attendance?classId=${c.id}&date=${todayStr()}`) },
                             { label: "Chỉnh sửa", onClick: () => router.push(`/classes/${c.id}`) },
-                            { label: "Nhân bản lớp", onClick: () => cloneClass(c) },
+                            { label: "Nhân bản", onClick: () => cloneClass(c) },
+                            { label: "Xóa lớp", danger: true, onClick: () => deleteClass(c) },
                           ]}
                         >
                           <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
@@ -654,7 +663,7 @@ export default function ClassesPage() {
           </DataTable>
           </div>
           <div className="flex items-center justify-between gap-3 pt-3 text-[12.5px] text-[var(--ink-muted)]">
-            <p className="tabular-nums">
+            <p className="tnum">
               Hiển thị {start}–{end} trong tổng số {sorted.length} lớp
             </p>
             <Pagination page={safePage} totalPages={totalPages} onChange={setPage} />
@@ -662,25 +671,10 @@ export default function ClassesPage() {
         </>
       )}
 
-      <SlideOverDrawer
+      <GlassSlideOverDrawer
         open={drawerClass !== null}
         onClose={() => setDrawerClass(null)}
         title={drawerClass?.name ?? ""}
-        footer={
-          drawerClass ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/attendance?classId=${drawerClass.id}&date=${todayStr()}`}
-                className="btn-ghost"
-              >
-                Điểm danh
-              </Link>
-              <Link href={`/classes/${drawerClass.id}`} className="btn-primary ml-auto">
-                Xem chi tiết
-              </Link>
-            </div>
-          ) : undefined
-        }
       >
         {drawerClass && (
           <div className="space-y-5 text-[13.5px] leading-[1.45]">
@@ -688,8 +682,8 @@ export default function ClassesPage() {
               <p className="text-[var(--ink-secondary)]">
                 {drawerClass.subject} · Khối {drawerClass.grade} · {drawerClass.type}
               </p>
-              <p className="mt-1 tabular-nums text-[var(--ink-secondary)]">
-                Học phí {fmt(drawerClass.defaultTuitionPerSession)}/buổi · Sĩ số {drawerClass.studentCount}
+              <p className="mt-1 tnum text-[var(--ink-secondary)]">
+                Học phí {formatVND(drawerClass.defaultTuitionPerSession)}/buổi · Sĩ số {drawerClass.studentCount}
               </p>
             </div>
             <div>
@@ -697,7 +691,7 @@ export default function ClassesPage() {
               {(drawerClass.slots || []).length > 0 ? (
                 <ul className="space-y-1">
                   {(drawerClass.slots || []).map((s, i) => (
-                    <li key={i} className="flex justify-between gap-3 tabular-nums">
+                    <li key={i} className="flex justify-between gap-3 tnum">
                       <span>
                         {WD[s.weekday]}, {s.startTime}–{s.endTime}
                       </span>
@@ -711,18 +705,19 @@ export default function ClassesPage() {
             </div>
             <div>
               <p className="label">Giảng dạy</p>
-              <ul className="space-y-1">
-                {(drawerClass.teachers || []).map((t, i) => (
-                  <li key={i} className="flex justify-between gap-3">
-                    <span>{t.staffName || "—"}</span>
-                    <span className="text-[var(--ink-muted)]">
-                      {t.role} · {fmt(t.salaryPerSession)}/buổi
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {(drawerClass.teachers || []).length === 0 && (
-                <p className="text-[var(--ink-muted)]">Chưa phân công.</p>
+              {(drawerClass.teachers || []).length > 0 ? (
+                <ul className="space-y-1">
+                  {(drawerClass.teachers || []).map((t, i) => (
+                    <li key={i} className="flex justify-between gap-3">
+                      <span>{t.staffName || "—"}</span>
+                      <span className="text-[var(--ink-muted)]">
+                        {t.role} · {formatVND(t.salaryPerSession)}/buổi
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[var(--ink-muted)]">—</p>
               )}
             </div>
             <div>
@@ -755,13 +750,24 @@ export default function ClassesPage() {
               )}
             </div>
             {drawerDetail && (
-              <p className="tabular-nums text-[12.5px] text-[var(--ink-muted)]">
+              <p className="tnum text-[12.5px] text-[var(--ink-muted)]">
                 Tháng {curMonth()}: đã diễn ra {drawerDetail.sessionsHeld} buổi · đã hủy {drawerDetail.sessionsCancelled} buổi.
               </p>
             )}
+            <div className="flex items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
+              <Link
+                href={`/attendance?classId=${drawerClass.id}&date=${todayStr()}`}
+                className="btn-primary"
+              >
+                Mở điểm danh
+              </Link>
+              <Link href={`/classes/${drawerClass.id}`} className="btn-ghost ml-auto">
+                Xem chi tiết
+              </Link>
+            </div>
           </div>
         )}
-      </SlideOverDrawer>
+      </GlassSlideOverDrawer>
     </div>
   );
 }

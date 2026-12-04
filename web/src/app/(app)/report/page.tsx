@@ -1,28 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { formatVND, VND } from "@/components/ui/format";
+import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
+import SoftKpiSkeleton from "@/components/ui/SoftKpiSkeleton";
+import { TopBarActions } from "@/components/TopBarActions";
 import {
   DataTable,
-  KpiGrid,
   PageHeader,
-  TableSkeleton,
   THead,
   TH,
   TR,
   TD,
-  VietnameseMonthPicker,
-  formatVND,
-  type KpiPanelItem,
-  type MonthValue,
 } from "@/components/primitives";
-import { EmptyState, Menu as RowMenu } from "@/components/ui";
+import { EmptyState, Menu as RowMenu, apiFetch } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-function fmtMoney(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return "0đ";
-  return `${Math.round(n).toLocaleString("vi-VN")}đ`;
-}
 
 interface Expense {
   id: number;
@@ -112,10 +107,10 @@ function LedgerCard({
   footerValue: number;
 }) {
   return (
-    <section className="card p-6">
+    <section className="soft-panel rounded-[22px] p-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">{title}</h2>
-        <span className="shrink-0 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[13px] font-medium tabular-nums text-[var(--ink-secondary)]">
+        <span className="tnum shrink-0 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[13px] font-medium text-[var(--ink-secondary)]">
           {badge}
         </span>
       </div>
@@ -127,7 +122,7 @@ function LedgerCard({
           >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[15px] text-[var(--ink-secondary)]">{row.label}</span>
-              <span className="text-[15px] font-medium tabular-nums text-[var(--ink-primary)]">
+              <span className="tnum text-[15px] font-medium text-[var(--ink-primary)]">
                 {formatVND(row.value)}
               </span>
             </div>
@@ -137,8 +132,11 @@ function LedgerCard({
                 className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--accent)]"
-                  style={{ width: `${Math.min(100, Math.max(0, row.barPct))}%` }}
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.min(100, Math.max(0, row.barPct))}%`,
+                    background: "var(--accent-gradient)",
+                  }}
                 />
               </div>
             )}
@@ -147,16 +145,16 @@ function LedgerCard({
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-[var(--border-default)] pt-4 text-[16px] font-semibold text-[var(--ink-primary)]">
         <span>{footerLabel}</span>
-        <span className="tabular-nums">{formatVND(footerValue)}</span>
+        <span className="tnum">{formatVND(footerValue)}</span>
       </div>
     </section>
   );
 }
 
+type ExpensePayload = { id: number | null; name: string; amount: number; note?: string };
+
 export default function ReportPage() {
   const [month, setMonth] = useState(currentMonth());
-  const [data, setData] = useState<ReportData | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [basisOpen, setBasisOpen] = useState(false);
@@ -166,58 +164,123 @@ export default function ReportPage() {
   const [expAmount, setExpAmount] = useState("");
   const [expNote, setExpNote] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async (m: string) => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/report?month=${m}`, { credentials: "include" });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không tải được báo cáo");
-      setData(json.data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tải được báo cáo");
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const queryClient = useQueryClient();
+  const {
+    data,
+    isPending,
+    error: queryError,
+  } = useQuery({
+    queryKey: ["report", month],
+    queryFn: () => apiFetch<ReportData>(`/api/report?month=${month}`),
+    placeholderData: keepPreviousData,
+  });
+  const loading = isPending && !data;
+  const shownError = error || (queryError instanceof Error ? queryError.message : "");
 
-  useEffect(() => {
-    load(month);
-  }, [month, load]);
+  /* Lưu chi phí — cập nhật lạc quan (0ms), hoàn lại nếu lưu lỗi. */
+  const saveExpenseMutation = useMutation({
+    mutationFn: (payload: ExpensePayload) => {
+      const url = payload.id ? `/api/expenses/${payload.id}` : "/api/expenses";
+      return apiFetch<Expense>(url, {
+        method: payload.id ? "PUT" : "POST",
+        body: JSON.stringify({
+          month,
+          name: payload.name,
+          amount: payload.amount,
+          note: payload.note,
+        }),
+      });
+    },
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: ["report", month] });
+      const prev = queryClient.getQueryData<ReportData>(["report", month]);
+      queryClient.setQueryData<ReportData>(["report", month], (old) => {
+        if (!old) return old;
+        const expenses = old.expenses ?? [];
+        let next: Expense[];
+        let delta: number;
+        if (payload.id) {
+          const oldExp = expenses.find((e) => e.id === payload.id);
+          delta = payload.amount - (oldExp?.amount ?? 0);
+          next = expenses.map((e) =>
+            e.id === payload.id
+              ? { ...e, name: payload.name, amount: payload.amount, note: payload.note }
+              : e,
+          );
+        } else {
+          delta = payload.amount;
+          next = [
+            ...expenses,
+            { id: -Date.now(), name: payload.name, amount: payload.amount, note: payload.note, month },
+          ];
+        }
+        return { ...old, expenses: next, commonCosts: (old.commonCosts ?? 0) + delta };
+      });
+      return { prev };
+    },
+    onError: (e, _payload, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(["report", month], ctx.prev);
+      setError(e instanceof Error ? e.message : "Không lưu được chi phí");
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["report", month] });
+    },
+  });
 
-  async function saveExpense() {
+  /* Xóa chi phí — cập nhật lạc quan (0ms), hoàn lại nếu xóa lỗi. */
+  const deleteExpenseMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiFetch(`/api/expenses/${id}`, { method: "DELETE" }),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["report", month] });
+      const prev = queryClient.getQueryData<ReportData>(["report", month]);
+      queryClient.setQueryData<ReportData>(["report", month], (old) => {
+        if (!old) return old;
+        const removed = (old.expenses ?? []).find((e) => e.id === id);
+        return {
+          ...old,
+          expenses: (old.expenses ?? []).filter((e) => e.id !== id),
+          commonCosts: (old.commonCosts ?? 0) - (removed?.amount ?? 0),
+        };
+      });
+      return { prev };
+    },
+    onError: (e, _id, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(["report", month], ctx.prev);
+      setError(e instanceof Error ? e.message : "Không xóa được chi phí");
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["report", month] });
+    },
+  });
+
+  const busy = saveExpenseMutation.isPending || deleteExpenseMutation.isPending;
+
+  function saveExpense() {
     const amount = Number(expAmount);
     if (!expName.trim() || !Number.isFinite(amount) || amount < 0) {
       setError("Nhập tên chi phí và số tiền hợp lệ (≥ 0).");
       return;
     }
-    setBusy(true);
     setError("");
     setMsg("");
-    try {
-      const url = editingId ? `/api/expenses/${editingId}` : "/api/expenses";
-      const res = await fetch(url, {
-        method: editingId ? "PUT" : "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ month, name: expName.trim(), amount, note: expNote.trim() || undefined }),
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không lưu được chi phí");
-      setMsg(editingId ? "Đã cập nhật chi phí." : "Đã thêm chi phí.");
-      setExpName("");
-      setExpAmount("");
-      setExpNote("");
-      setEditingId(null);
-      await load(month);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được chi phí");
-    } finally {
-      setBusy(false);
-    }
+    const payload: ExpensePayload = {
+      id: editingId,
+      name: expName.trim(),
+      amount,
+      note: expNote.trim() || undefined,
+    };
+    const wasEditing = editingId !== null;
+    saveExpenseMutation.mutate(payload, {
+      onSuccess: () => {
+        setMsg(wasEditing ? "Đã cập nhật chi phí." : "Đã thêm chi phí.");
+        setExpName("");
+        setExpAmount("");
+        setExpNote("");
+        setEditingId(null);
+      },
+    });
   }
 
   function startEdit(e: Expense) {
@@ -229,20 +292,12 @@ export default function ReportPage() {
     setMsg("");
   }
 
-  async function deleteExpense(id: number) {
+  function deleteExpense(id: number) {
     if (!confirm("Xóa chi phí này?")) return;
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/expenses/${id}`, { method: "DELETE", credentials: "include" });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không xóa được chi phí");
-      setMsg("Đã xóa chi phí.");
-      await load(month);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không xóa được chi phí");
-    } finally {
-      setBusy(false);
-    }
+    setError("");
+    deleteExpenseMutation.mutate(id, {
+      onSuccess: () => setMsg("Đã xóa chi phí."),
+    });
   }
 
   function exportCsv() {
@@ -308,28 +363,26 @@ export default function ReportPage() {
   const pct = (v: number | null) =>
     v === null ? "—" : `${v.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`;
 
-  const kpiItems: KpiPanelItem[] = [
+  const kpiItems = [
     {
       label: "Doanh thu phải thu",
-      value: formatVND(data?.grossRevenue),
+      value: <VND value={data?.grossRevenue} />,
       sub: "Học phí phải thu trong tháng.",
     },
     {
       label: "Lợi nhuận gộp",
-      value: formatVND(data?.grossProfit),
+      value: <VND value={data?.grossProfit} />,
       sub: grossMargin === null ? "—" : `Biên lợi nhuận gộp: ${pct(grossMargin)}`,
-      tone: grossMargin !== null && grossMargin > 0 ? "positive" : "default",
     },
     {
       label: "Chi phí chung",
-      value: formatVND(data?.commonCosts),
+      value: <VND value={data?.commonCosts} />,
       sub: `${expenses.length} khoản chi phí trong tháng`,
     },
     {
       label: "Lợi nhuận thuần",
-      value: formatVND(data?.netProfit),
+      value: <VND value={data?.netProfit} />,
       sub: netMargin === null ? "—" : `Biên lợi nhuận thuần: ${pct(netMargin)}`,
-      tone: netMargin !== null && netMargin > 0 ? "positive" : "default",
     },
   ];
 
@@ -342,20 +395,21 @@ export default function ReportPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Báo cáo"
-        actions={
-          <>
-            <VietnameseMonthPicker value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
-            <button type="button" className="btn-ghost" disabled={!data} onClick={exportCsv}>
-              Xuất CSV
-            </button>
-          </>
-        }
-      />
+      <TopBarActions>
+        <GlassMonthStepper value={parseMonth(month)} onChange={(v) => setMonth(monthStr(v))} />
+        <button
+          type="button"
+          disabled={!data}
+          onClick={exportCsv}
+          className="glass-bubble flex h-10 items-center rounded-full px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50"
+        >
+          Xuất CSV
+        </button>
+      </TopBarActions>
+      <PageHeader title="Báo cáo" />
 
       {/* Cơ sở tính — banner thu gọn, mặc định đóng */}
-      <div className="card px-4 py-3 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
+      <div className="glass-bubble rounded-[16px] px-4 py-2.5 text-[13.5px] leading-[1.45] text-[var(--ink-secondary)]">
         <div className="flex items-start justify-between gap-3">
           <p>
             Số liệu tính theo học phí phải thu trong tháng (khác báo cáo Word theo thực thu).
@@ -381,22 +435,18 @@ export default function ReportPage() {
         )}
       </div>
 
-      {error && (
+      {shownError && (
         <p role="alert" className="text-[13.5px] text-[var(--danger)]">
-          {error}
+          {shownError}
         </p>
       )}
       {msg && <p className="text-[13.5px] text-[var(--ink-secondary)]">{msg}</p>}
 
-      {loading && (
-        <TableSkeleton
-          columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]}
-        />
-      )}
+      {loading && <SoftKpiSkeleton />}
 
       {!loading && data && (
         <>
-          <KpiGrid items={kpiItems} />
+          <SoftKpiGrid items={kpiItems} />
 
           {(data.selfOpened || data.linked) && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -412,7 +462,7 @@ export default function ReportPage() {
                       barPct: selfTuition > 0 ? (selfTeacherCost / selfTuition) * 100 : 0,
                     },
                     {
-                      label: "Chi phí thuê / vận hành phòng",
+                      label: "Chi phí thuê & vận hành phòng",
                       value: selfRoomCost,
                       barPct: selfTuition > 0 ? (selfRoomCost / selfTuition) * 100 : 0,
                     },
@@ -441,7 +491,7 @@ export default function ReportPage() {
           )}
 
           {/* Chi phí chung */}
-          <section className="card p-6">
+          <section className="soft-panel rounded-[22px] p-6">
             <h2 className="mb-4 text-[18px] font-semibold text-[var(--ink-primary)]">
               Chi phí chung tháng {parseMonth(month).month}/{parseMonth(month).year}
             </h2>
@@ -459,7 +509,12 @@ export default function ReportPage() {
                 <input id="exp-note" className="input" value={expNote} onChange={(e) => setExpNote(e.target.value)} />
               </div>
               <div className="flex items-end gap-2">
-                <button type="button" className="btn-primary" disabled={busy} onClick={saveExpense}>
+                <button
+                  type="button"
+                  className="glossy-espresso flex h-10 items-center rounded-full px-5 text-[14px] font-medium text-white transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50"
+                  disabled={busy}
+                  onClick={saveExpense}
+                >
                   {editingId ? "Cập nhật" : "Thêm"}
                 </button>
                 {editingId && (
@@ -499,7 +554,7 @@ export default function ReportPage() {
                   {expenses.map((e) => (
                     <TR key={e.id}>
                       <TD className="font-medium">{e.name}</TD>
-                      <TD align="right">{fmtMoney(e.amount)}</TD>
+                      <TD align="right">{formatVND(e.amount)}</TD>
                       <TD>{e.note ?? ""}</TD>
                       <TD align="right">
                         <div className="flex justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100">
@@ -518,7 +573,7 @@ export default function ReportPage() {
                   ))}
                   <TR className="font-semibold">
                     <TD>Tổng chi phí chung</TD>
-                    <TD align="right">{fmtMoney(data.commonCosts)}</TD>
+                    <TD align="right">{formatVND(data.commonCosts)}</TD>
                     <TD>{null}</TD>
                     <TD>{null}</TD>
                   </TR>
@@ -546,9 +601,9 @@ export default function ReportPage() {
                   {byTeacher.map((r, i) => (
                     <TR key={i}>
                       <TD className="font-medium">{cellVal(r, ["staffName", "teacherName", "name"])}</TD>
-                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross", "tuition"]))}</TD>
-                      <TD align="right">{fmtMoney(numVal(r, ["mgmtFee"]))}</TD>
-                      <TD align="right">{fmtMoney(numVal(r, ["teacherSalary", "salary"]))}</TD>
+                      <TD align="right">{formatVND(numVal(r, ["tuitionDue", "tuitionGross", "tuition"]))}</TD>
+                      <TD align="right">{formatVND(numVal(r, ["mgmtFee"]))}</TD>
+                      <TD align="right">{formatVND(numVal(r, ["teacherSalary", "salary"]))}</TD>
                     </TR>
                   ))}
                 </tbody>
@@ -574,7 +629,7 @@ export default function ReportPage() {
                   {byClass.map((r, i) => (
                     <TR key={i}>
                       <TD className="font-medium">{cellVal(r, ["className", "name"])}</TD>
-                      <TD align="right">{fmtMoney(numVal(r, ["tuitionDue", "tuitionGross"]))}</TD>
+                      <TD align="right">{formatVND(numVal(r, ["tuitionDue", "tuitionGross"]))}</TD>
                       <TD align="right">{numVal(r, ["sessions", "count"]) ?? "—"}</TD>
                     </TR>
                   ))}

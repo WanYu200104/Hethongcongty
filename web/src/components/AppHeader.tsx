@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { toggleSidebarDrawer } from "@/components/Sidebar";
+import { useTopBarActions } from "@/components/TopBarActions";
 
 /* ---------- Breadcrumb theo route ---------- */
 type Crumb = { group: string; page: string };
@@ -28,18 +29,22 @@ function crumbsFor(pathname: string): Crumb {
   return { group: "Hệ thống đào tạo", page: "Trang chính" };
 }
 
+/* Floating glass top bar — h-56px, pill, sticky top-3.
+   No search bar, no notification bell (per spec). Page actions arrive via
+   the TopBarActions context (see TopBarActions.tsx). */
 export default function AppHeader() {
   const pathname = usePathname();
   const crumb = crumbsFor(pathname);
+  const { actions } = useTopBarActions();
 
   return (
-    <header className="sticky top-0 z-40 flex h-[60px] items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-4 backdrop-blur-md md:px-6">
+    <header className="glass-bubble sticky top-3 z-30 flex h-[56px] shrink-0 items-center gap-3 rounded-full px-5">
       {/* Nút mở drawer sidebar — chỉ hiện trên mobile */}
       <button
         type="button"
         onClick={toggleSidebarDrawer}
         aria-label="Mở menu"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] md:hidden"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] md:hidden"
       >
         <svg
           viewBox="0 0 24 24"
@@ -54,7 +59,7 @@ export default function AppHeader() {
         </svg>
       </button>
       {/* Breadcrumb — chỉ còn "Nhóm / Trang" */}
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px]">
         <span className="truncate whitespace-nowrap text-[var(--ink-muted)]">{crumb.group}</span>
         <span className="shrink-0 text-[var(--ink-muted)]" aria-hidden="true">
           /
@@ -63,6 +68,8 @@ export default function AppHeader() {
           {crumb.page}
         </span>
       </nav>
+      {/* Page action slot (pages render <TopBarActions>…</TopBarActions>) */}
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

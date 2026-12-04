@@ -2,12 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { buildLedger } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{
     amount?: number;
@@ -39,6 +41,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("tuitionStats");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const transfer = await prisma.tuitionTransfer.findUnique({ where: { id } });
   if (!transfer) return fail("Không tìm thấy khoản chuyển", 404);

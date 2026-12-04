@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
         ? { enrollments: { some: { classId: Number(classId) } } }
         : {}),
     },
-    include: { enrollments: { include: { class: true } } },
+    include: { enrollments: { select: { id: true, classId: true, class: { select: { name: true } } } } },
     orderBy: { name: "asc" },
     take: 500,
   });
@@ -47,6 +48,7 @@ async function nextCode(): Promise<string> {
 export async function POST(req: Request) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{
     name?: string;
     code?: string;

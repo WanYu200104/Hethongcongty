@@ -1,20 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { EmptyState, Modal, Select } from "@/components/ui";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { EmptyState, Modal, Select, apiFetch } from "@/components/ui";
+import { formatVND, VND } from "@/components/ui/format";
+import GlassMonthStepper, { type MonthValue } from "@/components/ui/GlassMonthStepper";
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import SoftKpiGrid from "@/components/ui/SoftKpiGrid";
+import { TopBarActions } from "@/components/TopBarActions";
 import {
   DataTable,
-  formatVND,
-  LedgerMetricStrip,
   PageHeader,
-  SlidingTabs,
   TableSkeleton,
   TD,
   TH,
   THead,
   TR,
-  VietnameseMonthPicker,
-  type MonthValue,
 } from "@/components/primitives";
 
 export const dynamic = "force-dynamic";
@@ -132,12 +133,28 @@ type TabId = "grid" | "b1" | "b2" | "b3" | "b4" | "b5" | "orphans";
 export default function AcceptancePage() {
   const [monthValue, setMonthValue] = useState<MonthValue>(currentMonthValue());
   const month = valueToMonthStr(monthValue);
-  const [data, setData] = useState<AcceptanceData | null>(null);
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [tab, setTab] = useState<TabId>("grid");
+
+  const queryClient = useQueryClient();
+  const {
+    data,
+    isPending,
+    error: queryError,
+  } = useQuery({
+    queryKey: ["acceptance", month],
+    queryFn: () => apiFetch<AcceptanceData>(`/api/acceptance?month=${month}`),
+    placeholderData: keepPreviousData,
+  });
+  const { data: rooms = [] } = useQuery({
+    queryKey: ["rooms"],
+    queryFn: () => apiFetch<Room[]>("/api/rooms"),
+    placeholderData: keepPreviousData,
+  });
+  const loading = isPending && !data;
+  const loadError = queryError instanceof Error ? queryError.message : "";
+  const shownError = error || loadError;
 
   // Modal buổi
   const [selected, setSelected] = useState<AccSession | null>(null);
@@ -155,50 +172,12 @@ export default function AcceptancePage() {
   const [fromCycle, setFromCycle] = useState("");
   const [toCycle, setToCycle] = useState("");
 
-  const load = useCallback(async (m: string) => {
-    setLoading(true);
-    setError("");
-    setMsg("");
-    try {
-      const res = await fetch(`/api/acceptance?month=${m}`, { credentials: "include" });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không tải được nghiệm thu phòng");
-      setData(json.data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tải được nghiệm thu phòng");
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load(month);
-  }, [month, load]);
-
-  useEffect(() => {
-    fetch("/api/rooms", { credentials: "include" })
-      .then((r) => r.json())
-      .then((j) => {
-        if (j.ok) setRooms(j.data);
-      })
-      .catch(() => {});
-  }, []);
-
   async function postJson(url: string, body: unknown) {
-    const res = await fetch(url, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Thao tác thất bại");
-    return json;
+    return apiFetch(url, { method: "POST", body: JSON.stringify(body) });
   }
 
   async function refresh() {
-    await load(month);
+    await queryClient.invalidateQueries({ queryKey: ["acceptance", month] });
   }
 
   function openSession(s: AccSession, date: string) {
@@ -262,12 +241,7 @@ export default function AcceptancePage() {
     if (!confirm("Xóa ngoại lệ này?")) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/acceptance/override/${id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không xóa được ngoại lệ");
+      await apiFetch(`/api/acceptance/override/${id}`, { method: "DELETE" });
       setMsg("Đã xóa ngoại lệ.");
       await refresh();
     } catch (e) {
@@ -310,12 +284,12 @@ export default function AcceptancePage() {
   // Lưới theo tuần: hàng = loại phòng + giá, cột = ngày
   const weeks = data?.weeks ?? [];
   const roomRows = useMemo(() => {
-    const map = new Map<string, { label: string; price?: number }>();
+    const map = new Map<string, { roomName: string; price?: number; label: string }>();
     for (const w of weeks) {
       for (const d of w.days) {
         for (const s of d.sessions) {
           const key = `${s.roomName} — ${fmtMoney(s.price)}`;
-          if (!map.has(key)) map.set(key, { label: key, price: s.price });
+          if (!map.has(key)) map.set(key, { roomName: s.roomName, price: s.price, label: key });
         }
       }
     }
@@ -326,24 +300,31 @@ export default function AcceptancePage() {
 
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: "grid", label: "Lưới theo tuần" },
-    { id: "b1", label: "B1 — Theo giáo viên" },
-    { id: "b2", label: "B2 — Theo lớp" },
-    { id: "b3", label: "B3 — Theo tuần" },
-    { id: "b4", label: "B4 — Tiền phòng tháng" },
-    { id: "b5", label: "B5 — Hóa đơn chu kỳ" },
-    { id: "orphans", label: "Ngoại lệ mồ côi", count: orphans.length || undefined },
+    { id: "b1", label: "Theo giáo viên" },
+    { id: "b2", label: "Theo lớp" },
+    { id: "b3", label: "Theo tuần" },
+    { id: "b4", label: "Tiền phòng tháng" },
+    { id: "b5", label: "Hóa đơn chu kỳ" },
+    { id: "orphans", label: "Chưa phân loại", count: orphans.length || undefined },
   ];
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Nghiệm thu phòng"
-        actions={<VietnameseMonthPicker value={monthValue} onChange={setMonthValue} />}
-      />
+      <TopBarActions>
+        <GlassMonthStepper value={monthValue} onChange={setMonthValue} />
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="glass-bubble flex h-10 items-center rounded-full px-4 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+        >
+          Xuất báo cáo
+        </button>
+      </TopBarActions>
+      <PageHeader title="Nghiệm thu phòng" />
 
-      {error && (
+      {shownError && (
         <div className="border-l-2 border-[var(--danger)] bg-[var(--bg-panel)] px-3 py-2 text-[15px] text-[var(--danger)]">
-          {error}
+          {shownError}
         </div>
       )}
       {msg && (
@@ -352,7 +333,13 @@ export default function AcceptancePage() {
         </div>
       )}
 
-      <SlidingTabs tabs={tabs} activeId={tab} onChange={(id) => setTab(id as TabId)} />
+      <div className="overflow-x-auto pb-1">
+        <GlassSegmentedControl
+          items={tabs}
+          value={tab}
+          onChange={(id) => setTab(id as TabId)}
+        />
+      </div>
 
       {loading ? (
         <TableSkeleton columns={[{ width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }, { width: "w-1/4" }]} rows={8} />
@@ -363,80 +350,112 @@ export default function AcceptancePage() {
           {weeks.length === 0 && (
             <EmptyState title="Không có buổi học nào trong tháng này." />
           )}
-          {weeks.map((w) => (
-            <section key={w.label} className="card p-6">
+          {weeks.map((w) => {
+            const dayCount = w.days.length || 1;
+            const gridCols = `180px repeat(${dayCount}, minmax(185px, 1fr))`;
+            const minWidth = 180 + dayCount * 185;
+            return (
+            <section key={w.label} className="soft-panel rounded-[22px] p-6">
               <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{w.label}</h2>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-[15px] leading-[1.45] text-[var(--ink-primary)]">
-                  <thead>
-                    <tr className="border-b border-[var(--border-subtle)]">
-                      <th className="sticky left-0 z-10 w-40 bg-[var(--bg-panel)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
-                        Loại phòng + giá
-                      </th>
-                      {w.days.map((d) => (
-                        <th key={d.date} className="px-3 py-2.5 text-center text-xs font-medium tabular-nums text-[var(--ink-muted)]">
-                          {fmtDay(d.date)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {roomRows.map((row) => (
-                      <tr key={row.label} className="border-b border-[var(--border-subtle)]">
-                        <td className="sticky left-0 z-10 bg-[var(--bg-panel)] px-3 py-3 align-top font-medium">{row.label}</td>
-                        {w.days.map((d) => {
-                          const cellSessions = d.sessions.filter(
-                            (s) => `${s.roomName} — ${fmtMoney(s.price)}` === row.label,
-                          );
-                          return (
-                            <td key={d.date} className="px-1.5 py-2 align-top">
-                              {cellSessions.map((s) => (
-                                <button
-                                  key={`${s.classSessionId}-${d.date}-${s.startTime}`}
-                                  type="button"
-                                  onClick={() => openSession(s, d.date)}
-                                  className={`mb-1 block w-full rounded-lg border p-2 text-left text-[13px] leading-[1.45] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
-                                    s.isCancelled
-                                      ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-muted)] opacity-70"
-                                      : "border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:bg-[var(--bg-panel-hover)]"
-                                  }`}
-                                >
-                                  <span className="block font-semibold">
+                <div style={{ minWidth: `${minWidth}px` }}>
+                  {/* Hàng tiêu đề ngày */}
+                  <div
+                    className="grid border-b border-[var(--border-subtle)]"
+                    style={{ gridTemplateColumns: gridCols }}
+                  >
+                    <div className="sticky left-0 z-10 bg-[var(--surface-sheet)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink-muted)]">
+                      Loại phòng + giá
+                    </div>
+                    {w.days.map((d) => (
+                      <div key={d.date} className="tnum px-3 py-2.5 text-center text-xs font-medium text-[var(--ink-muted)]">
+                        {fmtDay(d.date)}
+                      </div>
+                    ))}
+                  </div>
+                  {/* Một hàng lưới cho mỗi loại phòng + giá */}
+                  {roomRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="grid border-b border-[var(--border-subtle)] last:border-b-0"
+                      style={{ gridTemplateColumns: gridCols }}
+                    >
+                      <div className="sticky left-0 z-10 bg-[var(--surface-sheet)] px-3 py-3 align-top">
+                        <p className="text-[15px] font-semibold text-[var(--ink-primary)]">{row.roomName}</p>
+                        <p className="tnum mt-0.5 text-[13px] text-[var(--ink-muted)]">
+                          {row.price !== undefined ? `${fmtMoney(row.price)} / buổi` : "—"}
+                        </p>
+                      </div>
+                      {w.days.map((d) => {
+                        const cellSessions = d.sessions.filter(
+                          (s) => `${s.roomName} — ${fmtMoney(s.price)}` === row.label,
+                        );
+                        return (
+                          <div key={d.date} className="px-1.5 py-2 align-top">
+                            {cellSessions.map((s) => {
+                              const roomDefault = rooms.find((r) => r.id === s.roomId)?.defaultPrice;
+                              const customRate =
+                                !s.isCancelled &&
+                                roomDefault !== undefined &&
+                                s.price !== undefined &&
+                                s.price !== roomDefault;
+                              return (
+                              <button
+                                key={`${s.classSessionId}-${d.date}-${s.startTime}`}
+                                type="button"
+                                onClick={() => openSession(s, d.date)}
+                                className={`mb-1.5 block w-full cursor-pointer rounded-[16px] bg-[var(--surface-subtle)] p-3.5 text-left transition-all duration-150 ease-[var(--ease-snap)] hover:-translate-y-0.5 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
+                                  s.isCancelled
+                                    ? "text-[var(--ink-muted)] opacity-70"
+                                    : "text-[var(--ink-primary)]"
+                                }`}
+                              >
+                                <span className="flex items-start justify-between gap-2">
+                                  <span className="text-[14.5px] font-semibold leading-snug">
                                     {s.className}
                                     {s.isCancelled && " — Đã hủy"}
                                     {s.isOnline && " — Online"}
                                   </span>
-                                  <span className="block tabular-nums">
-                                    {s.teacherName ? `${s.teacherName} · ` : ""}
+                                  <span className="tnum shrink-0 rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
                                     {s.startTime}–{s.endTime}
                                   </span>
-                                  <span className="block">Phòng: {s.roomName}</span>
-                                  {s.officeCovered && (
-                                    <span className="block font-medium text-[var(--ink-secondary)]">
-                                      Tính vào tiền văn phòng
-                                    </span>
-                                  )}
-                                  {!s.isCancelled && <span className="block tabular-nums">{fmtMoney(s.price)}</span>}
-                                </button>
-                              ))}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                                </span>
+                                {s.teacherName && (
+                                  <span className="mt-1 block text-[13px] text-[var(--ink-secondary)]">
+                                    {s.teacherName}
+                                  </span>
+                                )}
+                                {s.officeCovered && (
+                                  <span className="mt-1.5 inline-block rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+                                    Tiền văn phòng
+                                  </span>
+                                )}
+                                {customRate && (
+                                  <span className="tnum mt-1.5 inline-block rounded-full bg-[var(--surface-track)] px-2 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+                                    {fmtMoney(s.price)}
+                                  </span>
+                                )}
+                              </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
               <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
                 Buổi hủy hiển thị mờ kèm “Đã hủy”, không tính vào tổng. Buổi online
-                không tính tiền phòng. Buổi “Tính vào tiền văn phòng” được trừ vào
+                không tính tiền phòng. Buổi “Tiền văn phòng” được trừ vào
                 tiền thuê văn phòng cố định 12.800.000đ/tháng.
               </p>
             </section>
-          ))}
+            );
+          })}
 
           {/* Sao chép tuần / chu kỳ */}
-          <div className="card grid gap-8 p-6 md:grid-cols-2">
+          <div className="soft-panel grid gap-8 rounded-[22px] p-6 md:grid-cols-2">
             <section>
               <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Sao chép tuần</h2>
               <div className="grid grid-cols-2 gap-3">
@@ -458,14 +477,14 @@ export default function AcceptancePage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label" id="from-cycle-label">Từ tháng</label>
-                  <VietnameseMonthPicker
+                  <GlassMonthStepper
                     value={fromCycle ? monthStrToValue(fromCycle) : monthValue}
                     onChange={(v) => setFromCycle(valueToMonthStr(v))}
                   />
                 </div>
                 <div>
                   <label className="label" id="to-cycle-label">Sang tháng</label>
-                  <VietnameseMonthPicker
+                  <GlassMonthStepper
                     value={toCycle ? monthStrToValue(toCycle) : monthValue}
                     onChange={(v) => setToCycle(valueToMonthStr(v))}
                   />
@@ -481,7 +500,7 @@ export default function AcceptancePage() {
 
       {tab === "b1" && (
         <GenericTable
-          title="B1 — Buổi theo giáo viên"
+          title="Buổi theo giáo viên"
           rows={(data?.b1?.byTeacher ?? []) as Record<string, unknown>[]}
           nameKeys={["staffName", "teacherName", "name"]}
         />
@@ -489,21 +508,21 @@ export default function AcceptancePage() {
 
       {tab === "b2" && (
         <GenericTable
-          title="B2 — Buổi theo lớp"
+          title="Buổi theo lớp"
           rows={(data?.b2?.byClass ?? []) as Record<string, unknown>[]}
           nameKeys={["className", "name"]}
         />
       )}
 
       {tab === "b3" && (
-        <section className="card p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B3 — Tổng phòng theo tuần</h2>
+        <section className="soft-panel rounded-[22px] p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Tổng phòng theo tuần</h2>
           <p className="mb-3 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             Bao gồm dòng “Tuần tháng trước chưa nghiệm thu” (26 tháng trước → cuối
             tháng trước) nếu có.
           </p>
           {(data?.b3?.weeks ?? []).length === 0 && (
-            <EmptyState title="Chưa có dữ liệu B3." />
+            <EmptyState title="Chưa có dữ liệu." />
           )}
           {(data?.b3?.weeks ?? []).map((w) => (
             <div key={w.label} className="mb-4">
@@ -515,46 +534,46 @@ export default function AcceptancePage() {
       )}
 
       {tab === "b4" && (
-        <section className="card p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B4 — Tiền phòng tháng dương lịch (VAT 10%)</h2>
+        <section className="soft-panel rounded-[22px] p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Tiền phòng tháng dương lịch (VAT 10%)</h2>
           <div className="mb-4">
-            <LedgerMetricStrip
+            <SoftKpiGrid
               items={[
                 { label: "Số buổi", value: String(data?.b4?.totalCount ?? 0) },
-                { label: "Trước VAT", value: fmtMoney(data?.b4?.totalBeforeVat) },
-                { label: "VAT 10%", value: fmtMoney(data?.b4?.vat) },
-                { label: "Sau VAT", value: fmtMoney(data?.b4?.totalAfterVat) },
+                { label: "Trước VAT", value: <VND value={data?.b4?.totalBeforeVat} /> },
+                { label: "VAT 10%", value: <VND value={data?.b4?.vat} /> },
+                { label: "Sau VAT", value: <VND value={data?.b4?.totalAfterVat} /> },
               ]}
             />
           </div>
           <RoomRowsTable rows={data?.b4?.byRoom ?? []} />
           <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-            B4 tính theo tháng dương lịch (ngày 1 → cuối tháng), VAT 10%. Buổi học
-            online loại khỏi B4.
+            Tính theo tháng dương lịch (ngày 1 → cuối tháng), VAT 10%. Buổi học
+            online loại khỏi bảng này.
           </p>
         </section>
       )}
 
       {tab === "b5" && (
-        <section className="card p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">B5 — Hóa đơn nghiệm thu phòng (chu kỳ 26 → 25, VAT 8%)</h2>
+        <section className="soft-panel rounded-[22px] p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Hóa đơn nghiệm thu phòng (chu kỳ 26 → 25, VAT 8%)</h2>
           <div className="space-y-4">
             <B5Section title="Tháng trước còn lại (26 tháng trước → 25 tháng này — phần tháng trước)" sec={data?.b5?.prev} />
             <B5Section title="Phát sinh trong tháng" sec={data?.b5?.current} />
             <div>
               <h3 className="mb-1 text-[15px] font-medium text-[var(--ink-primary)]">Tiền văn phòng cố định</h3>
-              <p className="text-[15px] leading-[1.45] tabular-nums text-[var(--ink-secondary)]">
+              <p className="tnum text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
                 Đã dùng {data?.b5?.office?.used ?? 0} buổi · Chưa dùng {data?.b5?.office?.unused ?? 0} buổi ·{" "}
                 <span className="font-semibold text-[var(--ink-primary)]">{fmtMoney(data?.b5?.office?.amount)}</span>{" "}
                 (cố định 12.800.000đ/tháng dương lịch, không mang sang tháng sau)
               </p>
             </div>
             <div className="border-t border-[var(--border-subtle)] pt-4">
-              <LedgerMetricStrip
+              <SoftKpiGrid
                 items={[
-                  { label: "Trước VAT", value: fmtMoney(data?.b5?.totalBeforeVat) },
-                  { label: "VAT 8%", value: fmtMoney(data?.b5?.vat) },
-                  { label: "Tổng sau VAT", value: fmtMoney(data?.b5?.totalAfterVat) },
+                  { label: "Trước VAT", value: <VND value={data?.b5?.totalBeforeVat} /> },
+                  { label: "VAT 8%", value: <VND value={data?.b5?.vat} /> },
+                  { label: "Tổng sau VAT", value: <VND value={data?.b5?.totalAfterVat} /> },
                 ]}
               />
             </div>
@@ -567,14 +586,14 @@ export default function AcceptancePage() {
       )}
 
       {tab === "orphans" && (
-        <section className="card p-6">
-          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Ngoại lệ mồ côi</h2>
+        <section className="soft-panel rounded-[22px] p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">Chưa phân loại</h2>
           <p className="mb-3 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
-            Ngoại lệ gắn vào buổi học đã không còn — thường do sửa lớp làm đổi mã
-            buổi. Cần xóa hoặc tạo lại ngoại lệ cho buổi tương ứng.
+            Những ngoại lệ này không còn gắn với buổi học nào. Hãy xóa hoặc
+            tạo lại ngoại lệ cho buổi tương ứng.
           </p>
           {orphans.length === 0 ? (
-            <EmptyState title="Không có ngoại lệ mồ côi." />
+            <EmptyState title="Không có mục nào chưa phân loại." />
           ) : (
             <DataTable>
               <THead>
@@ -654,7 +673,7 @@ export default function AcceptancePage() {
             <input id="modal-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Lý do hủy / dạy thay / bù…" />
             <p className="mt-2 text-[13px] leading-[1.45] tabular-nums text-[var(--ink-muted)]">
               Ngoại lệ luôn gắn với buổi này (mã buổi học {selected.classSessionId}) —
-              không tạo ngoại lệ mồ côi. Hủy buổi sau khi đã chấm điểm danh sẽ được
+              không gắn sang buổi khác. Hủy buổi sau khi đã chấm điểm danh sẽ được
               cảnh báo (dấu đã chấm vẫn nằm trong bảng).
             </p>
             <button type="button" className="btn-primary mt-3" disabled={busy} onClick={doOverride}>
@@ -719,7 +738,7 @@ function GenericTable({
   nameKeys: string[];
 }) {
   return (
-    <section className="card p-6">
+    <section className="soft-panel rounded-[22px] p-6">
       <h2 className="mb-4 text-lg font-semibold text-[var(--ink-primary)]">{title}</h2>
       {rows.length === 0 ? (
         <EmptyState title="Chưa có dữ liệu." />
@@ -752,7 +771,8 @@ function GenericTable({
         </DataTable>
       )}
       <p className="mt-3 text-[13px] leading-[1.45] text-[var(--ink-muted)]">
-        B1/B2 tính theo tháng dương lịch. Buổi online vẫn tính ở B1 nhưng loại khỏi B4.
+        Bảng theo giáo viên và theo lớp tính theo tháng dương lịch. Buổi online vẫn
+        tính ở bảng theo giáo viên nhưng loại khỏi tiền phòng tháng.
       </p>
     </section>
   );

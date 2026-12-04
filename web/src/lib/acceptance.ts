@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { generateSessions, SessionOccurrence } from "./ledger";
+import { generateSessions, SessionOccurrence, createLedgerContext, mapLimit, LEDGER_CONCURRENCY } from "./ledger";
 import { getSettingNum } from "./settings";
 import { fmtDate, monthRange, parseDate, addMonths } from "./auth";
 
@@ -83,24 +83,30 @@ export async function computeAcceptance(month: string) {
     getSettingNum("officeRent"),
   ]);
   const roomById = new Map(rooms.map((r) => [r.id, r]));
+  const classById = new Map(classes.map((c) => [c.id, c]));
   const staffById = new Map<number, string>();
   for (const c of classes) for (const t of c.teachers) staffById.set(t.staff.id, t.staff.name);
   const slotIds = new Set(classes.flatMap((c) => c.slots.map((s) => s.id)));
 
   // Tất cả buổi trong khoảng 26 tháng trước → cuối tháng này (phủ cả lưới + B5).
-  const allSessions: AcceptanceDaySession[] = [];
-  for (const cls of classes) {
+  // Các lớp độc lập nên sinh buổi song song có giới hạn, dùng chung
+  // LedgerContext để khỏi truy vấn trùng buổi/giá của cùng một lớp; thứ tự
+  // buổi trong allSessions sau đó được sắp lại theo ngày ở lưới/B1–B5 nên
+  // kết quả không đổi.
+  const ctx = createLedgerContext();
+  const perClass = await mapLimit(classes, LEDGER_CONCURRENCY, async (cls) => {
     const mainTeacher = cls.teachers.find((t) => t.role === "GV chính");
-    const generated = await generateSessions(cls, month, { from: cycleFrom, to: last });
-    for (const s of generated) {
+    const generated = await generateSessions(cls, month, { from: cycleFrom, to: last }, ctx);
+    return generated.map((s) => {
       const teacherName = s.teacherId ? staffById.get(s.teacherId) ?? "" : mainTeacher?.staff.name ?? "";
-      allSessions.push({ ...s, classId: cls.id, className: cls.name, teacherName, officeCovered: false });
-    }
-  }
+      return { ...s, classId: cls.id, className: cls.name, teacherName, officeCovered: false };
+    });
+  });
+  const allSessions: AcceptanceDaySession[] = perClass.flat();
 
   // Số HS của lớp tại một ngày (cho quy tắc chọn Vp).
   const studentCountOn = (classId: number, date: string): number => {
-    const cls = classes.find((c) => c.id === classId);
+    const cls = classById.get(classId);
     if (!cls) return 0;
     return cls.enrollments.filter((e) => {
       const sd = fmtDate(e.startDate);
@@ -122,10 +128,7 @@ export async function computeAcceptance(month: string) {
   for (const [date, list] of byDate) {
     const p20 = list.filter((s) => s.roomLabel === "P.20" && !s.isOnline);
     if (!p20.length) continue;
-    const selfOpened = p20.filter((s) => {
-      const cls = classes.find((c) => c.id === s.classId);
-      return cls?.type === "Tự mở";
-    });
+    const selfOpened = p20.filter((s) => classById.get(s.classId)?.type === "Tự mở");
     let chosen: AcceptanceDaySession;
     if (selfOpened.length) {
       chosen = selfOpened.sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
@@ -255,6 +258,7 @@ export async function computeAcceptance(month: string) {
   // ---- Orphans: override có classSessionId không thuộc slot nào ----
   const orphanOverrides = await prisma.sessionOverride.findMany({
     where: { date: { gte: parseDate(cycleFrom)!, lte: parseDate(last)! } },
+    select: { id: true, classSessionId: true, kind: true, date: true },
   });
   const orphans = orphanOverrides
     .filter((o) => o.classSessionId == null || !slotIds.has(o.classSessionId))

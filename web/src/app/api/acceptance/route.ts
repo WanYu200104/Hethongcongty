@@ -1,5 +1,6 @@
 import { fail, ok, requireAuth } from "@/lib/auth";
 import { computeAcceptance } from "@/lib/acceptance";
+import { getCached } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -11,5 +12,5 @@ export async function GET(req: Request) {
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
   })();
   if (!/^\d{4}-\d{2}$/.test(month)) return fail("Tháng không hợp lệ", 400);
-  return ok(await computeAcceptance(month));
+  return ok(await getCached(req.url, () => computeAcceptance(month)));
 }

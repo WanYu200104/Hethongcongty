@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("settings");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{ name?: string; gridLabel?: string; defaultPrice?: number }>(req);
   const room = await prisma.room.update({
@@ -25,6 +27,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("settings");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const inUse = await prisma.classSlot.count({ where: { roomId: id } });
   if (inUse > 0) return fail("Phòng đang được dùng trong thời khóa biểu, không thể xóa", 400);

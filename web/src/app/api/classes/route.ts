@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { getSettingNum } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
+import { getCached } from "@/lib/cache";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -11,16 +13,16 @@ type TeacherInput = { staffId: number; role: string; salaryPerSession: number };
 export async function GET() {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
-  const classes = await prisma.class.findMany({
-    include: {
-      slots: { include: { room: true } },
-      teachers: { include: { staff: true } },
-      _count: { select: { enrollments: true } },
-    },
-    orderBy: { name: "asc" },
-  });
-  return ok(
-    classes.map((c) => ({
+  const data = await getCached("classes:list", async () => {
+    const classes = await prisma.class.findMany({
+      include: {
+        slots: { select: { id: true, weekday: true, startTime: true, endTime: true, roomId: true, room: { select: { name: true } } } },
+        teachers: { select: { staffId: true, role: true, salaryPerSession: true, staff: { select: { name: true } } } },
+        _count: { select: { enrollments: true } },
+      },
+      orderBy: { name: "asc" },
+    });
+    return classes.map((c) => ({
       id: c.id,
       name: c.name,
       subject: c.subject,
@@ -42,13 +44,15 @@ export async function GET() {
         salaryPerSession: t.salaryPerSession,
       })),
       studentCount: c._count.enrollments,
-    }))
-  );
+    }));
+  });
+  return ok(data);
 }
 
 export async function POST(req: Request) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{
     name?: string;
     subject?: string;

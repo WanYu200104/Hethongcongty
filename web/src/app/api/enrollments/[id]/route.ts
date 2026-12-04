@@ -2,12 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { fail, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { hasTransfer } from "@/lib/ledger";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   const body = await readBody<{
     studentId?: number;
@@ -47,6 +49,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
   const auth = await requireAuth("classes");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const id = Number(params.id);
   await prisma.enrollment.delete({ where: { id } }).catch(() => null);
   await logAudit(auth.user.id, "delete-enrollment", { id });

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, monthRange, ok, parseDate, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const auth = await requireAuth("staffAttendance");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ staffId?: number; date?: string; status?: string }>(req);
   if (!body.staffId || !body.date || !body.status) return fail("Thiếu nhân sự/ngày/trạng thái", 400);
   const staff = await prisma.staff.findUnique({ where: { id: Number(body.staffId) } });

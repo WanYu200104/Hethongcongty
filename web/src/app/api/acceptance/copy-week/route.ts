@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, fmtDate, ok, parseDate, readBody, requireAuth, addMonths } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ function shiftDate(date: Date, days: number): Date {
 export async function POST(req: Request) {
   const auth = await requireAuth("acceptance");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ fromWeekStart?: string; toWeekStart?: string }>(req);
   const from = parseDate(body.fromWeekStart);
   const to = parseDate(body.toWeekStart);

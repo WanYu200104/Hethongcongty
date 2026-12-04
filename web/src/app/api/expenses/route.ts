@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readBody, requireAuth } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const auth = await requireAuth("report");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{ month?: string; name?: string; amount?: number; note?: string }>(req);
   if (!body.month || !body.name || body.amount == null) return fail("Thiếu tháng/tên/số tiền", 400);
   const expense = await prisma.expense.create({

@@ -3,12 +3,14 @@ import { fail, fmtDate, ok, parseDate, readBody, requireAuth } from "@/lib/auth"
 import { ATTENDANCE_STATUSES } from "@/lib/constants";
 import { validateMark } from "@/lib/attendance";
 import { logAudit } from "@/lib/audit";
+import { bustReadCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const auth = await requireAuth("attendance");
   if (!auth.user) return auth.response!;
+  bustReadCache();
   const body = await readBody<{
     classId?: number;
     date?: string;

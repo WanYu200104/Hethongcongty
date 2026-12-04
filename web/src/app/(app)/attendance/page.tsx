@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Select } from "@/components/ui";
-import {
-  FilterBar,
-  PageHeader,
-  TableSkeleton,
-} from "@/components/primitives";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, toast } from "@/components/ui";
+import { TopBarActions } from "@/components/TopBarActions";
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import GlassFilterPill from "@/components/ui/GlassFilterPill";
+import StatusBubble from "@/components/ui/StatusBubble";
 
 export const dynamic = "force-dynamic";
 
@@ -38,12 +38,19 @@ interface BoardData {
   students: BoardStudent[];
 }
 
-/* Ba trạng thái chấm chính (phím 1/2/3). "Online" là trạng thái thứ tư của API,
-   giữ lại dưới dạng lựa chọn phụ yên lặng — không có trạng thái "Muộn" trong API. */
+/* XUNG ĐỘT "Muộn" — ĐÃ GIẢI QUYẾT KHÔNG ĐỔI API: POST /api/attendance chỉ
+   chấp nhận ATTENDANCE_STATUSES = ["present","excused","unexcused","online"]
+   (xem web/src/lib/constants.ts) và trả 400 với mọi trạng thái khác — không
+   có "late"/"Muộn" trong backend, nên trang này KHÔNG có đoạn "Muộn".
+   Bốn trạng thái có thật được chấm trong cùng một control:
+   Có mặt (1) · Vắng có phép (2) · Vắng không phép (3) · Online (phụ).
+   (Ghi chú: bảng student_attendance cũng không có cột ghi chú, nên trang
+   này không có ô "Ghi chú" — không giả vờ lưu thứ backend không nhận.) */
 const SEGMENTS: { id: MarkStatus; label: string; key: string }[] = [
   { id: "present", label: "Có mặt", key: "1" },
   { id: "excused", label: "Vắng có phép", key: "2" },
   { id: "unexcused", label: "Vắng không phép", key: "3" },
+  { id: "online", label: "Online", key: "" },
 ];
 
 function todayISO(): string {
@@ -52,13 +59,6 @@ function todayISO(): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
-}
-
-function fmtDate(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  const dt = new Date(Number(y), Number(m) - 1, Number(d));
-  const weekday = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"][dt.getDay()];
-  return `${weekday}, ${d}/${m}/${y}`;
 }
 
 const WD_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -78,6 +78,9 @@ function shiftDate(iso: string, delta: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
+const stepBtn =
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[16px] leading-none text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]";
+
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
     <svg
@@ -95,40 +98,44 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
   );
 }
 
+function RowSkeleton() {
+  return (
+    <div className="soft-panel divide-y divide-[var(--hairline)]" aria-hidden="true">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="flex min-h-[62px] items-center justify-between gap-3 px-6 py-4">
+          <div className="skeleton h-[18px] w-[180px]" />
+          <div className="skeleton h-10 w-[340px] max-w-full rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function AttendancePage() {
   const [date, setDate] = useState(todayISO());
   const [classId, setClassId] = useState<number | null>(null);
-  const [board, setBoard] = useState<BoardData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [marks, setMarks] = useState<Record<number, MarkStatus>>({});
-  const [saving, setSaving] = useState(false);
-  const [savedMsg, setSavedMsg] = useState("");
   const [activeEnrollment, setActiveEnrollment] = useState<number | null>(null);
+  const queryClient = useQueryClient();
 
-  const load = useCallback(async (d: string, c: number | null) => {
-    setLoading(true);
-    setError("");
-    setSavedMsg("");
-    try {
-      const url = `/api/attendance/board?date=${d}${c ? `&classId=${c}` : ""}`;
-      const res = await fetch(url, { credentials: "include" });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không tải được bảng điểm danh");
-      const data: BoardData = json.data;
-      setBoard(data);
-      setMarks({});
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tải được bảng điểm danh");
-      setBoard(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    data: board,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["attendance-board", classId, date],
+    queryFn: () =>
+      apiFetch<BoardData>(
+        `/api/attendance/board?date=${date}${classId ? `&classId=${classId}` : ""}`,
+      ),
+    placeholderData: keepPreviousData,
+  });
 
+  /* Bảng mới về (đổi ngày/lớp, hoặc sau khi lưu) thì xóa các chấm chưa lưu. */
   useEffect(() => {
-    load(date, classId);
-  }, [date, classId, load]);
+    setMarks({});
+  }, [board]);
 
   // Tự chọn buổi chưa xong đầu tiên trong ngày khi chưa chọn lớp thủ công.
   const sessions = board?.daySessions ?? [];
@@ -144,6 +151,34 @@ export default function AttendancePage() {
   const students = board?.students ?? [];
   const markedCount = Object.keys(marks).length;
   const presentCount = students.filter((s) => marks[s.enrollmentId] === "present").length;
+  const allMarked = students.length > 0 && students.every((s) => marks[s.enrollmentId]);
+  const dirty = markedCount > 0;
+  const visibleSessions = sessions.filter((s) => !s.isCancelled);
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      apiFetch<{ saved: number }>("/api/attendance", {
+        method: "POST",
+        body: JSON.stringify({
+          classId: selectedSession!.classId,
+          date,
+          marks: Object.entries(marks).map(([enrollmentId, status]) => ({
+            enrollmentId: Number(enrollmentId),
+            status,
+          })),
+        }),
+      }),
+    onSuccess: () => {
+      toast("Đã lưu điểm danh.", "success");
+      void queryClient.invalidateQueries({ queryKey: ["attendance-board"] });
+    },
+    onError: (e) => {
+      toast(e instanceof Error ? e.message : "Không lưu được điểm danh", "error");
+    },
+  });
+
+  const saving = saveMutation.isPending;
+  const canSave = !!selectedSession && !isHoliday && allMarked && !saving;
 
   function setMark(enrollmentId: number, status: MarkStatus) {
     setMarks((prev) => ({ ...prev, [enrollmentId]: status }));
@@ -166,126 +201,65 @@ export default function AttendancePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeEnrollment]);
 
-  async function save() {
-    if (!selectedSession) return;
-    if (isHoliday) return;
-    setSaving(true);
-    setError("");
-    setSavedMsg("");
-    try {
-      const res = await fetch("/api/attendance", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          classId: selectedSession.classId,
-          date,
-          marks: Object.entries(marks).map(([enrollmentId, status]) => ({
-            enrollmentId: Number(enrollmentId),
-            status,
-          })),
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Không lưu được điểm danh");
-      setSavedMsg("Đã lưu điểm danh.");
-      // Refetch để cập nhật cờ done (X/Y) và danh sách buổi.
-      await load(date, classId);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được điểm danh");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const allMarked = students.length > 0 && students.every((s) => marks[s.enrollmentId]);
-  const dirty = markedCount > 0;
-  const canSave = !!selectedSession && !isHoliday && allMarked && !saving;
-  const visibleSessions = sessions.filter((s) => !s.isCancelled);
-
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Điểm danh học sinh"
-        info={
-          <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-muted)]">
-            {fmtDate(date)}
-          </span>
-        }
-      />
-      <p className="text-[13.5px] text-[var(--ink-muted)]">
-        Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng
-        vẫn tính tiền buổi đó — điểm danh chỉ ghi nhận, không làm giảm học phí.
-      </p>
-
-      <FilterBar>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <Select
-            value={selectedSession?.classId ?? 0}
+      <TopBarActions>
+        <div className="flex items-center gap-2">
+          <GlassFilterPill
+            label="Buổi học"
+            value={classId ? String(classId) : "0"}
             options={[
-              { value: 0, label: "Buổi tiếp theo trong ngày" },
+              { value: "0", label: "Buổi tiếp theo trong ngày" },
               ...visibleSessions.map((s) => ({
-                value: s.classId,
+                value: String(s.classId),
                 label: `${s.className} · ${s.startTime}–${s.endTime}${s.isHoliday ? " · Nghỉ lễ" : s.done ? " · Đã điểm danh" : ""}`,
               })),
             ]}
-            onChange={(v) => setClassId(Number(v) === 0 ? null : Number(v))}
-            ariaLabel="Chọn buổi học"
-            className="w-72 max-w-full"
+            onChange={(v) => setClassId(v === null || v === "0" ? null : Number(v))}
           />
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Ngày trước"
-              onClick={() => setDate(shiftDate(date, -1))}
-              className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
-            >
+          <div className="glass-bubble flex h-10 items-center gap-0.5 rounded-full px-1.5">
+            <button type="button" aria-label="Ngày trước" onClick={() => setDate(shiftDate(date, -1))} className={stepBtn}>
               <Chevron direction="left" />
             </button>
             <button
               type="button"
               onClick={() => setDate(todayISO())}
               title="Về hôm nay"
-              className="min-w-[8rem] rounded-md px-2 py-2.5 text-center text-[14px] font-medium tabular-nums text-[var(--ink-primary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+              className="tnum flex h-8 min-w-[8rem] items-center justify-center rounded-full px-2 text-[13.5px] font-semibold text-[var(--ink-primary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
             >
               {stepperLabel(date)}
             </button>
-            <button
-              type="button"
-              aria-label="Ngày sau"
-              onClick={() => setDate(shiftDate(date, 1))}
-              className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
-            >
+            <button type="button" aria-label="Ngày sau" onClick={() => setDate(shiftDate(date, 1))} className={stepBtn}>
               <Chevron direction="right" />
             </button>
           </div>
-        </div>
-        <div className="flex items-center gap-3">
           {selectedSession && students.length > 0 && (
-            <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--ink-muted)]">
-              {markedCount > 0
-                ? `${presentCount}/${students.length} có mặt · đã chấm ${markedCount}/${students.length}`
-                : `${students.length} học sinh`}
-            </span>
+            <StatusBubble tone={allMarked ? "green" : "slate"}>
+              <span className="tnum">
+                {markedCount > 0
+                  ? `${presentCount}/${students.length} có mặt · đã chấm ${markedCount}/${students.length}`
+                  : `${students.length} học sinh`}
+              </span>
+            </StatusBubble>
           )}
-          <button
-            type="button"
-            className={dirty ? "btn-primary" : "btn-ghost"}
-            disabled={!canSave}
-            onClick={save}
-          >
-            {saving ? "Đang lưu…" : "Lưu điểm danh"}
-          </button>
         </div>
-      </FilterBar>
+      </TopBarActions>
 
-      {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-      {savedMsg && <p className="text-sm text-[var(--ink-secondary)]">{savedMsg}</p>}
+      <p className="text-[13.5px] text-[var(--ink-muted)]">
+        Chỉ liệt kê học sinh đang học trong khoảng ngày bắt đầu. Học sinh vắng
+        vẫn tính tiền buổi đó — điểm danh chỉ ghi nhận, không làm giảm học phí.
+      </p>
+
+      {isError && (
+        <p className="text-sm text-[var(--danger)]">
+          {error instanceof Error ? error.message : "Không tải được bảng điểm danh"}
+        </p>
+      )}
 
       {selectedSession && (
         <p className="text-[13px] text-[var(--ink-muted)]">
           {selectedSession.className} ·{" "}
-          <span className="tabular-nums">
+          <span className="tnum">
             {selectedSession.startTime}–{selectedSession.endTime}
           </span>
           {isHoliday
@@ -299,17 +273,17 @@ export default function AttendancePage() {
         <p className="text-xs text-[var(--ink-muted)]">Buổi đã hủy không hiện trong danh sách chọn buổi.</p>
       )}
 
-      {loading && !board ? (
-        <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+      {isLoading && !board ? (
+        <RowSkeleton />
       ) : !selectedSession ? (
         <p className="text-sm text-[var(--ink-muted)]">Không có buổi học nào trong ngày này.</p>
       ) : isHoliday ? (
-        <p className="rounded-lg border border-[var(--border-default)] p-3 text-sm text-[var(--ink-secondary)]">
+        <p className="soft-panel p-4 text-sm text-[var(--ink-secondary)]">
           Buổi này nghỉ lễ — không cho chấm điểm danh.
         </p>
       ) : students.length === 0 ? (
-        loading ? (
-          <TableSkeleton columns={[{ width: "w-1/3" }, { width: "w-2/3" }]} rows={8} />
+        isLoading ? (
+          <RowSkeleton />
         ) : (
           <p className="text-sm text-[var(--ink-muted)]">
             Không có học sinh đang học trong buổi này.
@@ -317,7 +291,7 @@ export default function AttendancePage() {
         )
       ) : (
         <>
-          <ul className="card divide-y divide-[var(--border-subtle)] overflow-hidden">
+          <ul className="soft-panel divide-y divide-[var(--hairline)] overflow-hidden">
             {students.map((s) => {
               const mark = marks[s.enrollmentId];
               return (
@@ -326,7 +300,7 @@ export default function AttendancePage() {
                   tabIndex={0}
                   onFocus={() => setActiveEnrollment(s.enrollmentId)}
                   onClick={() => setActiveEnrollment(s.enrollmentId)}
-                  className="flex min-h-[60px] flex-wrap items-center justify-between gap-3 px-6 py-4 focus-visible:outline-none"
+                  className="flex min-h-[62px] flex-wrap items-center justify-between gap-3 px-6 py-3 focus-visible:outline-none"
                 >
                   <Link
                     className="min-w-0 text-[15px] font-medium text-[var(--ink-primary)] hover:underline"
@@ -335,48 +309,11 @@ export default function AttendancePage() {
                   >
                     {s.name}
                   </Link>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span
-                      role="group"
-                      aria-label={`Điểm danh ${s.name}`}
-                      className="inline-flex overflow-hidden rounded-lg border border-[var(--border-default)]"
-                    >
-                      {SEGMENTS.map((seg) => {
-                        const active = mark === seg.id;
-                        const danger = seg.id === "unexcused";
-                        return (
-                          <button
-                            key={seg.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setMark(s.enrollmentId, seg.id)}
-                            className={`px-4 py-2.5 text-[14px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
-                              active
-                                ? danger
-                                  ? "bg-[var(--danger)] font-medium text-white"
-                                  : "bg-[var(--accent)] font-medium text-white"
-                                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
-                            }`}
-                          >
-                            {seg.label}
-                            <span className="ml-1.5 text-[11px] opacity-60">{seg.key}</span>
-                          </button>
-                        );
-                      })}
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={mark === "online"}
-                      onClick={() => setMark(s.enrollmentId, "online")}
-                      className={`px-3 py-2.5 text-[14px] transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] ${
-                        mark === "online"
-                          ? "font-medium text-[var(--ink-primary)] underline"
-                          : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-                      }`}
-                    >
-                      Online
-                    </button>
-                  </span>
+                  <GlassSegmentedControl
+                    items={SEGMENTS.map((seg) => ({ id: seg.id, label: seg.label }))}
+                    value={mark ?? ""}
+                    onChange={(id) => setMark(s.enrollmentId, id as MarkStatus)}
+                  />
                 </li>
               );
             })}
@@ -392,17 +329,24 @@ export default function AttendancePage() {
             </span>
           </div>
           {dirty && (
-            <div className="sticky bottom-4 z-20">
-              <div className="card flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                <p className="text-[13.5px] tabular-nums text-[var(--ink-secondary)]">
-                  Đã chấm {markedCount}/{students.length} học sinh
-                  {!allMarked && " — cần chấm đủ mới lưu được"}
+            <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2">
+              <div className="glass-bubble flex items-center gap-3 rounded-full px-4 py-2.5">
+                <p className="tnum whitespace-nowrap text-[13.5px] text-[var(--ink-secondary)]">
+                  Có {markedCount} thay đổi chưa lưu
+                  {!allMarked && ` — cần chấm đủ ${students.length} học sinh`}
                 </p>
                 <button
                   type="button"
-                  className="btn-primary"
+                  onClick={() => setMarks({})}
+                  className="rounded-full px-3 py-2 text-[13.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-[var(--ease-snap)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)]"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="glossy-espresso rounded-full px-4 py-2 text-[13.5px] font-semibold text-white transition-opacity duration-150 ease-[var(--ease-snap)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-halo)] disabled:opacity-50"
                   disabled={!canSave}
-                  onClick={save}
+                  onClick={() => saveMutation.mutate()}
                 >
                   {saving ? "Đang lưu…" : "Lưu điểm danh"}
                 </button>
